@@ -379,6 +379,16 @@
     font-size:12.5px; color:#7A4A12; margin-bottom:18px;
   }
   .adm-feed-header{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  /* Abas da área dos pais: lado a lado, rolam pro lado no celular */
+  .pt-abas{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 10px; margin:0 -2px 14px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .pt-abas::-webkit-scrollbar{display:none;}
+  .pt-aba{flex:0 0 auto; position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:76px; padding:10px 12px;
+    border-radius:16px; border:1.5px solid var(--line); background:#fff; font:inherit; font-weight:700; font-size:12.5px; color:var(--ink-soft); cursor:pointer;}
+  .pt-aba .pt-ic{font-size:22px; line-height:1;}
+  .pt-aba.ativa{background:var(--sun); border-color:var(--sun); color:#fff; box-shadow:0 6px 16px rgba(242,169,62,.35);}
+  .pt-aba .pt-ponto{position:absolute; top:6px; right:8px; width:10px; height:10px; border-radius:50%; background:#C4453A; border:2px solid #fff;}
+  .pt-painel{display:none;}
+  .pt-painel.ativo{display:block;}
   .adm-avatar{
     width:42px; height:42px; border-radius:50%; background:var(--sun); color:#fff;
     display:flex; align-items:center; justify-content:center; font-family:'Fredoka'; font-weight:700; flex:none;
@@ -424,6 +434,7 @@
   .prof-main{overflow-y:auto; padding:26px 28px 30px; min-width:0; min-height:0;}
   .prof-topbar{display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-right:40px;}
   .prof-topbar h3{margin:0;}
+  .prof-ola{display:none;}
   .prof-hamb{display:none; background:var(--sun-deep); color:#fff; border:none; border-radius:12px; padding:9px 14px; font-family:'Fredoka'; font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap;}
   .prof-view{display:none;}
   .prof-view.ativa{display:block;}
@@ -435,10 +446,21 @@
     .prof-main{flex:1; padding:0 16px 26px;}
     .prof-topbar{position:sticky; top:0; z-index:3; background:#fff; margin:0 -16px 14px; padding:12px 64px 12px 16px; border-bottom:1px solid var(--line);}
     .prof-hamb{display:inline-flex; align-items:center;}
-    .prof-menu{position:absolute; top:0; left:0; bottom:0; width:min(82%, 300px); z-index:6; transform:translateX(-104%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.28);}
-    .prof-app.menu-aberto .prof-menu{transform:translateX(0);}
-    .prof-overlay{display:block; position:absolute; inset:0; background:rgba(34,57,74,.45); z-index:5; opacity:0; pointer-events:none; transition:opacity .2s ease;}
-    .prof-app.menu-aberto .prof-overlay{opacity:1; pointer-events:auto;}
+    /* celular: em vez da gaveta, abas lado a lado no topo (igual à área dos pais) */
+    .prof-hamb{display:none;}
+    .prof-overlay{display:none !important;}
+    .prof-menu{position:static; transform:none; width:100%; flex:none; flex-direction:row; align-items:center; gap:8px; overflow-x:auto; overflow-y:hidden;
+      padding:12px 56px 10px 14px; border-right:none; border-bottom:1px solid var(--line); box-shadow:none; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+    html.modo-app .prof-menu{padding-right:14px;}
+    .prof-menu::-webkit-scrollbar{display:none;}
+    .prof-menu-head{display:none;}
+    .prof-menu-item{flex:0 0 auto; width:auto; white-space:nowrap; padding:10px 14px; font-size:14px; border:1.5px solid var(--line); background:#fff; border-radius:16px;}
+    .prof-menu-item.ativa{border-color:var(--sun-deep);}
+    .prof-badge{margin-left:6px;}
+    .prof-menu-foot{margin-top:0; padding:0 0 0 6px; border-top:none; flex:0 0 auto; gap:12px; white-space:nowrap;}
+    .prof-topbar{padding:12px 16px;}
+    .prof-titulos h3{line-height:1.15;}
+    .prof-ola{display:block; font-size:12px; color:var(--ink-soft); margin-top:2px;}
   }
   .foot-hidden{cursor:pointer; font-size:12px; color:var(--ink-soft); opacity:.85; margin-top:8px; text-decoration:underline; text-underline-offset:3px;}
   .adm-gal-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
@@ -497,6 +519,20 @@
   .admin-main{flex:1; overflow-y:auto; padding:44px 48px;}
   .admin-main-inner{max-width:840px;}
   .admin-main h2{font-size:26px; margin-bottom:6px;}
+  /* campos da administração com o mesmo visual dos outros formulários */
+  .admin-main label{font-size:12.5px; font-weight:800; margin-bottom:5px; display:block;}
+  .admin-main input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]), .admin-main select, .admin-main textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px;
+    font-family:'Nunito'; font-size:14.5px; margin-bottom:14px; background:#fff; color:var(--ink); box-sizing:border-box;
+  }
+  .admin-main input[type=checkbox], .admin-main input[type=radio]{accent-color:var(--sun-deep);}
+  .admin-main .btn{justify-content:center;}
+  /* senha temporária dentro da lista de pessoas */
+  .st-box{margin-top:10px;}
+  .st-form{margin-top:10px; padding:12px; background:#fff; border:1px solid var(--line); border-radius:14px;}
+  .st-linha{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .admin-main .st-linha input{flex:1 1 160px; width:auto; margin-bottom:0; min-width:0;}
+  .st-conta{padding:10px 12px; background:var(--cream-deep); border-radius:12px; margin-top:8px;}
   .admin-main p.adm-lead{color:var(--ink-soft); font-size:14.5px; margin:0 0 28px;}
   .adm-stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px;}
   .adm-stat{background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px;}
@@ -518,9 +554,15 @@
     .admin-app.open{flex-direction:column;}
     .admin-sidebar{width:100%; height:auto; flex-direction:column; overflow-x:visible; padding:16px;}
     .admin-side-brand{margin-bottom:14px;}
-    .admin-nav{flex-direction:row; flex-wrap:wrap; gap:6px;}
-    .admin-nav button{flex:none; padding:9px 12px; font-size:13px;}
-    .admin-side-bottom{flex-direction:row; flex-wrap:wrap; border-top:1px solid var(--line); border-left:none; margin-top:10px; padding-top:10px;}
+    /* celular: menu em abas lado a lado, rolando pro lado (igual à área dos pais) */
+    .admin-sidebar{padding:12px 14px;}
+    .admin-side-brand{margin-bottom:10px;}
+    .admin-nav{flex-direction:row; flex-wrap:nowrap; flex:none; gap:8px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+    .admin-nav::-webkit-scrollbar{display:none;}
+    .admin-nav button{flex:0 0 auto; white-space:nowrap; padding:10px 14px; font-size:13.5px; border:1.5px solid var(--line); background:#fff; border-radius:16px;}
+    .admin-nav button.active{border-color:var(--sun); box-shadow:0 6px 16px rgba(242,169,62,.35);}
+    .admin-side-bottom{flex-direction:row; flex-wrap:wrap; gap:14px; border-top:1px solid var(--line); border-left:none; margin-top:4px; padding-top:8px;}
+    .admin-side-bottom button{padding:6px 2px; font-size:13px;}
     .admin-main{padding:24px 20px;}
     .adm-two-col{grid-template-columns:1fr;}
   }
@@ -900,22 +942,22 @@
       <p>A CEI Luz Aprendizagem, inscrita no CNPJ sob o nº 02.558.975/0001-65, localizada na Rua Cândido Xavier, 208, Guarapuava — PR, é responsável pelo tratamento dos dados pessoais tratados através deste site e do sistema de agenda escolar.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">2. Quais dados coletamos</h3>
-      <p>Dos responsáveis: nome e e-mail (usado como login). A senha fica guardada de forma criptografada pelo serviço de autenticação — a escola não tem acesso a ela. O formulário de vagas do site apenas abre uma conversa de WhatsApp com a escola; esses dados não ficam guardados no sistema.</p>
-      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora, faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações. Quando autorizado especificamente pela família, também guardamos informações sobre medicamentos (dado sensível de saúde).</p>
+      <p>Dos responsáveis e das professoras: nome completo, celular (de preferência WhatsApp) e e-mail (usado como login). A senha fica guardada de forma criptografada pelo serviço de autenticação — a escola não tem acesso a ela. O formulário de vagas do site apenas abre uma conversa de WhatsApp com a escola; esses dados não ficam guardados no sistema.</p>
+      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora, faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações. Se um dia for necessário medicar a criança, a escola entra em contato com o responsável e só medica depois da autorização dele; nesse caso, pode registrar no histórico o nome do medicamento, a dose, o horário e quem autorizou (dado sensível de saúde), conforme o termo aceito no primeiro acesso.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">3. Por que coletamos</h3>
-      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar.</p>
+      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar. O nome completo e o celular dos responsáveis e das professoras são usados só para a escola falar com eles (avisos, urgências e, se preciso, pedir a liberação de um medicamento).</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">4. Com quem compartilhamos</h3>
-      <p>Os dados de cada criança são acessados apenas pelos responsáveis cadastrados, pela professora responsável pela turma dela, e pela administração da escola. Não compartilhamos esses dados com terceiros para fins de publicidade ou qualquer outra finalidade alheia à prestação do serviço educacional. Os dados ficam armazenados em um serviço de nuvem contratado pela escola (Supabase), que atua apenas como fornecedor da infraestrutura.</p>
-      <p>O consentimento é dado pela <b>mãe, pelo pai ou pelo responsável legal</b> da criança, e um deles basta. Outros familiares (avós, tios, cuidadores) podem acompanhar a rotina se a escola lhes der um código de convite (cada código vale para uma pessoa só), mas não aceitam termos nem autorizam fotos ou medicamentos. O app registra quem aceitou e quando.</p>
+      <p>Os dados de cada criança são acessados apenas pelos responsáveis cadastrados, pela professora responsável pela turma dela, e pela administração da escola. A professora também vê o nome e o celular dos responsáveis das crianças da turma dela, para poder falar com a família. Não compartilhamos esses dados com terceiros para fins de publicidade ou qualquer outra finalidade alheia à prestação do serviço educacional. Os dados ficam armazenados em um serviço de nuvem contratado pela escola (Supabase), que atua apenas como fornecedor da infraestrutura.</p>
+      <p>O consentimento é dado pela <b>mãe, pelo pai ou pelo responsável legal</b> da criança, e um deles basta. Outros familiares (avós, tios, cuidadores) podem acompanhar a rotina se a escola lhes der um código de convite (cada código vale para uma pessoa só), mas não aceitam termos nem autorizam fotos. O app registra quem aceitou e quando.</p>
       <p>Algumas fotos selecionadas das atividades e dos temas trabalhados podem ser publicadas no Instagram e no site da escola, mas <b>somente se a família autorizar de forma específica</b>, no próprio app. Essa autorização é opcional, pode ser retirada a qualquer momento e não interfere no atendimento.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">5. Por quanto tempo guardamos</h3>
       <p>Após o desligamento da criança da escola, mantemos os dados por até <b>5 (cinco) anos</b>, prazo após o qual são excluídos permanentemente do sistema, salvo obrigação legal que justifique prazo diferente.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">6. Seus direitos</h3>
-      <p>Você pode, a qualquer momento: solicitar acesso aos dados da criança (já disponível via botão "Baixar histórico completo" na Área dos Pais), solicitar correção de dados incorretos, solicitar a exclusão do cadastro, e revogar o consentimento dado (o que pode limitar o uso do sistema). A autorização de divulgação de fotos e a autorização de cada medicamento podem ser retiradas diretamente no app.</p>
+      <p>Você pode, a qualquer momento: solicitar acesso aos dados da criança (já disponível via botão "Baixar histórico completo" na Área dos Pais), solicitar correção de dados incorretos, solicitar a exclusão do cadastro, e revogar o consentimento dado (o que pode limitar o uso do sistema). A autorização de divulgação de fotos pode ser retirada diretamente no app, e você pode atualizar o seu nome e o seu celular em "Meus dados".</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">7. Como falar com a escola sobre seus dados</h3>
       <p>Para tirar dúvidas, pedir acesso, correção ou exclusão dos dados de uma criança, ou exercer qualquer outro direito, fale diretamente com a escola. Responderemos o mais rápido possível.</p>
@@ -1029,16 +1071,16 @@
       <b>CEI Luz <span>Aprendizagem</span></b>
     </div>
     <nav class="admin-nav">
-      <button id="navOverview" onclick="setAdminSection('overview')">Visão geral</button>
-      <button id="navChildren" onclick="setAdminSection('children')">Crianças</button>
-      <button id="navTeachers" onclick="setAdminSection('teachers')">Professoras</button>
-      <button id="navRecados" onclick="setAdminSection('recados')">Recados</button>
-      <button id="navComunicados" onclick="setAdminSection('comunicados')">Comunicados</button>
-      <button id="navEventos" onclick="setAdminSection('eventos')">Calendário</button>
-      <button id="navCardapio" onclick="setAdminSection('cardapio')">Cardápio</button>
-      <button id="navGalPais" onclick="setAdminSection('galeria-pais')">Fotos para os pais</button>
-      <button id="navGalSite" onclick="setAdminSection('galeria-site')">Fotos do site</button>
-      <button id="navTema" onclick="setAdminSection('tema')">Tema do site</button>
+      <button id="navOverview" onclick="setAdminSection('overview')">🏠 Visão geral</button>
+      <button id="navChildren" onclick="setAdminSection('children')">👶 Crianças</button>
+      <button id="navTeachers" onclick="setAdminSection('teachers')">👩‍🏫 Professoras</button>
+      <button id="navRecados" onclick="setAdminSection('recados')">💬 Recados</button>
+      <button id="navComunicados" onclick="setAdminSection('comunicados')">📢 Comunicados</button>
+      <button id="navEventos" onclick="setAdminSection('eventos')">📅 Calendário</button>
+      <button id="navCardapio" onclick="setAdminSection('cardapio')">🍽️ Cardápio</button>
+      <button id="navGalPais" onclick="setAdminSection('galeria-pais')">📷 Fotos para os pais</button>
+      <button id="navGalSite" onclick="setAdminSection('galeria-site')">🖼️ Fotos do site</button>
+      <button id="navTema" onclick="setAdminSection('tema')">🎨 Tema do site</button>
     </nav>
     <div class="admin-side-bottom">
       <button onclick="voltarAoSite()">← Voltar ao site</button>
@@ -1781,6 +1823,91 @@
 
   // Separa "e-mail ainda não confirmado" de "senha errada".
   // Erros do cadastro (que vêm em inglês do Supabase) em português.
+  // ===== Contato: nome completo + celular (de preferência WhatsApp) de pais e professoras =====
+  function soDigitos(v){ return String(v || '').replace(/\D/g, ''); }
+  function normalizarCelular(v){ let d = soDigitos(v); if((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); return d; }
+  function celularValido(d){ return /^\d{10,11}$/.test(d); }
+  function nomeCompletoValido(n){ const t = String(n || '').trim(); return t.length >= 5 && t.split(/\s+/).filter(Boolean).length >= 2; }
+  function formatarCelular(v){
+    const d = soDigitos(v);
+    if(d.length === 11) return '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+    if(d.length === 10) return '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+    return d;
+  }
+  function linkWhatsApp(v, texto){ return 'https://wa.me/55' + soDigitos(v) + (texto ? '?text=' + encodeURIComponent(texto) : ''); }
+  // linha com celular + botão do WhatsApp (usada pela administração e pela professora)
+  function celularHtml(v){
+    if(!v) return '<span class="adm-child-meta">⚠️ ainda não informou o celular</span>';
+    return '📱 ' + esc(formatarCelular(v)) + ' · <a href="' + linkWhatsApp(v) + '" target="_blank" rel="noopener" style="color:var(--sky-ink);font-weight:700;">Abrir WhatsApp</a>';
+  }
+
+  async function idDaSessao(){
+    try{ const { data } = await sb.auth.getSession(); return (data && data.session && data.session.user && data.session.user.id) || null; }catch(e){ return null; }
+  }
+  async function carregarMeuContato(){
+    const uid = await idDaSessao();
+    if(!uid) return { contato: null, error: { message: 'sem sessão' } };
+    const { data, error } = await sb.from('contatos').select('*').eq('auth_user_id', uid).maybeSingle();
+    return { contato: data || null, error };
+  }
+  async function salvarMeuContato(nome, celular){
+    const uid = await idDaSessao();
+    if(!uid) return { message: 'sem sessão' };
+    const { error } = await sb.from('contatos').upsert({ auth_user_id: uid, nome_completo: String(nome).trim(), celular, atualizado_em: new Date().toISOString() }, { onConflict: 'auth_user_id' });
+    return error || null;
+  }
+
+  let contatoRetorno = null, contatoSair = null;
+  function renderFormContato(c, obrigatorio){
+    return `
+      <div style="max-width:440px;margin:24px auto;">
+        <h3>${obrigatorio ? 'Complete seu contato' : 'Meu contato'}</h3>
+        <p class="sub">A escola usa estes dados só para falar com você: avisos, urgências e, se for preciso medicar a criança, pedir a sua liberação. Se puder, informe um número com WhatsApp.</p>
+        <label>Nome completo</label>
+        <input type="text" id="contNome" value="${esc(c ? c.nome_completo : '')}" placeholder="Nome e sobrenome" autocomplete="name">
+        <label>Celular para contato (de preferência WhatsApp)</label>
+        <input type="tel" id="contCel" inputmode="tel" value="${c ? esc(formatarCelular(c.celular)) : ''}" placeholder="(42) 99999-9999" autocomplete="tel">
+        <div class="adm-error" id="contErro" style="display:none;"></div>
+        <button class="btn btn-sun" style="width:100%;" onclick="enviarContato()">Salvar</button>
+        ${obrigatorio
+          ? `<button class="adm-logout" style="margin-top:12px;" onclick="contatoSair && contatoSair()">Sair</button>`
+          : `<button class="adm-logout" style="margin-top:12px;" onclick="contatoRetorno && contatoRetorno()">Cancelar</button>`}
+      </div>`;
+  }
+  async function enviarContato(){
+    const nome = document.getElementById('contNome').value.trim();
+    const cel = normalizarCelular(document.getElementById('contCel').value);
+    const err = document.getElementById('contErro');
+    err.style.display = 'none';
+    if(!nomeCompletoValido(nome)){ err.textContent = 'Digite o nome completo (nome e sobrenome).'; err.style.display = 'block'; return; }
+    if(!celularValido(cel)){ err.textContent = 'Digite o celular com DDD. Exemplo: (42) 99999-9999.'; err.style.display = 'block'; return; }
+    const erro = await salvarMeuContato(nome, cel);
+    if(erro){ err.textContent = 'Não foi possível salvar: ' + erro.message; err.style.display = 'block'; return; }
+    if(contatoRetorno) contatoRetorno();
+  }
+  // Se a pessoa ainda não tem contato salvo, pede (uma vez). Devolve true quando pode seguir.
+  async function garantirContato(aoConcluir, aoSair){
+    const { contato, error } = await carregarMeuContato();
+    if(error) return true;            // falha de consulta (ex.: tabela ainda não criada) não trava ninguém
+    if(contato) return true;
+    try{ // veio do cadastro? Os dados ficam guardados na própria conta
+      const { data } = await sb.auth.getUser();
+      const meta = (data && data.user && data.user.user_metadata) || {};
+      const cel = normalizarCelular(meta.celular);
+      if(nomeCompletoValido(meta.nome_completo) && celularValido(cel)){
+        if(!(await salvarMeuContato(meta.nome_completo, cel))) return true;
+      }
+    }catch(e){}
+    contatoRetorno = aoConcluir; contatoSair = aoSair;
+    document.getElementById('modalBody').innerHTML = renderFormContato(null, true);
+    return false;
+  }
+  async function abrirContato(retorno){
+    const { contato } = await carregarMeuContato();
+    contatoRetorno = retorno; contatoSair = null;
+    document.getElementById('modalBody').innerHTML = renderFormContato(contato, false);
+  }
+
   function mensagemErroCadastro(error){
     const msg = ((error && error.message) || '').toLowerCase();
     if(msg.includes('already registered') || msg.includes('already been registered')) return 'Esse e-mail já tem conta. Use a aba "Já tenho conta" pra entrar.';
@@ -1830,6 +1957,20 @@
 
   function abrirVincularOutraCrianca(){
     document.getElementById('modalBody').innerHTML = renderVincularCodigoPai(true);
+  }
+
+  function centralizarAbaPais(){
+    const barra = document.querySelector('.pt-abas'), at = document.querySelector('.pt-aba.ativa');
+    if(barra && at) barra.scrollTo({ left: at.offsetLeft - (barra.clientWidth - at.offsetWidth) / 2, behavior: 'smooth' });
+  }
+
+  function trocarAbaPais(nome){
+    try{ sessionStorage.setItem('ceila_aba_pais', nome); }catch(e){}
+    document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
+    document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
+    const ponto = document.querySelector('.pt-aba[data-aba="' + nome + '"] .pt-ponto');
+    if(ponto) ponto.remove();
+    centralizarAbaPais();
   }
 
   function trocarCrianca(){
@@ -1920,8 +2061,10 @@
         <p class="sub">Use o código de convite que a escola te passou. Cada código vale para uma pessoa só.</p>
         <label>Código de convite</label>
         <input type="text" id="parentCodigo" placeholder="Ex: ABC123">
-        <label>Seu nome</label>
-        <input type="text" id="parentNomeResp" placeholder="Ex: Mariana">
+        <label>Seu nome completo</label>
+        <input type="text" id="parentNomeResp" placeholder="Nome e sobrenome" autocomplete="name">
+        <label>Celular para contato (de preferência WhatsApp)</label>
+        <input type="tel" id="parentCelular" inputmode="tel" placeholder="(42) 99999-9999" autocomplete="tel">
         <label>Seu e-mail</label>
         <input type="email" id="parentNovoEmail" placeholder="seuemail@exemplo.com" autocomplete="username">
         <label>Crie uma senha</label>
@@ -1950,9 +2093,12 @@
     const nome = document.getElementById('parentNomeResp').value.trim();
     const email = document.getElementById('parentNovoEmail').value.trim();
     const senha = document.getElementById('parentNovaSenha').value;
+    const celular = normalizarCelular(document.getElementById('parentCelular').value);
     const err = document.getElementById('parentCriarError');
     err.style.display = 'none';
     if(!codigo || !nome || !email || !senha){ err.textContent = 'Preencha todos os campos.'; err.style.display = 'block'; return; }
+    if(!nomeCompletoValido(nome)){ err.textContent = 'Digite o nome completo (nome e sobrenome).'; err.style.display = 'block'; return; }
+    if(!celularValido(celular)){ err.textContent = 'Digite o celular com DDD. Exemplo: (42) 99999-9999.'; err.style.display = 'block'; return; }
 
     const { data: criancaRows, error: buscaErr } = await sb.rpc('buscar_crianca_por_convite', { p_codigo: codigo });
     const crianca = criancaRows && criancaRows[0];
@@ -1960,7 +2106,7 @@
 
     const { data: signUpData, error: signUpErr } = await sb.auth.signUp({
       email, password: senha,
-      options: { data: { convite_tipo: 'pai', convite_codigo: codigo, nome_responsavel: nome } }
+      options: { data: { convite_tipo: 'pai', convite_codigo: codigo, nome_responsavel: nome, nome_completo: nome, celular } }
     });
     if(signUpErr){ err.textContent = mensagemErroCadastro(signUpErr); err.style.display = 'block'; return; }
     if(!signUpData.session){
@@ -1969,6 +2115,7 @@
     }
     const { error: vinculoErr } = await sb.rpc('vincular_responsavel', { p_codigo: codigo, p_nome: nome });
     if(vinculoErr){ err.textContent = 'Conta criada, mas houve erro ao vincular: ' + vinculoErr.message; err.style.display = 'block'; return; }
+    await salvarMeuContato(nome, celular); // se falhar, a tela de "Complete seu contato" pede de novo no acesso
     await resolveParentSession();
   }
 
@@ -1995,13 +2142,23 @@
       <h3>Antes de continuar</h3>
       <p class="sub">Pra acessar a agenda de ${esc(child.nome)}, precisamos do seu consentimento sobre o uso dos dados dela no sistema, conforme a LGPD (Lei Geral de Proteção de Dados).</p>
       <div class="adm-card" style="background:var(--cream);">
-        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">A CEI Luz Aprendizagem coleta e trata dados de ${esc(child.nome)} (nome, turma, rotina diária, fotos, recados, faltas e, se autorizado por você, informações sobre medicamentos) com a finalidade exclusiva de comunicação entre a escola e a família, e manutenção da agenda escolar.</p>
+        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">A CEI Luz Aprendizagem coleta e trata dados de ${esc(child.nome)} (nome, turma, rotina diária, fotos, recados e faltas) com a finalidade exclusiva de comunicação entre a escola e a família, e manutenção da agenda escolar.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Esses dados são acessados apenas por você, pela professora responsável pela turma e pela administração da escola. Você pode solicitar a correção ou exclusão desses dados a qualquer momento, falando com a escola.</p>
+        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Seu <b>nome completo e celular</b> são usados só pela escola para falar com você: avisos, urgências e pedido de liberação de medicamento.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0;">Leia a <a href="#politica-privacidade" onclick="closeModal()" style="color:var(--sun-deep);">Política de Privacidade completa</a> pra mais detalhes.</p>
+      </div>
+      <div class="adm-banner" style="margin-top:12px;">
+        <b>💊 Sobre medicamentos</b><br>
+        Dar remédio na escola é algo raro. Se for necessário, a <b>professora e a escola vão entrar em contato</b> com a mãe, o pai ou o responsável legal (pelo celular informado no cadastro) <b>para pedir a liberação antes de medicar</b> ${esc(child.nome)}. A escola só dá algum remédio depois da sua autorização, naquele momento, e de preferência com receita médica. <b>Nada é medicado só com base neste termo.</b><br><br>
+        Se um remédio for dado, a escola pode registrar no histórico da criança o nome, a dose, o horário e quem autorizou. Isso é <b>dado sensível de saúde</b> (LGPD, art. 11) e só é usado para esse fim.
       </div>
       <label style="display:flex; align-items:flex-start; gap:10px; margin:16px 0; cursor:pointer;">
         <input type="checkbox" id="aceiteConsentimento" style="width:auto; margin-top:3px;">
         <span style="font-size:13.5px;">Na condição de ${rotuloParentesco(parentesco)} de ${esc(child.nome)}, li e concordo com o tratamento dos dados dela conforme descrito acima.</span>
+      </label>
+      <label style="display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; cursor:pointer;">
+        <input type="checkbox" id="aceiteMedicamento" style="width:auto; margin-top:3px;">
+        <span style="font-size:13.5px;">Estou ciente de que a escola só dá medicamento depois de entrar em contato comigo e eu autorizar, e concordo com o registro desse dado de saúde <b>somente se</b> algum remédio for dado.</span>
       </label>
       <button class="btn btn-sun" style="width:100%;" onclick="aceitarConsentimentoDados('${child.id}')">Concordar e continuar</button>
       <button class="adm-logout" style="margin-top:12px;" onclick="sairAreaDosPais();">Sair sem aceitar</button>
@@ -2009,7 +2166,7 @@
   }
 
   async function aceitarConsentimentoDados(childId){
-    if(!document.getElementById('aceiteConsentimento').checked){ alert('Marque a caixa de aceite pra continuar.'); return; }
+    if(!document.getElementById('aceiteConsentimento').checked || !document.getElementById('aceiteMedicamento').checked){ alert('Marque as duas caixas de aceite pra continuar.'); return; }
     const { error } = await sb.rpc('registrar_consentimento_dados', { p_child: childId });
     if(error){ alert('Erro ao salvar: ' + error.message); return; }
     renderParentFeedAsync();
@@ -2018,6 +2175,7 @@
   async function renderParentFeedAsync(){
     const body = document.getElementById('modalBody');
     body.innerHTML = '<p class="sub">Carregando...</p>';
+    if(!(await garantirContato(() => renderParentFeedAsync(), () => sairAreaDosPais()))) return;
     await loadChildren(); // depois do login (e depois de aceitar um termo) a criança precisa ser recarregada
     const child = children.find(c => c.id === parentSession.childId);
     if(!child){
@@ -2054,12 +2212,13 @@
       <div class="adm-banner" style="margin-bottom:10px;">
         <b>🔴 A professora respondeu ${respostasNovas.length > 1 ? 'seus recados' : 'seu recado'}</b><br>
         “${esc(encurtar(respostasNovas[0].resposta, 140))}”
-        <div class="adm-child-meta" style="margin-top:6px;">A conversa completa está em "Seus recados", mais abaixo.</div>
+        <div class="adm-child-meta" style="margin-top:6px;">A conversa completa está na aba <b>Recados</b>.</div>
       </div>` : '';
 
     const comVistoKey = 'ceila_comunicados_visto_pais';
     const comUltimoVisto = localStorage.getItem(comVistoKey);
     localStorage.setItem(comVistoKey, new Date().toISOString());
+    const novosComunicados = comunicados.some(c => ehNovoDesde(c.created_at, comUltimoVisto));
     const comunicadosHtml = comunicados.length ? comunicados.map(c => `
       <div class="adm-banner" style="margin-bottom:10px;">
         <b>${esc(c.titulo)}</b>${ehNovoDesde(c.created_at, comUltimoVisto) ? TAG_NOVO : ''}<br>${esc(c.mensagem)}
@@ -2094,6 +2253,28 @@
           </div>`).join('')}
       </div>` : '';
 
+    const ABAS_PAIS = [
+      ['inicio','🏠','Início', novosComunicados || (child.divulgacao_imagem == null && ehLegal)],
+      ['rotina','📒','Rotina', false],
+      ['recados','💬','Recados', temRespostaNova],
+      ['faltas','📅','Faltas', false],
+      ['medicamentos','💊','Remédios', false],
+      ['agenda','🍽️','Agenda', false],
+      ['dados','👤','Meus dados', false],
+    ];
+    let abaAtiva = 'inicio';
+    try{ abaAtiva = sessionStorage.getItem('ceila_aba_pais') || 'inicio'; }catch(e){}
+    if(!ABAS_PAIS.some(a => a[0] === abaAtiva)) abaAtiva = 'inicio';
+    const pn = (nome) => `<div class="pt-painel ${abaAtiva === nome ? 'ativo' : ''}" data-aba="${nome}">`;
+    const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
+      <button type="button" class="pt-aba ${abaAtiva === a[0] ? 'ativa' : ''}" data-aba="${a[0]}" role="tab" onclick="trocarAbaPais('${a[0]}')">
+        <span class="pt-ic">${a[1]}</span><span>${a[2]}</span>${a[3] ? '<span class="pt-ponto"></span>' : ''}
+      </button>`).join('')}</div>`;
+    const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
+      ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
+    const agendaVazioHtml = (!eventosHtml && !cardapioHtml)
+      ? `<div class="adm-empty">A escola ainda não publicou eventos nem cardápio.</div>` : '';
+
     body.innerHTML = `
       <div class="adm-feed-header">
         <div class="adm-avatar">${initial}</div>
@@ -2107,6 +2288,9 @@
         </div>
       </div>
 
+      ${abasHtml}
+
+      ${pn('inicio')}
       ${avisoRespostaHtml}
       ${comunicadosHtml}
 
@@ -2122,14 +2306,19 @@
       </div>` : ''}
 
       ${galeriaHtml}
-      ${eventosHtml}
-      ${cardapioHtml}
+      ${inicioVazioHtml}
+      </div>
+
+      ${pn('rotina')}
 
       <div class="adm-card">
         <label>Ver a rotina do dia</label>
         <input type="date" id="parentDataEscolhida" value="${dataInicial}" max="${hoje}" onchange="renderParentDayView(this.value)">
       </div>
       <div id="parentDayView"></div>
+      </div>
+
+      ${pn('faltas')}
 
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Vai faltar?</h4>
@@ -2142,29 +2331,20 @@
         ${faltas.length ? `<div style="margin-top:14px;">${faltas.map(f => `<div class="adm-child-meta" style="margin-bottom:4px;">${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</div>`).join('')}</div>` : ''}
       </div>
 
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:4px;">Medicamentos autorizados</h4>
-        ${ehLegal ? `
-        <p class="adm-child-meta" style="margin-bottom:12px;">Informe qual remédio a escola pode dar a ${esc(child.nome)}, em que dose e em que situação.</p>
-        <div class="adm-banner" style="margin-bottom:14px;">
-          ⚠️ <b>Como funciona:</b> dar remédio na escola é algo raro, e a escola <b>sempre entra em contato com você antes</b>. Cadastrar aqui deixa registrado qual remédio a escola pode dar, em que dose e em que situação. A escola só dá o medicamento cadastrado, nessa dose e nessa situação, e só quando for realmente necessário. Cada vez que a professora der o remédio, ela registra o horário. Você pode cancelar a autorização quando quiser.<br><br>
-          Informação sobre medicamento é <b>dado sensível de saúde</b> (LGPD): ao autorizar, você também consente com o tratamento desse dado pela escola, só para essa finalidade.
-        </div>
-        <div class="adm-grid2">
-          <div><label>Nome do remédio</label><input type="text" id="medNome" placeholder="Ex: Paracetamol"></div>
-          <div><label>Dose</label><input type="text" id="medDosagem" placeholder="Ex: 10 gotas"></div>
-        </div>
-        <label>Quando a escola pode dar</label>
-        <input type="text" id="medInstrucao" placeholder="Ex: somente se febre acima de 38°C">
-        <label style="display:flex; align-items:flex-start; gap:8px; margin:10px 0; cursor:pointer;">
-          <input type="checkbox" id="medConsentimento" style="width:auto; margin-top:3px;">
-          <span style="font-size:13px; font-weight:400;">Autorizo a CEI Luz Aprendizagem a dar este medicamento a ${esc(child.nome)}, somente na dose e na situação informadas acima e depois de entrar em contato comigo, e consinto com o tratamento desse dado de saúde para esse fim.</span>
-        </label>
-        <button class="btn btn-sun" onclick="autorizarMedicamento('${child.id}')">Autorizar medicamento</button>
-        ` : `<p class="adm-child-meta" style="margin-bottom:12px;">Só a mãe, o pai ou o responsável legal de ${esc(child.nome)} pode autorizar remédios. Se precisar, peça pra um deles cadastrar.</p>`}
-        <div style="margin-top:14px;">${renderMedicamentosList(medicamentos, { allowCancelar: ehLegal })}</div>
       </div>
 
+      ${pn('medicamentos')}
+      <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
+        <div class="adm-banner" style="margin-bottom:12px;">
+          💊 <b>Como funciona:</b> dar remédio na escola é algo raro. Se for preciso, a professora e a escola <b>entram em contato com a mãe, o pai ou o responsável legal</b>, pelo celular informado no cadastro, para pedir a liberação <b>antes</b> de medicar ${esc(child.nome)}. A escola só dá o remédio depois da sua autorização, naquele momento. Você aceitou essa regra nos termos do primeiro acesso.
+        </div>
+        <p class="adm-child-meta">Mantenha o seu celular atualizado na aba <b>Meus dados</b>, para a escola conseguir falar com você.</p>
+        ${medicamentos.length ? `<div style="margin-top:14px;"><div class="adm-child-meta" style="margin-bottom:8px;"><b>Registro de medicamentos de ${esc(child.nome)}</b></div>${renderMedicamentosList(medicamentos, { allowCancelar: ehLegal })}</div>` : ''}
+      </div>
+      </div>
+
+      ${pn('recados')}
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Mandar um recado pra professora</h4>
         <p class="adm-child-meta" style="margin-bottom:12px;">Sobre ${esc(child.nome)}.</p>
@@ -2175,8 +2355,18 @@
         <h4 style="font-size:15px;margin-bottom:10px;">Seus recados ${temRespostaNova ? '<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;">🔴 nova resposta</span>' : ''}</h4>
         ${renderRecadosList(recados, { allowReply: false })}
       </div>
+      </div>
+
+      ${pn('agenda')}
+      ${eventosHtml}
+      ${cardapioHtml}
+      ${agendaVazioHtml}
+      </div>
+
+      ${pn('dados')}
       <div class="adm-card">
         <h4 style="font-size:14px;margin-bottom:6px;">Seus dados</h4>
+        <p class="adm-child-meta" style="margin-bottom:10px;">📱 A escola fala com você pelo celular cadastrado. <a href="#" onclick="abrirContato(() => renderParentFeedAsync()); return false;" style="color:var(--sky-ink);font-weight:700;">Ver ou atualizar meu contato</a></p>
         ${child.consentimento_dados_por ? `<p class="adm-child-meta" style="margin-bottom:8px;">📝 Termos aceitos por ${esc(child.consentimento_dados_por)}${child.consentimento_dados_data ? ' em ' + new Date(child.consentimento_dados_data).toLocaleDateString('pt-BR') : ''}.</p>` : ''}
         ${child.divulgacao_imagem != null ? `
         <p class="adm-child-meta" style="margin-bottom:8px;">${rotuloDivulgacao(child)}</p>
@@ -2188,8 +2378,10 @@
         <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="abrirRedefinirSenha()">🔒 Alterar minha senha</button>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="abrirVincularOutraCrianca()">➕ Adicionar outra criança (código da escola)</button>
       </div>
+      </div>
     `;
     renderParentDayView(dataInicial);
+    centralizarAbaPais();
   }
 
   // Bloco do reforço escolar para os documentos em PDF. 'h' é a tag de título (h4 ou h2).
@@ -2506,8 +2698,8 @@
     const { data, error } = await sb.from('medicamento_registros').select('*').eq('medicamento_id', medicamentoId).order('data_hora', { ascending:false });
     return error ? [] : data;
   }
-  function renderMedicamentosList(meds, { allowRegistrar, allowCancelar } = {}){
-    if(!meds.length) return `<div class="adm-empty">Nenhum medicamento autorizado.</div>`;
+  function renderMedicamentosList(meds, { allowRegistrar, allowCancelar, vazio } = {}){
+    if(!meds.length) return `<div class="adm-empty">${vazio || 'Nenhum medicamento registrado.'}</div>`;
     return meds.map(med => `
       <div class="adm-post" style="margin-bottom:10px;">
         <div class="adm-post-date">${esc(med.nome)} ${!med.ativo ? '<span class="adm-child-meta">(autorização cancelada)</span>' : ''}</div>
@@ -2567,6 +2759,10 @@
         <p class="sub">Use o código de convite que a escola te passou.</p>
         <label>Código de convite</label>
         <input type="text" id="profCodigo" placeholder="Ex: PROF123">
+        <label>Seu nome completo</label>
+        <input type="text" id="profNomeCompleto" placeholder="Nome e sobrenome" autocomplete="name">
+        <label>Celular para contato (de preferência WhatsApp)</label>
+        <input type="tel" id="profCelular" inputmode="tel" placeholder="(42) 99999-9999" autocomplete="tel">
         <label>Seu e-mail</label>
         <input type="email" id="profNovoEmail" placeholder="seuemail@exemplo.com" autocomplete="username">
         <label>Crie uma senha</label>
@@ -2594,9 +2790,13 @@
     const codigo = document.getElementById('profCodigo').value.trim();
     const email = document.getElementById('profNovoEmail').value.trim();
     const senha = document.getElementById('profNovaSenha').value;
+    const nomeCompleto = document.getElementById('profNomeCompleto').value.trim();
+    const celular = normalizarCelular(document.getElementById('profCelular').value);
     const err = document.getElementById('profCriarError');
     err.style.display = 'none';
-    if(!codigo || !email || !senha){ err.textContent = 'Preencha todos os campos.'; err.style.display = 'block'; return; }
+    if(!codigo || !email || !senha || !nomeCompleto){ err.textContent = 'Preencha todos os campos.'; err.style.display = 'block'; return; }
+    if(!nomeCompletoValido(nomeCompleto)){ err.textContent = 'Digite o nome completo (nome e sobrenome).'; err.style.display = 'block'; return; }
+    if(!celularValido(celular)){ err.textContent = 'Digite o celular com DDD. Exemplo: (42) 99999-9999.'; err.style.display = 'block'; return; }
 
     const { data: profRows, error: buscaErr } = await sb.rpc('buscar_professora_por_convite', { p_codigo: codigo });
     const prof = profRows && profRows[0];
@@ -2604,7 +2804,7 @@
 
     const { data: signUpData, error: signUpErr } = await sb.auth.signUp({
       email, password: senha,
-      options: { data: { convite_tipo: 'professora', convite_codigo: codigo } }
+      options: { data: { convite_tipo: 'professora', convite_codigo: codigo, nome_completo: nomeCompleto, celular } }
     });
     if(signUpErr){ err.textContent = mensagemErroCadastro(signUpErr); err.style.display = 'block'; return; }
     if(!signUpData.session){
@@ -2613,6 +2813,7 @@
     }
     const { error: vinculoErr } = await sb.rpc('vincular_professora', { p_codigo: codigo });
     if(vinculoErr){ err.textContent = 'Conta criada, mas houve erro ao vincular: ' + vinculoErr.message; err.style.display = 'block'; return; }
+    await salvarMeuContato(nomeCompleto, celular);
     await resolveProfSession();
   }
 
@@ -2709,6 +2910,7 @@
   }
 
   async function renderProfDashboardAsync(){
+    if(!(await garantirContato(() => renderProfDashboardAsync(), () => sairProfessora()))) return;
     await loadChildren();
     await loadTeachers(); // depois do login a lista precisa ser recarregada (a página abriu antes, sem acesso)
     const t = teachers.find(x => x.id === teacherSession.teacherId);
@@ -2802,6 +3004,7 @@
           <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')">👶 Aluno(a)s <span class="prof-badge" id="profBadgeAlunos">${totalPendentes || ''}</span></button>
           <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')">📋 Rotina</button>
           <div class="prof-menu-foot">
+            <button class="adm-logout" onclick="abrirContato(() => renderProfDashboardAsync())">Meu contato</button>
             <button class="adm-logout" onclick="abrirRedefinirSenha()">Alterar senha</button>
             <button class="adm-logout" onclick="sairProfessora();">Sair</button>
           </div>
@@ -2809,7 +3012,7 @@
         <div class="prof-main" id="profMain">
           <div class="prof-topbar">
             <button class="prof-hamb" onclick="alternarMenuProf()" aria-label="Abrir menu">☰ Menu</button>
-            <h3 id="profTitulo">Aluno(a)s</h3>
+            <div class="prof-titulos"><h3 id="profTitulo">Aluno(a)s</h3><small class="prof-ola">Olá, ${esc(t.nome)}! · ${esc(t.turmas.join(', '))}</small></div>
           </div>
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
           <div class="prof-view" data-secao="cadastro">${viewCadastro}</div>
@@ -2936,10 +3139,20 @@
     const medicamentos = await loadMedicamentos(id);
     for(const med of medicamentos){ med._registros = await loadRegistros(med.id); }
     const child = children.find(c => c.id === id);
-    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts) + `
+    let familiasHtml = '';
+    try{
+      const { data: fam, error: famErr } = await sb.rpc('responsaveis_da_crianca', { p_child: id });
+      if(!famErr && fam) familiasHtml = `
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos autorizados</h4>
-        ${renderMedicamentosList(medicamentos, { allowRegistrar: true })}
+        <h4 style="font-size:15px;margin-bottom:10px;">📞 Contato da família de ${esc(child.nome)}</h4>
+        ${fam.length ? fam.map(r => `<div class="adm-child-meta" style="margin-bottom:8px;"><b style="color:var(--ink);">${esc(r.nome)}</b> (${esc(rotuloParentesco(r.parentesco))}) — ${celularHtml(r.celular)}</div>`).join('') : '<div class="adm-empty">Nenhum responsável cadastrado ainda.</div>'}
+      </div>`;
+    }catch(e){}
+    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts) + familiasHtml + `
+      <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
+        <p class="adm-child-meta" style="margin-bottom:10px;">Antes de dar qualquer remédio, <b>fale com a família</b> (contato acima) e só medique depois da autorização.</p>
+        ${renderMedicamentosList(medicamentos, { allowRegistrar: true, vazio: 'Nenhum medicamento registrado.' })}
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Foto para a família de ${esc(child.nome)}</h4>
@@ -3029,7 +3242,9 @@
       document.getElementById('nav'+s).classList.remove('active');
     });
     const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', tema:'navTema' };
-    document.getElementById(map[section]).classList.add('active');
+    const navAtivo = document.getElementById(map[section]); navAtivo.classList.add('active');
+    const navBarra = navAtivo.parentElement;
+    if(navBarra && navBarra.scrollTo && navBarra.scrollWidth > navBarra.clientWidth) navBarra.scrollTo({ left: navAtivo.offsetLeft - (navBarra.clientWidth - navAtivo.offsetWidth) / 2, behavior: 'smooth' });
 
     if(section === 'overview') renderOverviewAsync();
     else if(section === 'children') renderChildrenSectionAsync();
@@ -3248,12 +3463,14 @@
   async function renderTeachersSectionAsync(){
     await loadTeachers();
     const convitesProf = await loadConvitesProfessoras();
+    const mapaContatos = await loadContatosMapa();
     const editing = editingTeacherId ? teachers.find(t => t.id === editingTeacherId) : null;
     const list = teachers.length ? teachers.map(t => `
       <div class="adm-child-row">
         <div>
           <div class="adm-child-name">${esc(t.nome)}</div>
           <div class="adm-child-meta">${esc(t.turmas.join(', '))}</div>
+          ${renderContasProfessora(convitesProf.filter(cv => cv.teacher_id === t.id), mapaContatos)}
           <div style="margin-top:10px;">${renderListaConvites(convitesProf.filter(cv => cv.teacher_id === t.id))}</div>
           <button class="btn btn-ghost btn-sm" style="margin-top:4px;" onclick="gerarConviteProfessora('${t.id}')">Gerar código</button>
         </div>
@@ -3569,9 +3786,11 @@
     return vinculos.map(v => `
       <div class="adm-child-row" style="flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="adm-child-name">${esc(v.nome) || '(sem nome informado)'}</div>
+          <div class="adm-child-name">${esc((v._contato && v._contato.nome_completo) || v.nome) || '(sem nome informado)'}</div>
           <div class="adm-child-meta">E-mail de login: ${esc(v.email) || 'não registrado'}</div>
+          <div class="adm-child-meta">${celularHtml(v._contato && v._contato.celular)}</div>
           <div class="adm-child-meta">${ehResponsavelLegal(v.parentesco) ? '✅ Responsável legal (aceita termos e autoriza)' : '👁️ Acompanhante (só acompanha a rotina)'}</div>
+          ${renderSenhaTempInline(v.email, 'resp_' + v.id)}
         </div>
         <div>
           <label style="margin:0 0 4px;font-size:12px;">Quem é</label>
@@ -3682,10 +3901,72 @@
     st.textContent = 'Senha alterada ✅ Use a senha nova no próximo acesso.';
   }
 
-  function gerarSenhaTemporaria(){
+  function novaSenhaTemporaria(){
     const letras = 'abcdefghijkmnpqrstuvwxyz', nums = '23456789';
     const sorteio = (conj, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => conj[x % conj.length]).join('');
-    document.getElementById('senhaTempValor').value = 'Luz' + sorteio(letras, 4) + sorteio(nums, 3);
+    return 'Luz' + sorteio(letras, 4) + sorteio(nums, 3);
+  }
+  function gerarSenhaTemporaria(){
+    document.getElementById('senhaTempValor').value = novaSenhaTemporaria();
+  }
+
+  // Botão "🔑 Senha temporária" dentro da lista de pais e professoras: abre um campo, a administração digita (ou gera) e define.
+  function renderSenhaTempInline(email, chave){
+    if(!email) return `<div class="adm-child-meta" style="margin-top:8px;">🔑 Sem e-mail registrado — use o card "Definir senha temporária" na Visão geral.</div>`;
+    const id = 'st_' + String(chave).replace(/[^a-zA-Z0-9_-]/g, '');
+    return `
+      <div class="st-box">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="alternarSenhaTemp('${id}')">🔑 Senha temporária</button>
+        <div id="${id}" class="st-form" data-email="${esc(email)}" style="display:none;">
+          <div class="adm-child-meta" style="margin-bottom:8px;">Define uma senha nova para <b>${esc(email)}</b>. A senha antiga deixa de funcionar.</div>
+          <div class="st-linha">
+            <input type="text" id="${id}_v" placeholder="mínimo 8 caracteres" autocomplete="off">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('${id}_v').value = novaSenhaTemporaria()">Gerar</button>
+            <button type="button" class="btn btn-sun btn-sm" onclick="definirSenhaInline('${id}')">Definir</button>
+          </div>
+          <p class="adm-child-meta" id="${id}_s" style="margin-top:8px;"></p>
+        </div>
+      </div>`;
+  }
+  function alternarSenhaTemp(id){
+    const f = document.getElementById(id); if(!f) return;
+    const abrir = f.style.display === 'none';
+    f.style.display = abrir ? 'block' : 'none';
+    const campo = document.getElementById(id + '_v');
+    if(abrir && campo){ if(!campo.value) campo.value = novaSenhaTemporaria(); campo.focus(); }
+  }
+  async function definirSenhaInline(id){
+    const f = document.getElementById(id); if(!f) return;
+    const email = f.dataset.email, senha = document.getElementById(id + '_v').value, st = document.getElementById(id + '_s');
+    if(senha.length < 8){ st.textContent = 'A senha precisa ter pelo menos 8 caracteres. Toque em "Gerar".'; return; }
+    if(!confirm('Definir esta senha temporária para ' + email + '? A senha antiga deixa de funcionar.')) return;
+    st.textContent = 'Salvando...';
+    const { error } = await sb.rpc('admin_definir_senha', { p_email: email, p_senha: senha });
+    if(error){
+      st.textContent = /Could not find the function|schema cache/i.test(error.message)
+        ? 'Falta rodar o arquivo novo-redefinir-senha.sql no Supabase (uma vez só).'
+        : 'Erro: ' + error.message;
+      return;
+    }
+    st.textContent = 'Pronto! Passe para a pessoa: e-mail ' + email + ' · senha ' + senha + ' — e peça para trocar em "Alterar senha".';
+  }
+
+  // Contas de login de uma professora: o e-mail vem do código de convite que ela usou.
+  function renderContasProfessora(convitesDaProf, mapaContatos){
+    const usados = convitesDaProf.filter(cv => cv.usado_em && cv.usado_por_email);
+    const emails = [...new Set(usados.map(cv => cv.usado_por_email))];
+    if(!emails.length) return `<div class="adm-child-meta" style="margin-top:8px;">Nenhuma conta de acesso vinculada ainda.</div>`;
+    return emails.map(em => {
+      const cv = usados.find(x => x.usado_por_email === em);
+      const c = (mapaContatos || {})[cv && cv.usado_por];
+      return `
+      <div class="st-conta">
+        <div class="adm-child-meta">E-mail de login: <b>${esc(em)}</b></div>
+        ${c ? `<div class="adm-child-meta">👤 ${esc(c.nome_completo)}</div>` : ''}
+        <div class="adm-child-meta">${celularHtml(c && c.celular)}</div>
+        ${renderSenhaTempInline(em, 'prof_' + em)}
+      </div>`;
+    }).join('');
   }
 
   async function definirSenhaTemporaria(){
@@ -3761,7 +4042,16 @@
 
   async function loadVinculosPais(childId){
     const { data, error } = await sb.from('vinculos_pais').select('*').eq('child_id', childId).order('created_at');
-    return error ? [] : data;
+    if(error) return [];
+    const mapa = await loadContatosMapa();
+    return data.map(v => Object.assign({}, v, { _contato: mapa[v.auth_user_id] || null }));
+  }
+  // administração: contato de todo mundo, indexado pelo id da conta
+  async function loadContatosMapa(){
+    const { data, error } = await sb.from('contatos').select('*');
+    const mapa = {};
+    if(!error && data) data.forEach(c => { mapa[c.auth_user_id] = c; });
+    return mapa;
   }
 
   // As matérias agora são texto livre. Se algum dia vier uma lista (formato antigo), junta com vírgula.
