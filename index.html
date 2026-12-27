@@ -3527,7 +3527,10 @@
           <div class="adm-child-name">${esc(c.nome)}</div>
           <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
         </div>
-        <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="editChild('${c.id}')">Editar</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="editChild('${c.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="arquivarCrianca('${c.id}')">🗑️ Excluir</button>
+        </div>
       </div>`).join('');
     const col = document.getElementById('childListCol');
     if(col) col.innerHTML = html; else return html;
