@@ -1739,12 +1739,15 @@
     const { error } = await sb.auth.updateUser({ password: s1 });
     if(error){ err.textContent = 'Não foi possível salvar: ' + error.message; err.style.display = 'block'; return; }
     await sb.auth.signOut(); // força entrar de novo com a senha nova, pra conferir que funcionou
+    const btnPais = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="parentAuthTab='entrar';openParentModal()">Entrar na Área dos Pais</button>`;
+    const btnProf = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="profAuthTab='entrar';openProfessoraModal()">Entrar como professora</button>`;
+    const btnAdm = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="openAdminModal()">Entrar na administração</button>`;
+    const botoes = APP_MODO === 'professora' ? btnProf : APP_MODO === 'pais' ? btnPais : APP_MODO === 'admin' ? btnAdm
+      : btnPais.replace('btn-sun','btn-sun') + btnProf.replace('btn btn-sun','btn btn-ghost') + `<p class="adm-child-meta">Administração: use o "Acesso restrito" no rodapé do site.</p>`;
     document.getElementById('modalBody').innerHTML = `
       <h3>Senha alterada ✅</h3>
       <p class="sub">Agora é só entrar com o seu e-mail e a senha nova.</p>
-      <button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="parentAuthTab='entrar';openParentModal()">Entrar na Área dos Pais</button>
-      <button class="btn btn-ghost" style="width:100%;margin-bottom:10px;" onclick="profAuthTab='entrar';openProfessoraModal()">Entrar como professora</button>
-      <p class="adm-child-meta">Administração: use o "Acesso restrito" no rodapé do site.</p>
+      ${botoes}
     `;
   }
 
@@ -3135,6 +3138,16 @@
         <p class="adm-child-meta" id="senhaTempStatus" style="margin-top:10px;"></p>
       </div>
       <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:4px;">🔒 Alterar a minha senha (administração)</h4>
+        <p class="adm-child-meta" style="margin-bottom:12px;">Digite a senha nova duas vezes. Use pelo menos 8 caracteres.</p>
+        <label>Senha nova</label>
+        <input type="password" id="admSenha1" autocomplete="new-password">
+        <label>Repita a senha nova</label>
+        <input type="password" id="admSenha2" autocomplete="new-password">
+        <button class="btn btn-sun btn-sm" style="margin-top:12px;" onclick="alterarSenhaAdmin()">Salvar senha</button>
+        <p class="adm-child-meta" id="admSenhaStatus" style="margin-top:10px;"></p>
+      </div>
+      <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Espaço de armazenamento</h4>
         <p class="adm-child-meta" style="margin-bottom:10px;">${usadoMB} MB usados de ${LIMITE_PLANO_GRATUITO_MB} MB do plano gratuito (${percentual}%) — ${totalArquivos} foto${totalArquivos===1?'':'s'} no total.</p>
         <div style="background:var(--cream-deep); border-radius:100px; height:10px; overflow:hidden; margin-bottom:14px;">
@@ -3651,6 +3664,18 @@
     const { error } = await sb.rpc('gerar_convite_crianca', { p_child: childId, p_tipo: tipo, p_para_quem: paraQuem || null });
     if(error){ alert('Erro ao gerar o código: ' + error.message); return; }
     selectChild(childId);
+  }
+
+  async function alterarSenhaAdmin(){
+    const s1 = document.getElementById('admSenha1').value;
+    const s2 = document.getElementById('admSenha2').value;
+    const st = document.getElementById('admSenhaStatus');
+    if(s1.length < 8){ st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+    if(s1 !== s2){ st.textContent = 'As duas senhas não são iguais.'; return; }
+    const { error } = await sb.auth.updateUser({ password: s1 });
+    if(error){ st.textContent = 'Não foi possível salvar: ' + error.message; return; }
+    document.getElementById('admSenha1').value = ''; document.getElementById('admSenha2').value = '';
+    st.textContent = 'Senha alterada ✅ Use a senha nova no próximo acesso.';
   }
 
   function gerarSenhaTemporaria(){
