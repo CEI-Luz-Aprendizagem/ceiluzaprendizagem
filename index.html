@@ -380,11 +380,14 @@
   }
   .adm-feed-header{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
   /* Abas da área dos pais: lado a lado, rolam pro lado no celular */
-  .pt-abas{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 10px; margin:0 -2px 14px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
-  .pt-abas::-webkit-scrollbar{display:none;}
-  .pt-aba{flex:0 0 auto; position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:76px; padding:10px 12px;
-    border-radius:16px; border:1.5px solid var(--line); background:#fff; font:inherit; font-weight:700; font-size:12.5px; color:var(--ink-soft); cursor:pointer;}
-  .pt-aba .pt-ic{font-size:22px; line-height:1;}
+  .pt-abas{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:2px 0 6px; margin:0 0 16px;}
+  .pt-aba{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; aspect-ratio:1/0.92; padding:8px 6px;
+    border-radius:18px; border:1.5px solid var(--line); background:#fff; font:inherit; font-weight:800; font-size:15px; line-height:1.15; text-align:center; color:var(--ink-soft); cursor:pointer;}
+  .pt-aba .pt-ic{font-size:34px; line-height:1;}
+  .pt-painel{scroll-margin-top:10px;}
+  .pt-subir{display:block; width:100%; margin-top:6px; text-align:center;}
+  .admin-subir{display:none;}
+  @media(min-width:861px){ .pt-aba{aspect-ratio:1/0.55; flex-direction:row; gap:10px; font-size:15.5px;} .pt-aba .pt-ic{font-size:26px;} }
   .pt-aba.ativa{background:var(--sun); border-color:var(--sun); color:#fff; box-shadow:0 6px 16px rgba(242,169,62,.35);}
   .pt-aba .pt-ponto{position:absolute; top:6px; right:8px; width:10px; height:10px; border-radius:50%; background:#C4453A; border:2px solid #fff;}
   .pt-painel{display:none;}
@@ -449,15 +452,16 @@
     /* celular: em vez da gaveta, abas lado a lado no topo (igual à área dos pais) */
     .prof-hamb{display:none;}
     .prof-overlay{display:none !important;}
-    .prof-menu{position:static; transform:none; width:100%; flex:none; flex-direction:row; align-items:center; gap:8px; overflow-x:auto; overflow-y:hidden;
-      padding:12px 56px 10px 14px; border-right:none; border-bottom:1px solid var(--line); box-shadow:none; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
-    html.modo-app .prof-menu{padding-right:14px;}
-    .prof-menu::-webkit-scrollbar{display:none;}
+    .prof-menu{position:static; transform:none; width:100%; flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; align-items:stretch; overflow:visible;
+      padding:14px 14px 12px; border-right:none; border-bottom:1px solid var(--line); box-shadow:none;}
+    html:not(.modo-app) .prof-menu{padding-top:46px;}
     .prof-menu-head{display:none;}
-    .prof-menu-item{flex:0 0 auto; width:auto; white-space:nowrap; padding:10px 14px; font-size:14px; border:1.5px solid var(--line); background:#fff; border-radius:16px;}
+    .prof-menu-item{position:relative; flex-direction:column; justify-content:center; text-align:center; gap:6px; width:auto; min-width:0; aspect-ratio:1/0.92; padding:8px 6px; font-size:15px; line-height:1.15;
+      border:1.5px solid var(--line); background:#fff; border-radius:18px;}
+    .prof-menu-item .ic{font-size:34px; line-height:1;}
     .prof-menu-item.ativa{border-color:var(--sun-deep);}
-    .prof-badge{margin-left:6px;}
-    .prof-menu-foot{margin-top:0; padding:0 0 0 6px; border-top:none; flex:0 0 auto; gap:12px; white-space:nowrap;}
+    .prof-badge{position:absolute; top:8px; right:8px; margin-left:0;}
+    .prof-menu-foot{grid-column:1 / -1; margin-top:0; padding:4px 0 0; border-top:none; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 14px;}
     .prof-topbar{padding:12px 16px;}
     .prof-titulos h3{line-height:1.15;}
     .prof-ola{display:block; font-size:12px; color:var(--ink-soft); margin-top:2px;}
@@ -554,15 +558,19 @@
     .admin-app.open{flex-direction:column;}
     .admin-sidebar{width:100%; height:auto; flex-direction:column; overflow-x:visible; padding:16px;}
     .admin-side-brand{margin-bottom:14px;}
-    /* celular: menu em abas lado a lado, rolando pro lado (igual à área dos pais) */
-    .admin-sidebar{padding:12px 14px;}
-    .admin-side-brand{margin-bottom:10px;}
-    .admin-nav{flex-direction:row; flex-wrap:nowrap; flex:none; gap:8px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
-    .admin-nav::-webkit-scrollbar{display:none;}
-    .admin-nav button{flex:0 0 auto; white-space:nowrap; padding:10px 14px; font-size:13.5px; border:1.5px solid var(--line); background:#fff; border-radius:16px;}
+    /* celular: menu em quadrados, 3 por linha; a tela inteira rola (menu em cima, conteúdo embaixo) */
+    .admin-app.open{display:block; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+    .admin-sidebar{padding:14px; height:auto; overflow:visible;}
+    .admin-side-brand{margin-bottom:12px;}
+    .admin-nav{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; flex:none; overflow:visible; padding:0 0 8px;}
+    .admin-nav button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; aspect-ratio:1/0.92; padding:8px 6px; min-width:0; white-space:normal; text-align:center;
+      font-size:15px; line-height:1.15; border:1.5px solid var(--line); background:#fff; border-radius:18px;}
+    .admin-nav button .ic{font-size:34px; line-height:1;}
     .admin-nav button.active{border-color:var(--sun); box-shadow:0 6px 16px rgba(242,169,62,.35);}
     .admin-side-bottom{flex-direction:row; flex-wrap:wrap; gap:14px; border-top:1px solid var(--line); border-left:none; margin-top:4px; padding-top:8px;}
-    .admin-side-bottom button{padding:6px 2px; font-size:13px;}
+    .admin-side-bottom button{padding:8px 2px; font-size:15px;}
+    .admin-main{overflow:visible;}
+    .admin-subir{display:block; position:fixed; right:14px; bottom:14px; z-index:10; background:var(--ink); color:#fff; border:none; border-radius:999px; padding:12px 18px; font-family:'Fredoka'; font-weight:600; font-size:15px; box-shadow:0 8px 22px rgba(0,0,0,.25); cursor:pointer;}
     .admin-main{padding:24px 20px;}
     .adm-two-col{grid-template-columns:1fr;}
   }
@@ -605,6 +613,31 @@
     .menu-toggle{display:block;}
     .hero h1{font-size:38px;}
   }
+
+  /* ===== Letras maiores nas áreas logadas (celular e computador) ===== */
+  .modal p.sub, .admin-main p.adm-lead{font-size:16.5px; line-height:1.5;}
+  .modal label, .admin-main label{font-size:15px;}
+  .modal input:not([type=checkbox]):not([type=radio]), .modal select, .modal textarea,
+  .admin-main input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=range]), .admin-main select, .admin-main textarea{font-size:16px;}
+  .adm-child-name{font-size:18px;}
+  .adm-child-meta{font-size:15.5px; line-height:1.5;}
+  .adm-banner{font-size:16px; line-height:1.55;}
+  .adm-card h4{font-size:18.5px !important;}
+  .adm-post-date{font-size:16px;}
+  .adm-post-grid, .adm-post-obs{font-size:15px;}
+  .adm-empty, .adm-error{font-size:15px;}
+  .adm-period{font-size:15px;}
+  .adm-tag{font-size:12.5px;}
+  .btn-sm{font-size:15.5px; padding:11px 18px;}
+  .adm-logout{font-size:15.5px;}
+  .modal h3{font-size:24px;}
+  .admin-main h2{font-size:28px;}
+  .prof-topbar h3{font-size:22px;}
+  .prof-ola{font-size:14px;}
+  .modal [style*="font-size:12px"], .modal [style*="font-size:12.5px"], .modal [style*="font-size:13px"], .modal [style*="font-size:13.5px"], .modal [style*="font-size:14px"],
+  .admin-app [style*="font-size:12px"], .admin-app [style*="font-size:12.5px"], .admin-app [style*="font-size:13px"], .admin-app [style*="font-size:13.5px"], .admin-app [style*="font-size:14px"]{font-size:15.5px !important;}
+  .app-rodape, html.modo-app .app-rodape{font-size:15px;}
+  .prof-menu-item, .admin-nav button, .pt-aba{font-family:'Nunito',sans-serif;}
 </style>
 </head>
 <body>
@@ -1071,16 +1104,17 @@
       <b>CEI Luz <span>Aprendizagem</span></b>
     </div>
     <nav class="admin-nav">
-      <button id="navOverview" onclick="setAdminSection('overview')">🏠 Visão geral</button>
-      <button id="navChildren" onclick="setAdminSection('children')">👶 Crianças</button>
-      <button id="navTeachers" onclick="setAdminSection('teachers')">👩‍🏫 Professoras</button>
-      <button id="navRecados" onclick="setAdminSection('recados')">💬 Recados</button>
-      <button id="navComunicados" onclick="setAdminSection('comunicados')">📢 Comunicados</button>
-      <button id="navEventos" onclick="setAdminSection('eventos')">📅 Calendário</button>
-      <button id="navCardapio" onclick="setAdminSection('cardapio')">🍽️ Cardápio</button>
-      <button id="navGalPais" onclick="setAdminSection('galeria-pais')">📷 Fotos para os pais</button>
-      <button id="navGalSite" onclick="setAdminSection('galeria-site')">🖼️ Fotos do site</button>
-      <button id="navTema" onclick="setAdminSection('tema')">🎨 Tema do site</button>
+      <button id="navOverview" onclick="setAdminSection('overview', true)"><span class="ic">🏠</span><span class="tx">Visão geral</span></button>
+      <button id="navChildren" onclick="setAdminSection('children', true)"><span class="ic">👶</span><span class="tx">Crianças</span></button>
+      <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras</span></button>
+      <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span></button>
+      <button id="navComunicados" onclick="setAdminSection('comunicados', true)"><span class="ic">📢</span><span class="tx">Comunicados</span></button>
+      <button id="navEventos" onclick="setAdminSection('eventos', true)"><span class="ic">📅</span><span class="tx">Calendário</span></button>
+      <button id="navCardapio" onclick="setAdminSection('cardapio', true)"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
+      <button id="navGalPais" onclick="setAdminSection('galeria-pais', true)"><span class="ic">📷</span><span class="tx">Fotos para os pais</span></button>
+      <button id="navGalSite" onclick="setAdminSection('galeria-site', true)"><span class="ic">🖼️</span><span class="tx">Fotos do site</span></button>
+      <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
+      <button id="navTema" onclick="setAdminSection('tema', true)"><span class="ic">🎨</span><span class="tx">Tema do site</span></button>
     </nav>
     <div class="admin-side-bottom">
       <button onclick="voltarAoSite()">← Voltar ao site</button>
@@ -1088,6 +1122,7 @@
     </div>
   </aside>
   <main class="admin-main"><div class="admin-main-inner" id="adminMain"></div></main>
+  <button type="button" class="admin-subir" onclick="document.getElementById('adminApp').scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Voltar ao menu">⬆ Menu</button>
 </div>
 
 <!-- ===== MODAL (Área dos Pais / login do admin) ===== -->
@@ -1127,6 +1162,7 @@
   // a orientar a pessoa a falar com a escola. Quando o SMTP estiver funcionando, troque pra true.
   const RECUPERACAO_POR_EMAIL = false;
   const CONTATO_ESCOLA_WHATSAPP = '(42) 98863-6845';
+  const INSTAGRAM_URL = 'https://www.instagram.com/ceiluzaprendizagem/';
 
   // Quando a pessoa clica no link do e-mail "Esqueci minha senha", ela volta pro site
   // e o Supabase avisa com este evento — aí abrimos a tela pra digitar a senha nova.
@@ -1594,10 +1630,20 @@
     else if(APP_MODO === 'pais') openParentModal();
     else if(APP_MODO === 'admin') openAdminModal();
   }
-  function voltarAoSite(){
-    if(APP_MODO){ window.location.href = 'index.html'; return; }
-    exitAdmin();
+  // "Ir para o site": a pessoa SAI da conta (precisa digitar e-mail e senha pra voltar) e a área lembrada é esquecida,
+  // senão o site reabre o painel por cima ao carregar.
+  async function irParaOSite(ev){
+    if(ev && ev.preventDefault) ev.preventDefault();
+    try{
+      esquecerArea();
+      teacherSession = null; parentSession = null; adminLogged = false;
+      await sb.auth.signOut();
+    }catch(e){}
+    window.location.href = 'index.html';
   }
+  function voltarAoSite(){ irParaOSite(); }
+  // Voltar com o botão do navegador/celular não pode mostrar a tela antiga (logada) guardada na memória do navegador
+  window.addEventListener('pageshow', (e) => { if(e.persisted) window.location.reload(); });
   // Monta o cabeçalho (logo + nome da área) e o rodapé (instalar o app, ir pro site) em volta da tela de login.
   let eventoInstalar = null;
   function montarCascaAplicativo(){
@@ -1611,7 +1657,7 @@
     ov.insertBefore(cab, box);
     const rod = document.createElement('div');
     rod.className = 'app-rodape'; rod.id = 'appRodape';
-    rod.innerHTML = `<div id="appInstalar"></div><a href="index.html">← Ir para o site da escola</a>`;
+    rod.innerHTML = `<div id="appInstalar"></div><p><a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Instagram da escola</a></p><a href="index.html" onclick="irParaOSite(event)">← Ir para o site da escola</a>`;
     ov.appendChild(rod);
     prepararInstalacao();
   }
@@ -1970,7 +2016,12 @@
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
     const ponto = document.querySelector('.pt-aba[data-aba="' + nome + '"] .pt-ponto');
     if(ponto) ponto.remove();
-    centralizarAbaPais();
+    const painel = document.querySelector('.pt-painel.ativo');
+    if(painel && painel.scrollIntoView) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function subirAoMenuPais(){
+    const barra = document.querySelector('.pt-abas');
+    if(barra && barra.scrollIntoView) barra.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function trocarCrianca(){
@@ -2268,10 +2319,11 @@
     const pn = (nome) => `<div class="pt-painel ${abaAtiva === nome ? 'ativo' : ''}" data-aba="${nome}">`;
     const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
       <button type="button" class="pt-aba ${abaAtiva === a[0] ? 'ativa' : ''}" data-aba="${a[0]}" role="tab" onclick="trocarAbaPais('${a[0]}')">
-        <span class="pt-ic">${a[1]}</span><span>${a[2]}</span>${a[3] ? '<span class="pt-ponto"></span>' : ''}
+        <span class="pt-ic">${a[1]}</span><span class="pt-tx">${a[2]}</span>${a[3] ? '<span class="pt-ponto"></span>' : ''}
       </button>`).join('')}</div>`;
     const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
       ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
+    const instagramHtml = `<a class="btn btn-sun btn-sm" style="width:100%;justify-content:center;margin-top:14px;" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Ver o Instagram da escola</a>`;
     const agendaVazioHtml = (!eventosHtml && !cardapioHtml)
       ? `<div class="adm-empty">A escola ainda não publicou eventos nem cardápio.</div>` : '';
 
@@ -2307,6 +2359,7 @@
 
       ${galeriaHtml}
       ${inicioVazioHtml}
+      ${instagramHtml}
       </div>
 
       ${pn('rotina')}
@@ -2381,7 +2434,7 @@
       </div>
     `;
     renderParentDayView(dataInicial);
-    centralizarAbaPais();
+    document.querySelectorAll('.pt-painel').forEach(d => d.insertAdjacentHTML('beforeend', '<button type="button" class="adm-logout pt-subir" onclick="subirAoMenuPais()">⬆ Voltar ao menu</button>'));
   }
 
   // Bloco do reforço escolar para os documentos em PDF. 'h' é a tag de título (h4 ou h2).
@@ -3000,10 +3053,11 @@
             <div class="adm-avatar">${iniciais}</div>
             <div><b>Olá, ${esc(t.nome)}!</b><small>Turmas: ${esc(t.turmas.join(', '))}</small></div>
           </div>
-          <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')">➕ Novo cadastro</button>
-          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')">👶 Aluno(a)s <span class="prof-badge" id="profBadgeAlunos">${totalPendentes || ''}</span></button>
-          <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')">📋 Rotina</button>
+          <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
+          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span><span class="prof-badge" id="profBadgeAlunos">${totalPendentes || ''}</span></button>
+          <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📋</span><span class="tx">Rotina</span></button>
           <div class="prof-menu-foot">
+            <a class="adm-logout" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-decoration:none;">📸 Instagram</a>
             <button class="adm-logout" onclick="abrirContato(() => renderProfDashboardAsync())">Meu contato</button>
             <button class="adm-logout" onclick="abrirRedefinirSenha()">Alterar senha</button>
             <button class="adm-logout" onclick="sairProfessora();">Sair</button>
@@ -3236,15 +3290,15 @@
     esquecerArea();
     document.getElementById('adminApp').classList.remove('open');
   }
-  function setAdminSection(section){
+  function setAdminSection(section, rolar){
     adminSection = section;
-    ['Overview','Children','Teachers','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Tema'].forEach(s => {
+    ['Overview','Children','Teachers','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Tema'].forEach(s => {
       document.getElementById('nav'+s).classList.remove('active');
     });
-    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', tema:'navTema' };
-    const navAtivo = document.getElementById(map[section]); navAtivo.classList.add('active');
-    const navBarra = navAtivo.parentElement;
-    if(navBarra && navBarra.scrollTo && navBarra.scrollWidth > navBarra.clientWidth) navBarra.scrollTo({ left: navAtivo.offsetLeft - (navBarra.clientWidth - navAtivo.offsetWidth) / 2, behavior: 'smooth' });
+    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', tema:'navTema' };
+    document.getElementById(map[section]).classList.add('active');
+    // no celular o menu fica em cima e o conteúdo embaixo: ao tocar num quadrado, leva até o conteúdo
+    if(rolar && window.matchMedia('(max-width:860px)').matches){ const m = document.getElementById('adminMain'); if(m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
     if(section === 'overview') renderOverviewAsync();
     else if(section === 'children') renderChildrenSectionAsync();
@@ -3255,6 +3309,7 @@
     else if(section === 'cardapio') renderCardapioSectionAsync();
     else if(section === 'galeria-pais') renderGaleriaSectionAsync('ceila:galeria-geral','Fotos para os pais','Essas fotos aparecem para TODAS as famílias quando entram na Área dos Pais — use para novidades, eventos, decoração etc.');
     else if(section === 'galeria-site') renderGaleriaSectionAsync('ceila:galeria-site','Fotos do site','Essas fotos aparecem na Galeria pública do site institucional, visível para qualquer visitante — sem necessidade de login. Publique só fotos de crianças que a família autorizou (veja a lista na Visão geral). Limite de 50 fotos: ao subir uma nova além disso, a mais antiga sai automaticamente.');
+    else if(section === 'arquivo') renderArquivoSectionAsync();
     else if(section === 'tema') renderTemaSectionAsync();
   }
 
@@ -3290,6 +3345,9 @@
   async function renderOverviewAsync(){
     await loadChildren();
     await loadTeachers();
+    const todasCriancas = children;
+    const arquivadasQtd = todasCriancas.filter(c => c.status === 'egressa').length;
+    children = todasCriancas.filter(c => c.status !== 'egressa');
     const turmaCounts = {};
     children.forEach(c => { turmaCounts[c.turma] = (turmaCounts[c.turma]||0) + 1; });
     let totalPosts = 0;
@@ -3302,7 +3360,7 @@
       : `<p class="adm-child-meta">Nenhuma turma com crianças cadastradas ainda.</p>`;
 
     const hojeData = new Date();
-    const vencidas = children.filter(c => {
+    const vencidas = todasCriancas.filter(c => {
       if(c.status !== 'egressa' || !c.data_saida) return false;
       const limite = new Date(c.data_saida);
       limite.setFullYear(limite.getFullYear() + 5);
@@ -3312,7 +3370,7 @@
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">⚠️ Prazo de retenção de dados vencido (LGPD)</h4>
         <p class="adm-child-meta" style="margin-bottom:14px;">Essas crianças saíram da escola há mais de 5 anos — revise e considere excluir o cadastro delas, conforme a Política de Privacidade.</p>
-        ${vencidas.map(c => `<div class="adm-child-row"><div class="adm-child-name">${esc(c.nome)}</div><button class="btn btn-danger btn-sm" onclick="removeChild('${c.id}')">Remover agora</button></div>`).join('')}
+        ${vencidas.map(c => `<div class="adm-child-row"><div class="adm-child-name">${esc(c.nome)}</div><button class="btn btn-danger btn-sm" onclick="apagarCriancaDeVez('${c.id}')">Apagar de vez</button></div>`).join('')}
       </div>` : '';
 
     const LIMITE_PLANO_GRATUITO_MB = 1024; // 1 GB, plano gratuito do Supabase
@@ -3324,7 +3382,7 @@
       <h2>Visão geral</h2>
       <p class="adm-lead">Resumo rápido de tudo que está cadastrado na escola.</p>
       <div class="adm-stat-grid">
-        <div class="adm-stat"><b>${children.length}</b><span>crianças cadastradas</span></div>
+        <div class="adm-stat"><b>${children.length}</b><span>crianças com matrícula ativa${arquivadasQtd ? ' (+ ' + arquivadasQtd + ' arquivada' + (arquivadasQtd > 1 ? 's' : '') + ')' : ''}</span></div>
         <div class="adm-stat"><b>${teachers.length}</b><span>professoras cadastradas</span></div>
         <div class="adm-stat"><b>${totalPosts}</b><span>rotinas publicadas no total</span></div>
       </div>
@@ -3442,7 +3500,8 @@
 
   function renderChildListItems(filtro){
     const termo = (filtro || '').trim().toLowerCase();
-    const lista = termo ? children.filter(c => c.nome.toLowerCase().includes(termo)) : children;
+    const ativasLista = children.filter(c => c.status !== 'egressa');
+    const lista = termo ? ativasLista.filter(c => c.nome.toLowerCase().includes(termo)) : ativasLista;
     const html = !lista.length
       ? `<div class="adm-empty">${termo ? 'Nenhuma criança encontrada.' : 'Nenhuma criança cadastrada ainda.'}</div>`
       : lista.map(c => `
@@ -3652,6 +3711,76 @@
     if(ok) renderChildrenSectionAsync();
   }
 
+  // "Excluir" = arquivar: some das listas e dos acessos, mas os dados ficam guardados (prazo de retenção da escola)
+  async function arquivarCrianca(id){
+    const c = children.find(x => x.id === id);
+    if(!c) return;
+    if(!confirm('Excluir ' + c.nome + '?\n\nA criança sai das listas e deixa de aparecer para pais e professoras, mas TODOS os dados ficam guardados no menu "Arquivadas" (por 5 anos), e dá para reativar se ela voltar.')) return;
+    const hoje = new Date().toISOString().slice(0,10);
+    const { error } = await sb.from('children').update({ status: 'egressa', data_saida: hoje }).eq('id', id);
+    if(error){ alert('Erro: ' + error.message); return; }
+    if(selectedChildId === id) selectedChildId = null;
+    alert(c.nome + ' foi arquivada. Para ver ou reativar, abra o menu "Arquivadas".');
+    renderChildrenSectionAsync();
+  }
+  function dataBR(d){ return d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—'; }
+  function fimRetencao(d){ const x = new Date(d + 'T00:00:00'); x.setFullYear(x.getFullYear() + 5); return x; }
+  async function renderArquivoSectionAsync(){
+    await loadChildren();
+    document.getElementById('adminMain').innerHTML = `
+      <h2>Crianças arquivadas</h2>
+      <p class="adm-lead">Crianças excluídas ou que saíram da escola. Os dados ficam guardados aqui. Se a criança voltar, é só reativar.</p>
+      <input type="text" id="arquivoBusca" placeholder="Buscar por nome..." oninput="renderArquivoLista(this.value)" style="margin-bottom:12px;">
+      <div id="arquivoLista"></div>`;
+    renderArquivoLista('');
+  }
+  function renderArquivoLista(filtro){
+    const termo = (filtro || '').trim().toLowerCase();
+    const arq = children.filter(c => c.status === 'egressa' && (!termo || c.nome.toLowerCase().includes(termo)))
+      .sort((a,b) => String(b.data_saida || '').localeCompare(String(a.data_saida || '')));
+    const box = document.getElementById('arquivoLista');
+    if(!box) return;
+    box.innerHTML = !arq.length
+      ? `<div class="adm-empty" style="padding:40px 0;">${termo ? 'Nenhuma criança encontrada.' : 'Nenhuma criança arquivada.'}</div>`
+      : arq.map(c => {
+          const venceu = c.data_saida && fimRetencao(c.data_saida) <= new Date();
+          return `<div class="adm-card">
+            <div class="adm-child-name">${esc(c.nome)}</div>
+            <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
+            <div class="adm-child-meta" style="margin-top:6px;">🚪 Saída em ${dataBR(c.data_saida)}</div>
+            <div class="adm-child-meta">${venceu
+              ? '⚠️ Prazo de guarda de 5 anos já terminou — pode ser apagada.'
+              : '🔒 Dados guardados até ' + fimRetencao(c.data_saida).toLocaleDateString('pt-BR') + ' (5 anos)'}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+              <button class="btn btn-sun btn-sm" onclick="reativarCrianca('${c.id}')">↩ Reativar</button>
+              <button class="btn btn-danger btn-sm" onclick="apagarCriancaDeVez('${c.id}')">Apagar de vez</button>
+            </div>
+          </div>`;
+        }).join('');
+  }
+  async function reativarCrianca(id){
+    const c = children.find(x => x.id === id);
+    if(!c || !confirm('Reativar ' + c.nome + '? Ela volta para a lista de crianças e os pais e a professora voltam a ver o cadastro.')) return;
+    const { error } = await sb.from('children').update({ status: 'ativa', data_saida: null }).eq('id', id);
+    if(error){ alert('Erro: ' + error.message); return; }
+    alert(c.nome + ' foi reativada.');
+    renderArquivoSectionAsync();
+  }
+  // Apagar de vez: não tem volta. Pede para digitar o nome.
+  async function apagarCriancaDeVez(id){
+    let c = children.find(x => x.id === id);
+    if(!c){ await loadChildren(); c = children.find(x => x.id === id); }
+    if(!c) return;
+    const dentroDoPrazo = c.status === 'egressa' && c.data_saida && fimRetencao(c.data_saida) > new Date();
+    const aviso = dentroDoPrazo ? '\n\n⚠️ Ainda está dentro do prazo de guarda de 5 anos (até ' + fimRetencao(c.data_saida).toLocaleDateString('pt-BR') + ').' : '';
+    const digitado = prompt('APAGAR DE VEZ ' + c.nome + ' e todo o histórico (rotinas, recados, faltas, fotos)? Não tem volta.' + aviso + '\n\nPara confirmar, digite o nome da criança:');
+    if(digitado === null) return;
+    if(digitado.trim().toLowerCase() !== c.nome.trim().toLowerCase()){ alert('O nome não confere. Nada foi apagado.'); return; }
+    const ok = await deleteChild(id);
+    if(selectedChildId === id) selectedChildId = null;
+    if(ok) setAdminSection(adminSection);
+  }
+
   async function marcarSaidaCrianca(id){
     const dataSaida = prompt('Data de saída da criança (AAAA-MM-DD):', new Date().toISOString().slice(0,10));
     if(!dataSaida) return;
@@ -3667,12 +3796,7 @@
   }
 
 
-  async function removeChild(id){
-    if(!confirm('Remover esta criança e todo o histórico dela?')) return;
-    const ok = await deleteChild(id);
-    if(selectedChildId === id) selectedChildId = null;
-    if(ok) renderChildrenSectionAsync();
-  }
+  async function removeChild(id){ return apagarCriancaDeVez(id); }
 
   const OPT = {
     comer3: ['Comeu tudo','Comeu metade','Não quis'],
@@ -4228,9 +4352,8 @@
         </div>
         ${leitura ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
           ${child.status !== 'egressa'
-            ? `<button class="btn btn-ghost btn-sm" onclick="marcarSaidaCrianca('${child.id}')">Marcar saída da escola</button>`
-            : `<button class="btn btn-ghost btn-sm" onclick="desfazerSaidaCrianca('${child.id}')">Desfazer saída (voltou a ser ativa)</button>`}
-          <button class="btn btn-danger btn-sm" onclick="removeChild('${child.id}')">Remover criança</button>
+            ? `<button class="btn btn-danger btn-sm" onclick="arquivarCrianca('${child.id}')">🗑️ Excluir criança</button>`
+            : `<button class="btn btn-ghost btn-sm" onclick="desfazerSaidaCrianca('${child.id}')">↩ Reativar criança</button>`}
         </div>` : ''}
       </div>
       ${periodoAviso}
