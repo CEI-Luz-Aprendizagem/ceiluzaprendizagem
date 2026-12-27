@@ -1596,7 +1596,13 @@
     return error ? [] : data;
   }
   async function insertRecado(childId, mensagem){
-    const { error } = await sb.from('recados').insert({ child_id: childId, mensagem });
+    // guarda o nome de quem escreveu (ex.: "Maria Souza (mãe)") para aparecer na conversa
+    let autor = null;
+    try{
+      const { contato } = await carregarMeuContato();
+      if(contato && contato.nome_completo) autor = contato.nome_completo + (parentSession && parentSession.parentesco ? ' (' + rotuloParentesco(parentSession.parentesco) + ')' : '');
+    }catch(e){}
+    const { error } = await sb.from('recados').insert({ child_id: childId, mensagem, autor_nome: autor });
     if(error) alert('Erro ao enviar recado: ' + error.message);
     return !error;
   }
@@ -1617,7 +1623,7 @@
       if(r.de === 'escola'){
         msgs.push({ autor:'escola', texto:r.mensagem, quando:r.created_at, geral:!!r.geral, nome:r.autor_nome });
       } else {
-        msgs.push({ autor:'familia', texto:r.mensagem, quando:r.created_at, naoLido: !r.lido_em && !r.resposta });
+        msgs.push({ autor:'familia', texto:r.mensagem, quando:r.created_at, naoLido: !r.lido_em && !r.resposta, nome:r.autor_nome, user:r.autor_user });
         if(r.resposta) msgs.push({ autor:'escola', texto:r.resposta, quando:r.respondida_em || r.created_at, nome:r.autor_nome });
       }
     });
@@ -1629,11 +1635,14 @@
     const msgs = mensagensDaConversa(recados);
     if(!msgs.length) return `<div class="adm-empty">Nenhum recado ainda.</div>`;
     return `<div class="conv">` + msgs.map(m => {
-      const minha = persp === 'pais' ? m.autor === 'familia' : m.autor === 'escola';
+      const minha = persp === 'pais' ? (m.autor === 'familia' && (!m.user || !o.meuId || m.user === o.meuId)) : m.autor === 'escola';
       const novo = persp === 'prof' ? (m.autor === 'familia' && m.naoLido)
                  : persp === 'pais' ? (m.autor === 'escola' && ehNovoDesde(m.quando, o.visto)) : false;
       let quem;
-      if(m.autor === 'familia') quem = persp === 'pais' ? 'Você' : 'Família';
+      if(m.autor === 'familia'){
+        if(persp === 'pais') quem = (m.user && o.meuId && m.user === o.meuId) ? 'Você' : (m.nome || (m.user ? 'Outro familiar' : 'Família'));
+        else quem = m.nome || 'Família';
+      }
       else quem = (m.geral ? '📢 Recado para todos os pais' : (m.nome ? 'Professora ' + m.nome : 'Escola')) + (m.geral && m.nome ? ' · ' + m.nome : '');
       const data = new Date(m.quando).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
       return `<div class="bolha ${m.autor} ${minha ? 'minha' : ''} ${novo ? 'novo' : ''}"><small>${novo ? '🔴 NOVO · ' : ''}${esc(quem)} · ${data}</small><span class="bt">${esc(m.texto)}</span></div>`;
@@ -2469,7 +2478,7 @@
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:10px;">Conversa com a escola ${temRespostaNova ? '<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;">🔴 recado novo</span>' : ''}</h4>
-        ${renderConversa(recados, { perspectiva: 'pais', visto: ultimoVisto })}
+        ${renderConversa(recados, { perspectiva: 'pais', visto: ultimoVisto, meuId: await idDaSessao() })}
       </div>
       </div>
 
