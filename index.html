@@ -614,6 +614,24 @@
     .hero h1{font-size:38px;}
   }
 
+  /* ===== Recados em balões e grade de fotos ===== */
+  .conv{display:flex; flex-direction:column; gap:10px;}
+  .bolha{max-width:90%; padding:10px 14px; border-radius:18px; font-size:16px; line-height:1.45; word-break:break-word; border:1.5px solid transparent;}
+  .bolha .bt{white-space:pre-wrap;}
+  .bolha small{display:block; font-size:13px; font-weight:700; opacity:.75; margin-bottom:4px; white-space:normal;}
+  .bolha.familia{background:#FFF1D6; align-self:flex-start;}
+  .bolha.escola{background:var(--sky,#DDEFFA); color:var(--sky-ink,#1F4E6B); align-self:flex-start;}
+  .bolha.minha{align-self:flex-end;}
+  .bolha.novo{background:#FBE0DD; border-color:#C4453A; color:#7A2119;}
+  .novo-row{background:#FFF4F2; border-radius:14px; padding:10px;}
+  .foto-tit{font-size:17px; margin:0 0 10px;}
+  .foto-grade{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  @media(min-width:700px){ .foto-grade{grid-template-columns:repeat(4,1fr);} }
+  .foto-cel{display:flex; flex-direction:column; gap:2px; color:var(--ink-soft); font-size:14px; line-height:1.3;}
+  .foto-cel a{display:block; text-decoration:none;}
+  .foto-baixar{margin-top:6px; width:100%; justify-content:center;}
+  .foto-cel img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; display:block; margin-bottom:4px; background:#eee;}
+  .foto-cel em{font-style:normal; opacity:.75; font-size:13px;}
   /* ===== Letras maiores nas áreas logadas (celular e computador) ===== */
   .modal p.sub, .admin-main p.adm-lead{font-size:16.5px; line-height:1.5;}
   .modal label, .admin-main label{font-size:15px;}
@@ -1107,6 +1125,7 @@
       <button id="navOverview" onclick="setAdminSection('overview', true)"><span class="ic">🏠</span><span class="tx">Visão geral</span></button>
       <button id="navChildren" onclick="setAdminSection('children', true)"><span class="ic">👶</span><span class="tx">Crianças</span></button>
       <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras</span></button>
+      <button id="navAgenda" onclick="setAdminSection('agenda', true)"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
       <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span></button>
       <button id="navComunicados" onclick="setAdminSection('comunicados', true)"><span class="ic">📢</span><span class="tx">Comunicados</span></button>
       <button id="navEventos" onclick="setAdminSection('eventos', true)"><span class="ic">📅</span><span class="tx">Calendário</span></button>
@@ -1301,7 +1320,7 @@
     if(btn) btn.disabled = true;
     statusEl.textContent = 'Buscando dados...';
     try{
-      const tabelas = ['children','teachers','posts','recados','vinculos_pais','vinculos_professoras','eventos','cardapio','faltas','medicamentos','medicamento_registros','presencas','comunicados','galeria_pais','galeria_site','tema'];
+      const tabelas = ['children','teachers','posts','recados','vinculos_pais','vinculos_professoras','eventos','cardapio','faltas','medicamentos','medicamento_registros','presencas','comunicados','galeria_pais','galeria_site','agenda_itens','tema'];
       const resultado = { exportado_em: new Date().toISOString() };
       for(const tab of tabelas){
         const { data, error } = await sb.from(tab).select('*');
@@ -1436,7 +1455,7 @@
   function renderAvisoRecadosProf(){
     const total = Object.values(recadosPendentesProf).reduce((a, b) => a + b, 0);
     return total
-      ? `<div class="adm-banner" style="margin-bottom:12px;">🔴 <b>${total} recado${total > 1 ? 's' : ''} sem resposta</b> — as crianças com recado novo aparecem marcadas na lista abaixo.</div>`
+      ? `<div class="adm-banner" style="margin-bottom:12px;">🔴 <b>${total} recado${total > 1 ? 's' : ''} novo${total > 1 ? 's' : ''} das famílias</b> — toque em <b>Recados</b> no menu para ler e responder.</div>`
       : '';
   }
   // Depois que a professora responde, atualiza a contagem e a lista na hora (antes só mudava ao reabrir a tela).
@@ -1444,7 +1463,7 @@
     recadosPendentesProf = await countRecadosPendentes(minhasCriancasProf.map(c => c.id));
     const aviso = document.getElementById('profAvisoRecados');
     if(aviso) aviso.innerHTML = renderAvisoRecadosProf();
-    const selo = document.getElementById('profBadgeAlunos');
+    const selo = document.getElementById('profBadgeRecados');
     if(selo) selo.textContent = Object.values(recadosPendentesProf).reduce((a, b) => a + b, 0) || '';
     const busca = document.getElementById('profChildSearch');
     renderProfChildList(busca ? busca.value : '');
@@ -1586,23 +1605,36 @@
     return error ? [] : data;
   }
 
-  function renderRecadosList(recados, { allowReply } = {}){
-    if(!recados.length) return `<div class="adm-empty">Nenhum recado ainda.</div>`;
-    return recados.slice().reverse().map(r => `
-      <div class="adm-post" style="margin-bottom:10px;">
-        <div class="adm-post-date">${new Date(r.created_at).toLocaleDateString('pt-BR')}</div>
-        <div class="adm-post-obs" style="margin-top:0;">${esc(r.mensagem)}</div>
-        ${r.resposta
-          ? `<div class="adm-post-obs" style="margin-top:8px;background:var(--sky);color:var(--sky-ink);"><b>Resposta:</b> ${esc(r.resposta)}</div>`
-          : allowReply
-            ? `<div style="margin-top:10px;">
-                 <textarea id="resposta_${r.id}" rows="2" placeholder="Escreva a resposta para a família"></textarea>
-                 <button class="btn btn-sun btn-sm" onclick="enviarResposta('${r.id}')">Responder</button>
-               </div>`
-            : `<div class="adm-child-meta" style="margin-top:8px;">Aguardando resposta da professora.</div>`
-        }
-      </div>`).join('');
+  // Conversa (recados nos dois sentidos): balões. Família de um lado, escola do outro; o que é novo fica em destaque.
+  function mensagensDaConversa(recados){
+    const msgs = [];
+    recados.forEach(r => {
+      if(r.de === 'escola'){
+        msgs.push({ autor:'escola', texto:r.mensagem, quando:r.created_at, geral:!!r.geral, nome:r.autor_nome });
+      } else {
+        msgs.push({ autor:'familia', texto:r.mensagem, quando:r.created_at, naoLido: !r.lido_em && !r.resposta });
+        if(r.resposta) msgs.push({ autor:'escola', texto:r.resposta, quando:r.respondida_em || r.created_at, nome:r.autor_nome });
+      }
+    });
+    return msgs.sort((a, b) => new Date(a.quando) - new Date(b.quando));
   }
+  function renderConversa(recados, opts){
+    const o = opts || {};
+    const persp = o.perspectiva || 'admin';
+    const msgs = mensagensDaConversa(recados);
+    if(!msgs.length) return `<div class="adm-empty">Nenhum recado ainda.</div>`;
+    return `<div class="conv">` + msgs.map(m => {
+      const minha = persp === 'pais' ? m.autor === 'familia' : m.autor === 'escola';
+      const novo = persp === 'prof' ? (m.autor === 'familia' && m.naoLido)
+                 : persp === 'pais' ? (m.autor === 'escola' && ehNovoDesde(m.quando, o.visto)) : false;
+      let quem;
+      if(m.autor === 'familia') quem = persp === 'pais' ? 'Você' : 'Família';
+      else quem = (m.geral ? '📢 Recado para todos os pais' : (m.nome ? 'Professora ' + m.nome : 'Escola')) + (m.geral && m.nome ? ' · ' + m.nome : '');
+      const data = new Date(m.quando).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+      return `<div class="bolha ${m.autor} ${minha ? 'minha' : ''} ${novo ? 'novo' : ''}"><small>${novo ? '🔴 NOVO · ' : ''}${esc(quem)} · ${data}</small><span class="bt">${esc(m.texto)}</span></div>`;
+    }).join('') + `</div>`;
+  }
+  function renderRecadosList(recados, opts){ return renderConversa(recados, opts || {}); }
   async function enviarResposta(recadoId){
     const val = document.getElementById('resposta_' + recadoId).value.trim();
     if(!val){ alert('Escreva uma resposta.'); return; }
@@ -1706,7 +1738,7 @@
   }
 
   // ===== Painel da professora: menu lateral e seções =====
-  const SECOES_PROF = { cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Rotina' };
+  const SECOES_PROF = { cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1728,6 +1760,9 @@
     try{ sessionStorage.setItem(CHAVE_SECAO_PROF, nome); }catch(e){}
     const main = document.getElementById('profMain');
     if(main && main.scrollTo) main.scrollTo({ top: 0 });
+    if(nome === 'recados') carregarRecadosProf();
+    if(nome === 'fotos') renderFotosProf();
+    if(nome === 'agenda') carregarAgenda('prof');
   }
   function alternarMenuProf(){
     const a = document.getElementById('profApp');
@@ -2013,10 +2048,12 @@
     if(barra && at) barra.scrollTo({ left: at.offsetLeft - (barra.clientWidth - at.offsetWidth) / 2, behavior: 'smooth' });
   }
 
+  let chavesVistoPais = {};
   function trocarAbaPais(nome){
     try{ sessionStorage.setItem('ceila_aba_pais', nome); }catch(e){}
     document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
+    if(chavesVistoPais[nome]){ try{ localStorage.setItem(chavesVistoPais[nome], new Date().toISOString()); }catch(e){} }
     const ponto = document.querySelector('.pt-aba[data-aba="' + nome + '"] .pt-ponto');
     if(ponto) ponto.remove();
     const painel = document.querySelector('.pt-painel.ativo');
@@ -2256,16 +2293,18 @@
 
     const seenKey = 'ceila_recados_vistos_' + child.id;
     const ultimoVisto = localStorage.getItem(seenKey);
-    const temRespostaNova = recados.some(r => r.respondida_em && (!ultimoVisto || new Date(r.respondida_em) > new Date(ultimoVisto)));
+    const novidadeRecado = (r) => r.de === 'escola' ? r.created_at : r.respondida_em;
+    const textoRecadoNovo = (r) => r.de === 'escola' ? r.mensagem : r.resposta;
+    const temRespostaNova = recados.some(r => ehNovoDesde(novidadeRecado(r), ultimoVisto));
     localStorage.setItem(seenKey, new Date().toISOString());
 
     // Aviso de resposta nova logo no topo (antes só aparecia no título "Seus recados", lá embaixo).
-    const respostasNovas = recados.filter(r => r.respondida_em && ehNovoDesde(r.respondida_em, ultimoVisto))
-      .sort((a, b) => new Date(b.respondida_em) - new Date(a.respondida_em));
+    const respostasNovas = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto))
+      .sort((a, b) => new Date(novidadeRecado(b)) - new Date(novidadeRecado(a)));
     const avisoRespostaHtml = respostasNovas.length ? `
       <div class="adm-banner" style="margin-bottom:10px;">
-        <b>🔴 A professora respondeu ${respostasNovas.length > 1 ? 'seus recados' : 'seu recado'}</b><br>
-        “${esc(encurtar(respostasNovas[0].resposta, 140))}”
+        <b>🔴 ${respostasNovas.length > 1 ? 'Novos recados da escola' : 'Novo recado da escola'}</b><br>
+        “${esc(encurtar(textoRecadoNovo(respostasNovas[0]), 140))}”
         <div class="adm-child-meta" style="margin-top:6px;">A conversa completa está na aba <b>Recados</b>.</div>
       </div>` : '';
 
@@ -2307,17 +2346,34 @@
           </div>`).join('')}
       </div>` : '';
 
+    const { data: agendaDados } = await sb.from('agenda_itens').select('*').or('child_id.eq.' + child.id + ',turma.eq."' + child.turma + '"').order('created_at', { ascending: false }).limit(40);
+    const agendaItens = agendaDados || [];
+    const agendaKey = 'ceila_agenda_vista_' + child.id;
+    const agendaVista = localStorage.getItem(agendaKey);
+    const agendaNova = agendaItens.some(i => ehNovoDesde(i.created_at, agendaVista));
+    const agendaCriancaHtml = agendaItens.length ? `
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">📌 Agenda de ${esc(child.nome)}</h4>
+        ${agendaItens.map(i => renderAgendaItem(i, { visto: agendaVista })).join('')}
+      </div>` : '';
+    const fotosInfo = await htmlFotosCrianca(child.id, { baixarTodas: true });
+    const fotosKey = 'ceila_fotos_vistas_' + child.id;
+    const fotosVistas = localStorage.getItem(fotosKey);
+    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey };
+    const fotosNovas = ehNovoDesde(fotosInfo.ultima, fotosVistas);
     const ABAS_PAIS = [
       ['inicio','🏠','Início', novosComunicados || (child.divulgacao_imagem == null && ehLegal)],
       ['rotina','📒','Rotina', false],
       ['recados','💬','Recados', temRespostaNova],
+      ['fotos','📷','Fotos', fotosNovas],
       ['faltas','📅','Faltas', false],
       ['medicamentos','💊','Remédios', false],
-      ['agenda','🍽️','Agenda', false],
+      ['agenda','🗓️','Agenda', agendaNova],
       ['dados','👤','Meus dados', false],
     ];
     let abaAtiva = 'inicio';
     try{ abaAtiva = sessionStorage.getItem('ceila_aba_pais') || 'inicio'; }catch(e){}
+    if(chavesVistoPais[abaAtiva]){ try{ localStorage.setItem(chavesVistoPais[abaAtiva], new Date().toISOString()); }catch(e){} }
     if(!ABAS_PAIS.some(a => a[0] === abaAtiva)) abaAtiva = 'inicio';
     const pn = (nome) => `<div class="pt-painel ${abaAtiva === nome ? 'ativo' : ''}" data-aba="${nome}">`;
     const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
@@ -2327,7 +2383,7 @@
     const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
       ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
     const instagramHtml = `<a class="btn btn-sun btn-sm" style="width:100%;justify-content:center;margin-top:14px;" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Ver o Instagram da escola</a>`;
-    const agendaVazioHtml = (!eventosHtml && !cardapioHtml)
+    const agendaVazioHtml = (!eventosHtml && !cardapioHtml && !agendaCriancaHtml)
       ? `<div class="adm-empty">A escola ainda não publicou eventos nem cardápio.</div>` : '';
 
     body.innerHTML = `
@@ -2408,12 +2464,17 @@
         <button class="btn btn-sun" onclick="enviarRecadoPai('${child.id}')">Enviar recado</button>
       </div>
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Seus recados ${temRespostaNova ? '<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;">🔴 nova resposta</span>' : ''}</h4>
-        ${renderRecadosList(recados, { allowReply: false })}
+        <h4 style="font-size:15px;margin-bottom:10px;">Conversa com a escola ${temRespostaNova ? '<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;">🔴 recado novo</span>' : ''}</h4>
+        ${renderConversa(recados, { perspectiva: 'pais', visto: ultimoVisto })}
       </div>
       </div>
 
+      ${pn('fotos')}
+      <div class="adm-card">${fotosInfo.html}</div>
+      </div>
+
       ${pn('agenda')}
+      ${agendaCriancaHtml}
       ${eventosHtml}
       ${cardapioHtml}
       ${agendaVazioHtml}
@@ -2555,8 +2616,8 @@
     const recadosHtml = recadosExport.length ? recadosExport.slice().reverse().map(r => `
       <div class="dia">
         <h4 style="margin:0 0 4px;">${new Date(r.created_at).toLocaleDateString('pt-BR')}</h4>
-        <p style="margin:0 0 6px;">${esc(r.mensagem)}</p>
-        ${r.resposta ? `<div class="obs"><b>Resposta:</b> ${esc(r.resposta)}</div>` : '<p class="vazio" style="margin:0;">Aguardando resposta</p>'}
+        <p style="margin:0 0 6px;">${r.de === 'escola' ? '<b>Escola:</b> ' : ''}${esc(r.mensagem)}</p>
+        ${r.de === 'escola' ? '' : (r.resposta ? `<div class="obs"><b>Resposta:</b> ${esc(r.resposta)}</div>` : '<p class="vazio" style="margin:0;">Aguardando resposta</p>')}
       </div>`).join('') : `<p class="vazio">Nenhum recado enviado.</p>`;
 
     const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
@@ -3070,8 +3131,11 @@
             <div><b>Olá, ${esc(t.nome)}!</b><small>Turmas: ${esc(t.turmas.join(', '))}</small></div>
           </div>
           <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
-          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span><span class="prof-badge" id="profBadgeAlunos">${totalPendentes || ''}</span></button>
+          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span></button>
           <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📋</span><span class="tx">Rotina</span></button>
+          <button class="prof-menu-item" data-secao="recados" onclick="abrirSecaoProf('recados')"><span class="ic">💬</span><span class="tx">Recados</span><span class="prof-badge" id="profBadgeRecados">${totalPendentes || ''}</span></button>
+          <button class="prof-menu-item" data-secao="fotos" onclick="abrirSecaoProf('fotos')"><span class="ic">📷</span><span class="tx">Fotos</span></button>
+          <button class="prof-menu-item" data-secao="agenda" onclick="abrirSecaoProf('agenda')"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
           <div class="prof-menu-foot">
             <a class="adm-logout" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-decoration:none;">📸 Instagram</a>
             <button class="adm-logout" onclick="abrirContato(() => renderProfDashboardAsync())">Meu contato</button>
@@ -3087,6 +3151,9 @@
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
           <div class="prof-view" data-secao="cadastro">${viewCadastro}</div>
           <div class="prof-view" data-secao="rotina">${viewRotina}</div>
+          <div class="prof-view" data-secao="recados"><div id="profRecadosBox"></div></div>
+          <div class="prof-view" data-secao="fotos"><div id="profFotosBox"></div></div>
+          <div class="prof-view" data-secao="agenda"><div id="profAgendaBox"></div></div>
         </div>
       </div>
     `;
@@ -3144,7 +3211,7 @@
 
   async function countRecadosPendentes(childIds){
     if(!childIds.length) return {};
-    const { data } = await sb.from('recados').select('child_id').in('child_id', childIds).is('resposta', null);
+    const { data } = await sb.from('recados').select('child_id').in('child_id', childIds).eq('de', 'familia').is('lido_em', null);
     const map = {};
     (data || []).forEach(r => { map[r.child_id] = (map[r.child_id]||0) + 1; });
     return map;
@@ -3163,7 +3230,10 @@
           <div class="adm-child-name">${esc(c.nome)} ${pendentes ? `<span class="adm-tag" style="background:var(--red-bg,#FBE0DD);color:#C4453A;">🔴 ${pendentes} recado${pendentes>1?'s':''} novo${pendentes>1?'s':''}</span>` : ''}</div>
           <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
         </div>
-        <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', true)">Postar / Ver rotina</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', true)">Postar / Ver rotina</button>
+          <button class="btn btn-ghost btn-sm" onclick="irParaConversaProf('${c.id}')">💬 Recados</button>
+        </div>
       </div>`;
         }).join('');
     const col = document.getElementById('profChildListCol');
@@ -3235,9 +3305,314 @@
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:10px;">Recados da família de ${esc(child.nome)}</h4>
-        ${renderRecadosList(recados, { allowReply: true })}
+        ${renderConversa(recados.slice(-3), { perspectiva: 'prof' })}
+        <button class="btn btn-sun btn-sm" style="margin-top:10px;" onclick="irParaConversaProf('${child.id}')">💬 Abrir a conversa e responder</button>
       </div>
     `;
+  }
+
+  // ===== Agenda das crianças (avisos por criança ou por turma) =====
+  function renderAgendaItem(i, opts){
+    const o = opts || {};
+    const novo = o.visto !== undefined && ehNovoDesde(i.created_at, o.visto);
+    return `<div class="adm-post" style="margin-bottom:10px;${novo ? 'border:1.5px solid #C4453A;background:#FFF4F2;' : ''}">
+      <div class="adm-child-name" style="font-size:17px;">${esc(i.titulo)}${novo ? ' <span class="adm-tag" style="background:#FBE0DD;color:#C4453A;">🔴 novo</span>' : ''}</div>
+      ${i.data ? `<div class="adm-child-meta" style="margin-top:2px;">📅 ${new Date(i.data + 'T00:00:00').toLocaleDateString('pt-BR')}</div>` : ''}
+      ${i.descricao ? `<div class="adm-post-obs" style="margin-top:6px;">${esc(i.descricao)}</div>` : ''}
+      ${o.alvo ? `<div class="adm-child-meta" style="margin-top:6px;">Para: <b>${esc(o.alvo)}</b>${i.autor_nome ? ' · por ' + esc(i.autor_nome) : ''}</div>` : ''}
+      ${o.podeApagar ? `<button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="apagarAgendaItem('${i.id}', '${o.ctx}')">🗑️ Excluir</button>` : ''}
+    </div>`;
+  }
+  function msgErroAgenda(error){
+    const m = (error && error.message) || '';
+    if(/agenda_itens|schema cache|does not exist/i.test(m)) return 'Falta rodar o arquivo novo-agenda.sql no Supabase.';
+    return m;
+  }
+  async function carregarAgenda(ctx){
+    const box = ctx === 'prof' ? document.getElementById('profAgendaBox') : document.getElementById('adminMain');
+    if(!box) return;
+    let criancas, turmas;
+    if(ctx === 'prof'){ criancas = minhasCriancasProf; turmas = [...new Set(minhasCriancasProf.map(c => c.turma))]; }
+    else { await loadChildren(); criancas = children.filter(c => c.status !== 'egressa'); turmas = [...new Set(criancas.map(c => c.turma))].sort(); }
+    const { data, error } = await sb.from('agenda_itens').select('*').order('created_at', { ascending: false }).limit(200);
+    const itens = error ? [] : (data || []);
+    const alvoDe = (i) => i.child_id ? ((criancas.find(c => c.id === i.child_id) || {}).nome || 'Criança') : 'Toda a turma ' + i.turma;
+    const aviso = error ? `<div class="adm-banner" style="margin-bottom:12px;">⚠️ ${esc(msgErroAgenda(error))}</div>` : '';
+    box.innerHTML = `
+      ${ctx === 'admin' ? `<h2>Agenda das crianças</h2><p class="adm-lead">Avisos para as famílias: apresentações, passeios, o que levar... Aparecem na aba Agenda da Área dos Pais.</p>` : ''}
+      ${aviso}
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">Novo aviso na agenda</h4>
+        <label>Para quem?</label>
+        <select id="agAlvo">
+          ${turmas.length ? `<optgroup label="Turma inteira">${turmas.map(t => `<option value="t:${esc(t)}">Toda a turma ${esc(t)}</option>`).join('')}</optgroup>` : ''}
+          ${criancas.length ? `<optgroup label="Uma criança">${criancas.map(c => `<option value="c:${c.id}">${esc(c.nome)} (${esc(c.turma)})</option>`).join('')}</optgroup>` : ''}
+        </select>
+        <label>Título</label>
+        <input type="text" id="agTitulo" placeholder="Ex: Apresentação do Dia dos Pais">
+        <label>Data (opcional)</label>
+        <input type="date" id="agData">
+        <label>Detalhes (opcional)</label>
+        <textarea id="agDesc" rows="3" placeholder="Ex: Semana que vem, às 19h, no salão. Pode vir com roupa de festa."></textarea>
+        <button class="btn btn-sun" onclick="salvarAgendaItem('${ctx}')">Salvar na agenda</button>
+      </div>
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">Avisos já publicados</h4>
+        ${itens.length ? itens.map(i => renderAgendaItem(i, { alvo: alvoDe(i), podeApagar: true, ctx })).join('') : `<div class="adm-empty">Nenhum aviso ainda.</div>`}
+      </div>`;
+  }
+  async function salvarAgendaItem(ctx){
+    const alvo = document.getElementById('agAlvo').value;
+    const titulo = document.getElementById('agTitulo').value.trim();
+    const descricao = document.getElementById('agDesc').value.trim();
+    const data = document.getElementById('agData').value;
+    if(!alvo){ alert('Escolha para quem é o aviso.'); return; }
+    if(!titulo){ alert('Escreva o título do aviso.'); return; }
+    const row = { titulo, descricao: descricao || null, data: data || null, autor_nome: ctx === 'prof' ? nomeProfessoraAtual() : 'Administração' };
+    if(alvo.startsWith('t:')) row.turma = alvo.slice(2); else row.child_id = alvo.slice(2);
+    const { error } = await sb.from('agenda_itens').insert(row);
+    if(error){ alert('Erro ao salvar: ' + msgErroAgenda(error)); return; }
+    alert('Aviso salvo na agenda. As famílias já conseguem ver.');
+    carregarAgenda(ctx);
+  }
+  async function apagarAgendaItem(id, ctx){
+    if(!confirm('Excluir este aviso da agenda? As famílias deixam de ver.')) return;
+    const { error } = await sb.from('agenda_itens').delete().eq('id', id);
+    if(error){ alert('Erro: ' + msgErroAgenda(error)); return; }
+    carregarAgenda(ctx);
+  }
+
+  // ===== Menu RECADOS da professora =====
+  let conversaProfAberta = null;
+  function totalRecadosNovosProf(){ return Object.values(recadosPendentesProf).reduce((a, b) => a + b, 0); }
+  async function atualizarSelosRecadosProf(){
+    const selo = document.getElementById('profBadgeRecados');
+    if(selo) selo.textContent = totalRecadosNovosProf() || '';
+    const aviso = document.getElementById('profAvisoRecados');
+    if(aviso) aviso.innerHTML = renderAvisoRecadosProf();
+    const busca = document.getElementById('profChildSearch');
+    renderProfChildList(busca ? busca.value : '');
+  }
+  function irParaConversaProf(id){ abrirSecaoProf('recados'); abrirConversaProf(id); }
+  async function carregarRecadosProf(){
+    const box = document.getElementById('profRecadosBox');
+    if(!box) return;
+    if(conversaProfAberta){ await abrirConversaProf(conversaProfAberta); return; }
+    recadosPendentesProf = await countRecadosPendentes(minhasCriancasProf.map(c => c.id));
+    atualizarSelosRecadosProf();
+    const turmas = [...new Set(minhasCriancasProf.map(c => c.turma))];
+    const total = totalRecadosNovosProf();
+    box.innerHTML = `
+      ${total ? `<div class="adm-banner" style="margin-bottom:12px;">🔴 <b>${total} recado${total > 1 ? 's' : ''} novo${total > 1 ? 's' : ''} das famílias</b> — as crianças com recado novo estão em destaque abaixo.</div>` : ''}
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:4px;">📢 Recado para todos os pais</h4>
+        <p class="adm-child-meta" style="margin-bottom:10px;">Cada família recebe na Área dos Pais e pode responder.</p>
+        ${turmas.length > 1 ? `<label>Para qual turma?</label><select id="geralTurma"><option value="__todas">Todas as minhas turmas</option>${turmas.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select>` : ''}
+        <textarea id="geralTexto" rows="3" placeholder="Escreva o recado para todos os pais da turma..."></textarea>
+        <button class="btn btn-sun" onclick="enviarRecadoGeralProf()">Enviar para todos os pais</button>
+      </div>
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">Recado individual</h4>
+        <input type="text" id="recadosBuscaProf" placeholder="Buscar criança..." oninput="renderListaRecadosProf(this.value)" style="margin-bottom:10px;">
+        <div id="listaRecadosProf"></div>
+      </div>`;
+    renderListaRecadosProf('');
+  }
+  function renderListaRecadosProf(filtro){
+    const termo = (filtro || '').trim().toLowerCase();
+    const lista = minhasCriancasProf.filter(c => !termo || c.nome.toLowerCase().includes(termo))
+      .sort((a, b) => ((recadosPendentesProf[b.id] || 0) - (recadosPendentesProf[a.id] || 0)) || a.nome.localeCompare(b.nome));
+    const box = document.getElementById('listaRecadosProf');
+    if(!box) return;
+    box.innerHTML = !lista.length ? `<div class="adm-empty">Nenhuma criança encontrada.</div>` : lista.map(c => {
+      const n = recadosPendentesProf[c.id] || 0;
+      return `<div class="adm-child-row ${n ? 'novo-row' : ''}">
+        <div>
+          <div class="adm-child-name">${esc(c.nome)}</div>
+          <div class="adm-child-meta">${esc(c.turma)}</div>
+          ${n ? `<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;margin-top:6px;display:inline-block;">🔴 ${n} recado${n > 1 ? 's' : ''} novo${n > 1 ? 's' : ''}</span>` : ''}
+        </div>
+        <button class="btn ${n ? 'btn-sun' : 'btn-ghost'} btn-sm" onclick="abrirConversaProf('${c.id}')">💬 Abrir conversa</button>
+      </div>`;
+    }).join('');
+  }
+  async function abrirConversaProf(id){
+    const box = document.getElementById('profRecadosBox');
+    if(!box) return;
+    const c = minhasCriancasProf.find(x => x.id === id);
+    if(!c){ conversaProfAberta = null; return carregarRecadosProf(); }
+    conversaProfAberta = id;
+    const recados = await loadRecados(id);
+    box.innerHTML = `
+      <p style="margin:0 0 12px;"><a href="#" onclick="fecharConversaProf(); return false;" style="font-size:15px;font-weight:700;color:var(--sky-ink);text-decoration:none;">← Voltar aos recados</a></p>
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">Conversa com a família de ${esc(c.nome)}</h4>
+        ${renderConversa(recados, { perspectiva: 'prof' })}
+      </div>
+      <div class="adm-card">
+        <label>Escrever para a família de ${esc(c.nome)}</label>
+        <textarea id="msgProf" rows="3" placeholder="Escreva aqui..."></textarea>
+        <button class="btn btn-sun" onclick="enviarRecadoProf('${id}')">Enviar recado</button>
+      </div>`;
+    const main = document.getElementById('profMain'); if(main && main.scrollTo) main.scrollTo({ top: 0 });
+    if(recados.some(r => r.de !== 'escola' && !r.lido_em && !r.resposta)){
+      await sb.from('recados').update({ lido_em: new Date().toISOString() }).eq('child_id', id).eq('de', 'familia').is('lido_em', null);
+      recadosPendentesProf = await countRecadosPendentes(minhasCriancasProf.map(x => x.id));
+      atualizarSelosRecadosProf();
+    }
+  }
+  function fecharConversaProf(){ conversaProfAberta = null; carregarRecadosProf(); }
+  function nomeProfessoraAtual(){
+    const t = teachersTodas.find(x => x.id === (teacherSession && teacherSession.teacherId));
+    return t ? t.nome : null;
+  }
+  async function enviarRecadoProf(id){
+    const txt = (document.getElementById('msgProf').value || '').trim();
+    if(!txt){ alert('Escreva o recado antes de enviar.'); return; }
+    const { error } = await sb.from('recados').insert({ child_id: id, mensagem: txt, de: 'escola', autor_nome: nomeProfessoraAtual() });
+    if(error){ alert('Erro ao enviar: ' + msgErroRecados(error)); return; }
+    await abrirConversaProf(id);
+  }
+  function msgErroRecados(error){
+    const m = (error && error.message) || '';
+    if(/column|schema cache|"de"|autor_nome|lido_em/i.test(m)) return 'Falta rodar o arquivo novo-recados.sql no Supabase.';
+    return m;
+  }
+  async function enviarRecadoGeralProf(){
+    const txt = (document.getElementById('geralTexto').value || '').trim();
+    if(!txt){ alert('Escreva o recado antes de enviar.'); return; }
+    const sel = document.getElementById('geralTurma');
+    const turma = sel ? sel.value : '__todas';
+    const alvo = minhasCriancasProf.filter(c => turma === '__todas' || c.turma === turma);
+    if(!alvo.length){ alert('Não há crianças nessa turma.'); return; }
+    if(!confirm('Enviar este recado para as famílias de ' + alvo.length + ' criança' + (alvo.length > 1 ? 's' : '') + '?')) return;
+    const nome = nomeProfessoraAtual();
+    const { error } = await sb.from('recados').insert(alvo.map(c => ({ child_id: c.id, mensagem: txt, de: 'escola', geral: true, autor_nome: nome })));
+    if(error){ alert('Erro ao enviar: ' + msgErroRecados(error)); return; }
+    alert('Recado enviado para ' + alvo.length + ' família' + (alvo.length > 1 ? 's' : '') + '.');
+    document.getElementById('geralTexto').value = '';
+  }
+
+  // ===== Fotos (lista de fotos de uma criança) — usada por professora, pais e administração =====
+  let fotosParaBaixar = [];
+  async function baixarFoto(url, nome){
+    try{
+      const r = await fetch(url);
+      if(!r.ok) throw new Error('falhou');
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nome || 'foto.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      return true;
+    }catch(e){
+      window.open(url, '_blank');
+      alert('Não deu para baixar direto. A foto abriu em outra aba: segure o dedo sobre ela e escolha "Baixar imagem".');
+      return false;
+    }
+  }
+  async function baixarTodasFotos(btn){
+    const lista = fotosParaBaixar.slice();
+    if(!lista.length) return;
+    const textoOriginal = btn.textContent; btn.disabled = true;
+    for(let i = 0; i < lista.length; i++){
+      btn.textContent = 'Baixando ' + (i + 1) + ' de ' + lista.length + '...';
+      const ok = await baixarFoto(lista[i].url, lista[i].nome);
+      if(!ok) break;
+      await new Promise(r => setTimeout(r, 500));
+    }
+    btn.textContent = textoOriginal; btn.disabled = false;
+  }
+  async function htmlFotosCrianca(childId, opts){
+    fotosParaBaixar = [];
+    const [{ data: gal }, posts] = await Promise.all([
+      sb.from('galeria_pais').select('*').eq('child_id', childId).order('created_at', { ascending: false }).limit(150),
+      loadPosts(childId)
+    ]);
+    const lista = gal || [];
+    for(const g of lista){ g._url = await fotoUrl(g.foto_url); }
+    const dasRotinas = (posts || []).filter(p => p.foto_url).slice().reverse();
+    for(const p of dasRotinas){ p._url = await fotoUrl(p.foto_url); }
+    let seq = 0;
+    const celula = (url, legenda, data) => { if(!url) return ''; seq++; fotosParaBaixar.push({ url, nome: 'foto-' + String(data).replace(/\//g, '-') + '-' + seq + '.jpg' });
+      return `<div class="foto-cel"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" loading="lazy" alt=""></a><span>${legenda ? esc(legenda) + '<br>' : ''}<em>${data}</em></span><button type="button" class="btn btn-ghost btn-sm foto-baixar" data-url="${url}" data-nome="foto-${String(data).replace(/\//g, '-')}-${seq}.jpg" onclick="baixarFoto(this.dataset.url, this.dataset.nome)">⬇ Baixar</button></div>`; };
+    const dt = (d) => new Date(d).toLocaleDateString('pt-BR');
+    const ultima = lista.length ? lista[0].created_at : null;
+    const html = `
+      ${(opts && opts.baixarTodas && (lista.length + dasRotinas.length) > 1) ? `<button type="button" class="btn btn-sun btn-sm" style="margin-bottom:14px;" onclick="baixarTodasFotos(this)">⬇ Baixar todas (${lista.length + dasRotinas.length})</button>` : ''}
+      <h4 class="foto-tit">📸 Fotos enviadas</h4>
+      ${lista.length ? `<div class="foto-grade">${lista.map(g => celula(g._url, g.legenda, dt(g.created_at))).join('')}</div>` : `<div class="adm-empty">Nenhuma foto enviada ainda.</div>`}
+      ${dasRotinas.length ? `<h4 class="foto-tit" style="margin-top:18px;">📒 Fotos da rotina</h4><div class="foto-grade">${dasRotinas.map(p => celula(p._url, '', new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR'))).join('')}</div>` : ''}`;
+    return { html, ultima, total: lista.length + dasRotinas.length };
+  }
+
+  // ===== Menu FOTOS da professora =====
+  let fotosProfCrianca = null;
+  async function renderFotosProf(){
+    const box = document.getElementById('profFotosBox');
+    if(!box) return;
+    if(fotosProfCrianca){ await abrirFotosProf(fotosProfCrianca); return; }
+    box.innerHTML = `
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:4px;">Fotos das crianças</h4>
+        <p class="adm-child-meta" style="margin-bottom:10px;">Escolha a criança para ver as fotos já enviadas ou mandar fotos novas para a família.</p>
+        <input type="text" placeholder="Buscar criança..." oninput="renderListaFotosProf(this.value)" style="margin-bottom:10px;">
+        <div id="listaFotosProf"></div>
+      </div>`;
+    renderListaFotosProf('');
+  }
+  function renderListaFotosProf(filtro){
+    const termo = (filtro || '').trim().toLowerCase();
+    const lista = minhasCriancasProf.filter(c => !termo || c.nome.toLowerCase().includes(termo));
+    const box = document.getElementById('listaFotosProf');
+    if(!box) return;
+    box.innerHTML = !lista.length ? `<div class="adm-empty">${minhasCriancasProf.length ? 'Nenhuma criança encontrada.' : 'Nenhuma criança da sua turma cadastrada ainda.'}</div>` : lista.map(c => `
+      <div class="adm-child-row">
+        <div><div class="adm-child-name">${esc(c.nome)}</div><div class="adm-child-meta">${esc(c.turma)}</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="abrirFotosProf('${c.id}')">📷 Ver fotos</button>
+      </div>`).join('');
+  }
+  async function abrirFotosProf(id){
+    const box = document.getElementById('profFotosBox');
+    const c = minhasCriancasProf.find(x => x.id === id);
+    if(!box || !c){ fotosProfCrianca = null; return renderFotosProf(); }
+    fotosProfCrianca = id;
+    box.innerHTML = `
+      <p style="margin:0 0 12px;"><a href="#" onclick="fecharFotosProf(); return false;" style="font-size:15px;font-weight:700;color:var(--sky-ink);text-decoration:none;">← Voltar à lista</a></p>
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:4px;">Enviar fotos para a família de ${esc(c.nome)}</h4>
+        <p class="adm-child-meta" style="margin-bottom:12px;">A família e a administração veem as fotos. Pode escolher várias de uma vez.</p>
+        <label>Legenda (opcional)</label>
+        <input type="text" id="fotosProfLegenda" placeholder="Ex: Passeio no parque">
+        <label>Fotos</label>
+        <input type="file" id="fotosProfInput" accept="image/*" multiple>
+        <button class="btn btn-sun" id="fotosProfBtn" onclick="enviarFotosProf('${id}')">Enviar para a família</button>
+      </div>
+      <div class="adm-card"><div id="fotosProfGrade"><div class="adm-empty">Carregando fotos...</div></div></div>`;
+    const r = await htmlFotosCrianca(id);
+    const g = document.getElementById('fotosProfGrade');
+    if(g && fotosProfCrianca === id) g.innerHTML = r.html;
+  }
+  function fecharFotosProf(){ fotosProfCrianca = null; renderFotosProf(); }
+  async function enviarFotosProf(id){
+    const input = document.getElementById('fotosProfInput');
+    const legenda = document.getElementById('fotosProfLegenda').value.trim();
+    const btn = document.getElementById('fotosProfBtn');
+    const arquivos = input && input.files ? Array.from(input.files) : [];
+    if(!arquivos.length){ alert('Escolha pelo menos uma foto.'); return; }
+    btn.disabled = true;
+    let enviadas = 0;
+    for(let i = 0; i < arquivos.length; i++){
+      btn.textContent = 'Enviando ' + (i + 1) + ' de ' + arquivos.length + '...';
+      const url = await uploadFoto(arquivos[i], 'galeria-pais');
+      if(!url) break;
+      const ok = await insertGaleriaGeral(id, { foto: url, legenda });
+      if(!ok) break;
+      enviadas++;
+    }
+    btn.disabled = false;
+    if(enviadas) alert(enviadas + ' foto' + (enviadas > 1 ? 's enviadas' : ' enviada') + ' para a família.');
+    await abrirFotosProf(id);
   }
 
   async function addGaleriaFotoProf(childId){
@@ -3308,10 +3683,10 @@
   }
   function setAdminSection(section, rolar){
     adminSection = section;
-    ['Overview','Children','Teachers','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
+    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
       document.getElementById('nav'+s).classList.remove('active');
     });
-    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
+    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', agenda:'navAgenda', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
     document.getElementById(map[section]).classList.add('active');
     // no celular o menu fica em cima e o conteúdo embaixo: ao tocar num quadrado, leva até o conteúdo
     if(rolar && window.matchMedia('(max-width:860px)').matches){ const m = document.getElementById('adminMain'); if(m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -3319,6 +3694,7 @@
     if(section === 'overview') renderOverviewAsync();
     else if(section === 'children') renderChildrenSectionAsync();
     else if(section === 'teachers') renderTeachersSectionAsync();
+    else if(section === 'agenda') carregarAgenda('admin');
     else if(section === 'recados') renderRecadosSectionAsync();
     else if(section === 'comunicados') renderComunicadosSectionAsync();
     else if(section === 'eventos') renderEventosSectionAsync();
@@ -3330,33 +3706,51 @@
     else if(section === 'tema') renderTemaSectionAsync();
   }
 
+  let recadosAdminPorCrianca = {};
+  let recadoAdminAberto = null;
   async function renderRecadosSectionAsync(){
     const recados = await loadRecadosTodos();
-    const porTurma = {};
+    const grupos = {};
     recados.forEach(r => {
-      const turma = (r.children && r.children.turma) || 'Sem turma';
-      if(!porTurma[turma]) porTurma[turma] = [];
-      porTurma[turma].push(r);
+      const id = r.child_id;
+      if(!grupos[id]) grupos[id] = { id, nome: (r.children && r.children.nome) || '—', turma: (r.children && r.children.turma) || 'Sem turma', lista: [], naoLidos: 0, ultimo: r.created_at };
+      grupos[id].lista.push(r);
+      if(r.de !== 'escola' && !r.lido_em && !r.resposta) grupos[id].naoLidos++;
+      if(new Date(r.created_at) > new Date(grupos[id].ultimo)) grupos[id].ultimo = r.created_at;
     });
-    const turmas = Object.keys(porTurma);
-    const html = turmas.length ? turmas.map(turma => `
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">${esc(turma)}</h4>
-        ${porTurma[turma].map(r => `
-          <div class="adm-post" style="margin-bottom:10px;">
-            <div class="adm-post-date">${(r.children && r.children.nome) || '—'} · ${new Date(r.created_at).toLocaleDateString('pt-BR')}</div>
-            <div class="adm-post-obs" style="margin-top:0;">${esc(r.mensagem)}</div>
-            ${r.resposta
-              ? `<div class="adm-post-obs" style="margin-top:8px;background:var(--sky);color:var(--sky-ink);"><b>Resposta da professora:</b> ${esc(r.resposta)}</div>`
-              : `<div class="adm-child-meta" style="margin-top:8px;">Aguardando resposta da professora.</div>`}
-          </div>`).join('')}
-      </div>`).join('') : `<div class="adm-empty">Nenhum recado enviado ainda.</div>`;
-
+    recadosAdminPorCrianca = grupos;
+    if(recadoAdminAberto && grupos[recadoAdminAberto]){ abrirRecadosCriancaAdmin(recadoAdminAberto); return; }
+    recadoAdminAberto = null;
     document.getElementById('adminMain').innerHTML = `
       <h2>Recados</h2>
-      <p class="adm-lead">Todos os recados das famílias, organizados por turma, com a resposta da professora (quando houver).</p>
-      ${html}
-    `;
+      <p class="adm-lead">Toque numa criança para ver toda a conversa entre a família e a escola.</p>
+      <input type="text" placeholder="Buscar criança..." oninput="renderListaRecadosAdmin(this.value)" style="margin-bottom:12px;">
+      <div id="listaRecadosAdmin"></div>`;
+    renderListaRecadosAdmin('');
+  }
+  function renderListaRecadosAdmin(filtro){
+    const termo = (filtro || '').trim().toLowerCase();
+    const lista = Object.values(recadosAdminPorCrianca).filter(g => !termo || g.nome.toLowerCase().includes(termo))
+      .sort((a, b) => new Date(b.ultimo) - new Date(a.ultimo));
+    const box = document.getElementById('listaRecadosAdmin');
+    if(!box) return;
+    box.innerHTML = !lista.length ? `<div class="adm-empty">${termo ? 'Nenhuma criança encontrada.' : 'Nenhum recado enviado ainda.'}</div>` : lista.map(g => `
+      <div class="adm-card" style="cursor:pointer;" onclick="abrirRecadosCriancaAdmin('${g.id}')">
+        <div class="adm-child-name">${esc(g.nome)}</div>
+        <div class="adm-child-meta">${esc(g.turma)} · ${g.lista.length} recado${g.lista.length > 1 ? 's' : ''} · último em ${new Date(g.ultimo).toLocaleDateString('pt-BR')}</div>
+        ${g.naoLidos ? `<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;margin-top:6px;display:inline-block;">🔴 ${g.naoLidos} ainda não lido${g.naoLidos > 1 ? 's' : ''} pela professora</span>` : ''}
+      </div>`).join('');
+  }
+  function abrirRecadosCriancaAdmin(id){
+    const g = recadosAdminPorCrianca[id];
+    if(!g){ recadoAdminAberto = null; return renderRecadosSectionAsync(); }
+    recadoAdminAberto = id;
+    const lista = g.lista.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    document.getElementById('adminMain').innerHTML = `
+      <p style="margin:0 0 12px;"><a href="#" onclick="recadoAdminAberto = null; renderRecadosSectionAsync(); return false;" style="font-size:15px;font-weight:700;color:var(--sky-ink);text-decoration:none;">← Voltar aos recados</a></p>
+      <h2>${esc(g.nome)}</h2>
+      <p class="adm-lead">${esc(g.turma)} · conversa entre a família e a escola.</p>
+      <div class="adm-card">${renderConversa(lista, { perspectiva: 'admin' })}</div>`;
   }
 
   async function renderOverviewAsync(){
@@ -3731,15 +4125,25 @@
       <p class="adm-lead">Essas fotos aparecem como novidade só para a família daquela criança específica (últimas 5), na Área dos Pais.</p>
       <div class="adm-card">
         <label>Criança</label>
-        <select id="galPaisChild">${childOptions}</select>
+        <select id="galPaisChild" onchange="mostrarFotosPaisAdmin()">${childOptions}</select>
         <label>Legenda (opcional)</label>
         <input type="text" id="galPaisLegenda" placeholder="Ex: Passeio no parque">
         <label>Foto</label>
         <input type="file" id="galPaisInput" accept="image/*">
         <button class="btn btn-sun" onclick="addGaleriaFotoPaisAdmin()">Publicar foto</button>
       </div>
-      <p class="adm-child-meta">Selecione uma criança acima para ver as últimas fotos publicadas para a família dela.</p>
+      <div class="adm-card"><div id="galPaisLista"></div></div>
     `;
+    mostrarFotosPaisAdmin();
+  }
+  async function mostrarFotosPaisAdmin(){
+    const sel = document.getElementById('galPaisChild'), box = document.getElementById('galPaisLista');
+    if(!box) return;
+    if(!sel || !sel.value){ box.innerHTML = `<div class="adm-empty">Escolha uma criança.</div>`; return; }
+    box.innerHTML = `<div class="adm-empty">Carregando fotos...</div>`;
+    const id = sel.value;
+    const r = await htmlFotosCrianca(id);
+    if(sel.value === id) box.innerHTML = r.html;
   }
 
   async function addGaleriaFotoPaisAdmin(){
@@ -3751,7 +4155,7 @@
     const url = await uploadFoto(input.files[0], 'galeria-pais');
     if(!url) return;
     const ok = await insertGaleriaGeral(childId, { foto: url, legenda });
-    if(ok) alert('Foto publicada para a família.');
+    if(ok){ alert('Foto publicada para a família.'); mostrarFotosPaisAdmin(); }
   }
 
   async function addChild(){
@@ -3965,9 +4369,10 @@
         ${vinculosList}
       </div>
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Recados da família (e respostas da professora)</h4>
-        ${renderRecadosList(recados, { allowReply: false })}
+        <h4 style="font-size:15px;margin-bottom:10px;">Recados entre a família e a escola</h4>
+        ${renderConversa(recados, { perspectiva: 'admin' })}
       </div>
+      <div class="adm-card">${(await htmlFotosCrianca(child.id)).html}</div>
     `;
   }
 
