@@ -1113,6 +1113,7 @@
       <button id="navCardapio" onclick="setAdminSection('cardapio', true)"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
       <button id="navGalPais" onclick="setAdminSection('galeria-pais', true)"><span class="ic">📷</span><span class="tx">Fotos para os pais</span></button>
       <button id="navGalSite" onclick="setAdminSection('galeria-site', true)"><span class="ic">🖼️</span><span class="tx">Fotos do site</span></button>
+      <button id="navProfEx" onclick="setAdminSection('prof-excluidas', true)"><span class="ic">🚪</span><span class="tx">Prof. excluídas</span></button>
       <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
       <button id="navTema" onclick="setAdminSection('tema', true)"><span class="ic">🎨</span><span class="tx">Tema do site</span></button>
     </nav>
@@ -1530,9 +1531,11 @@
   }
 
   let teachers = [];
+  let teachersTodas = [];
   async function loadTeachers(){
     const { data, error } = await sb.from('teachers').select('*').order('nome');
-    teachers = error ? [] : data;
+    teachersTodas = error ? [] : data;
+    teachers = teachersTodas.filter(t => !t.desativada_em);   // só as ativas aparecem nas listas
   }
   async function insertTeacher(teacher){
     const { error } = await sb.from('teachers').insert(teacher);
@@ -2946,12 +2949,21 @@
       document.getElementById('modalBody').innerHTML = renderVincularCodigoProf(await emailDaSessao());
       return;
     }
+    if(vinculo.teachers.desativada_em){
+      document.getElementById('modalBody').innerHTML = renderAcessoDesativadoProf();
+      return;
+    }
     teacherSession = { teacherId: vinculo.teachers.id };
     modalView = 'prof-dashboard';
     setWide(true);
     renderModal();
   }
 
+  function renderAcessoDesativadoProf(){
+    return `<h3>Acesso desativado</h3>
+      <p class="sub">O seu acesso à área das professoras está desativado no momento. Fale com a escola pelo WhatsApp ${CONTATO_ESCOLA_WHATSAPP} para reativar.</p>
+      <button class="btn btn-ghost" onclick="sairProfessora()">Sair</button>`;
+  }
   async function sairProfessora(){
     esquecerArea();
     await sb.auth.signOut();
@@ -2968,6 +2980,10 @@
     await loadTeachers(); // depois do login a lista precisa ser recarregada (a página abriu antes, sem acesso)
     const t = teachers.find(x => x.id === teacherSession.teacherId);
     const body = document.getElementById('modalBody');
+    if(!t && teachersTodas.some(x => x.id === teacherSession.teacherId && x.desativada_em)){
+      body.innerHTML = renderAcessoDesativadoProf();
+      return;
+    }
     if(!t){
       body.innerHTML = `<div class="adm-empty">Cadastro não encontrado.<br><button class="adm-logout" onclick="sairProfessora();">Voltar</button></div>`;
       return;
@@ -3292,10 +3308,10 @@
   }
   function setAdminSection(section, rolar){
     adminSection = section;
-    ['Overview','Children','Teachers','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Tema'].forEach(s => {
+    ['Overview','Children','Teachers','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
       document.getElementById('nav'+s).classList.remove('active');
     });
-    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', tema:'navTema' };
+    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
     document.getElementById(map[section]).classList.add('active');
     // no celular o menu fica em cima e o conteúdo embaixo: ao tocar num quadrado, leva até o conteúdo
     if(rolar && window.matchMedia('(max-width:860px)').matches){ const m = document.getElementById('adminMain'); if(m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -3310,6 +3326,7 @@
     else if(section === 'galeria-pais') renderGaleriaSectionAsync('ceila:galeria-geral','Fotos para os pais','Essas fotos aparecem para TODAS as famílias quando entram na Área dos Pais — use para novidades, eventos, decoração etc.');
     else if(section === 'galeria-site') renderGaleriaSectionAsync('ceila:galeria-site','Fotos do site','Essas fotos aparecem na Galeria pública do site institucional, visível para qualquer visitante — sem necessidade de login. Publique só fotos de crianças que a família autorizou (veja a lista na Visão geral). Limite de 50 fotos: ao subir uma nova além disso, a mais antiga sai automaticamente.');
     else if(section === 'arquivo') renderArquivoSectionAsync();
+    else if(section === 'prof-excluidas') renderProfExcluidasAsync();
     else if(section === 'tema') renderTemaSectionAsync();
   }
 
@@ -3535,7 +3552,7 @@
         </div>
         <div class="adm-row-actions">
           <button class="btn btn-ghost btn-sm" onclick="editTeacher('${t.id}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="removeTeacher('${t.id}')">Remover</button>
+          <button class="btn btn-danger btn-sm" onclick="removeTeacher('${t.id}')">🗑️ Excluir</button>
         </div>
       </div>`).join('') : `<div class="adm-empty">Nenhuma professora cadastrada ainda.</div>`;
 
@@ -3589,10 +3606,57 @@
   }
 
 
+  function msgErroProfEx(error){
+    const m = (error && error.message) || '';
+    if(/desativada_em|schema cache|Could not find the function/i.test(m)) return 'Falta rodar o arquivo novo-professoras-excluidas.sql no Supabase.';
+    return m;
+  }
+  // "Excluir" = exclusão temporária: perde o acesso e some das listas, mas o cadastro fica guardado em "Prof. excluídas"
   async function removeTeacher(id){
-    if(!confirm('Remover esta professora?')) return;
-    const ok = await deleteTeacher(id);
-    if(ok) renderTeachersSectionAsync();
+    const t = teachers.find(x => x.id === id);
+    if(!t) return;
+    if(!confirm('Excluir ' + t.nome + '?\n\nEla perde o acesso e sai da lista de professoras, mas o cadastro fica guardado no menu "Prof. excluídas". Se ela voltar a trabalhar, é só reativar.')) return;
+    const { error } = await sb.from('teachers').update({ desativada_em: new Date().toISOString() }).eq('id', id);
+    if(error){ alert('Erro: ' + msgErroProfEx(error)); return; }
+    alert(t.nome + ' foi excluída temporariamente. Para reativar, abra o menu "Prof. excluídas".');
+    renderTeachersSectionAsync();
+  }
+  async function renderProfExcluidasAsync(){
+    await loadTeachers();
+    const lista = teachersTodas.filter(t => t.desativada_em);
+    document.getElementById('adminMain').innerHTML = `
+      <h2>Professoras excluídas</h2>
+      <p class="adm-lead">Professoras que estão sem acesso. Se ela voltar a trabalhar, reative. Se a escola não quiser mais, apague de vez: some o cadastro, o e-mail e os dados dela do sistema.</p>
+      ${lista.length ? lista.map(t => `
+        <div class="adm-card">
+          <div class="adm-child-name">${esc(t.nome)}</div>
+          <div class="adm-child-meta">${esc((t.turmas || []).join(', '))}</div>
+          <div class="adm-child-meta" style="margin-top:6px;">🚪 Excluída em ${new Date(t.desativada_em).toLocaleDateString('pt-BR')}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+            <button class="btn btn-sun btn-sm" onclick="reativarProfessora('${t.id}')">↩ Reativar</button>
+            <button class="btn btn-danger btn-sm" onclick="apagarProfessoraDeVez('${t.id}')">Apagar de vez</button>
+          </div>
+        </div>`).join('') : `<div class="adm-empty" style="padding:40px 0;">Nenhuma professora excluída.</div>`}`;
+  }
+  async function reativarProfessora(id){
+    const t = teachersTodas.find(x => x.id === id);
+    if(!t || !confirm('Reativar ' + t.nome + '? Ela volta para a lista e pode entrar de novo com o mesmo e-mail e senha.')) return;
+    const { error } = await sb.from('teachers').update({ desativada_em: null }).eq('id', id);
+    if(error){ alert('Erro: ' + msgErroProfEx(error)); return; }
+    alert(t.nome + ' foi reativada.');
+    renderProfExcluidasAsync();
+  }
+  // Apagar de vez: cadastro, códigos, contato e conta de login (o e-mail fica livre). Não tem volta.
+  async function apagarProfessoraDeVez(id){
+    const t = teachersTodas.find(x => x.id === id);
+    if(!t) return;
+    const digitado = prompt('APAGAR DE VEZ ' + t.nome + '? Somem o cadastro, o e-mail e todos os dados dela do sistema. Se a escola cadastrar de novo, será um cadastro novo. Não tem volta.\n\nPara confirmar, digite o nome dela:');
+    if(digitado === null) return;
+    if(digitado.trim().toLowerCase() !== t.nome.trim().toLowerCase()){ alert('O nome não confere. Nada foi apagado.'); return; }
+    const { error } = await sb.rpc('admin_apagar_professora', { p_teacher: id });
+    if(error){ alert('Erro: ' + msgErroProfEx(error)); return; }
+    alert(t.nome + ' foi apagada de vez.');
+    renderProfExcluidasAsync();
   }
 
   // ===== Galerias (pais / site) — genérico =====
