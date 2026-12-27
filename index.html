@@ -406,7 +406,7 @@
   .modal.modal-prof .modal-close{z-index:20;}  /* o X precisa ficar por cima da barra do topo */
 
   /* ===== MODO APLICATIVO (professora.html, pais.html, admin.html): sem o site público por trás ===== */
-  html.modo-app body > *:not(#modal):not(#adminApp):not(script){display:none !important;}
+  html.modo-app body > *:not(#modal):not(#adminApp):not(#navVoltarBtn):not(script){display:none !important;}
   html.modo-app body{background:var(--cream);}
   html.modo-app .modal-overlay{background:var(--cream); backdrop-filter:none; flex-direction:column; justify-content:flex-start; align-items:center; overflow-y:auto; padding:0 16px 40px;}
   html.modo-app .modal-overlay.prof-aberto{padding:0; overflow:hidden;}
@@ -428,8 +428,15 @@
   .prof-menu{background:var(--cream-deep); border-right:1px solid var(--line); padding:22px 14px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; min-height:0;}
   .prof-menu-head{display:flex; align-items:center; gap:10px; padding:4px 8px 16px; border-bottom:1px solid var(--line); margin-bottom:10px;}
   .prof-menu-head b{display:block; font-size:14px; line-height:1.25;}
+  .prof-cab img{border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,.12); flex:none;}
+  .prof-cab b{font-family:'Fredoka'; font-size:18px !important;}
+  .prof-cab small{font-size:13.5px !important; font-weight:700;}
   .prof-menu-head small{display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
   .prof-menu-item{display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; cursor:pointer; padding:13px 14px; border-radius:14px; font-family:'Fredoka'; font-weight:600; font-size:15.5px; color:var(--ink);}
+  .nav-voltar{display:none; position:fixed; left:14px; bottom:16px; z-index:400; min-height:50px; padding:0 22px; border:none; border-radius:999px; background:var(--ink); color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:17px; box-shadow:0 6px 18px rgba(0,0,0,.28); cursor:pointer;}
+  .nav-voltar.visivel{display:inline-flex; align-items:center; gap:6px;}
+  html.tem-voltar #modalBody, html.tem-voltar #adminMain{padding-bottom:84px;}
+  .nav-voltar:active{transform:scale(.96);}
   .prof-menu-item:hover{background:rgba(0,0,0,.05);}
   .prof-menu-item.ativa{background:var(--sun-deep); color:#fff;}
   .prof-badge{margin-left:auto; background:#C4453A; color:#fff; border-radius:999px; font-size:11px; padding:2px 8px; font-family:'Nunito'; font-weight:800;}
@@ -456,7 +463,7 @@
     .prof-menu{position:static; transform:none; width:100%; flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; align-items:stretch; overflow:visible;
       padding:14px 14px 12px; border-right:none; border-bottom:1px solid var(--line); box-shadow:none;}
     html:not(.modo-app) .prof-menu{padding-top:46px;}
-    .prof-menu-head{display:none;}
+    .prof-menu-head{display:flex; grid-column:1 / -1; padding:2px 2px 6px; border-bottom:none; margin-bottom:0;}
     .prof-menu-item{position:relative; flex-direction:column; justify-content:center; text-align:center; gap:6px; width:auto; min-width:0; aspect-ratio:1/0.92; padding:8px 6px; font-size:15px; line-height:1.15;
       border:1.5px solid var(--line); background:#fff; border-radius:18px;}
     .prof-menu-item .ic{font-size:34px; line-height:1;}
@@ -818,7 +825,7 @@
       <div class="feat-card">
         <div class="feat-icon icon-blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="#0E5C73" stroke-width="2"/><path d="M3 10 H21 M8 3 V7 M16 3 V7" stroke="#0E5C73" stroke-width="2" stroke-linecap="round"/></svg></div>
         <h4>Agenda diária</h4>
-        <p>Alimentação, sono, higiene e observações da professora, publicadas todos os dias.</p>
+        <p>Alimentação, sono, higiene e observações da professora(o), publicadas todos os dias.</p>
       </div>
       <div class="feat-card">
         <div class="feat-icon icon-orange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2" stroke="#E2691B" stroke-width="2"/><circle cx="12" cy="13" r="3.5" stroke="#E2691B" stroke-width="2"/><path d="M8 6 L9.5 3.5 H14.5 L16 6" stroke="#E2691B" stroke-width="2"/></svg></div>
@@ -853,7 +860,7 @@
       <div class="feat-card">
         <div class="feat-icon icon-green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M21 11 A9 9 0 1 1 12 3" stroke="#2E7D53" stroke-width="2" stroke-linecap="round"/><path d="M15 3 H21 V9" stroke="#2E7D53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <h4>Mensagens diretas</h4>
-        <p>Canal direto entre a família e a professora responsável pela turma.</p>
+        <p>Canal direto entre a família e a professora(o) responsável pela turma.</p>
       </div>
     </div>
   </div>
@@ -998,14 +1005,14 @@
       <p>A CEI Luz Aprendizagem, inscrita no CNPJ sob o nº 02.558.975/0001-65, localizada na Rua Cândido Xavier, 208, Guarapuava — PR, é responsável pelo tratamento dos dados pessoais tratados através deste site e do sistema de agenda escolar.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">2. Quais dados coletamos</h3>
-      <p>Dos responsáveis e das professoras: nome completo, celular (de preferência WhatsApp) e e-mail (usado como login). A senha fica guardada de forma criptografada pelo serviço de autenticação — a escola não tem acesso a ela. O formulário de vagas do site apenas abre uma conversa de WhatsApp com a escola; esses dados não ficam guardados no sistema.</p>
-      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora, faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações. Se um dia for necessário medicar a criança, a escola entra em contato com o responsável e só medica depois da autorização dele; nesse caso, pode registrar no histórico o nome do medicamento, a dose, o horário e quem autorizou (dado sensível de saúde), conforme o termo aceito no primeiro acesso.</p>
+      <p>Dos responsáveis e das professoras(es): nome completo, celular (de preferência WhatsApp) e e-mail (usado como login). A senha fica guardada de forma criptografada pelo serviço de autenticação — a escola não tem acesso a ela. O formulário de vagas do site apenas abre uma conversa de WhatsApp com a escola; esses dados não ficam guardados no sistema.</p>
+      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora(o), faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações. Se um dia for necessário medicar a criança, a escola entra em contato com o responsável e só medica depois da autorização dele; nesse caso, pode registrar no histórico o nome do medicamento, a dose, o horário e quem autorizou (dado sensível de saúde), conforme o termo aceito no primeiro acesso.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">3. Por que coletamos</h3>
-      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar. O nome completo e o celular dos responsáveis e das professoras são usados só para a escola falar com eles (avisos, urgências e, se preciso, pedir a liberação de um medicamento).</p>
+      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar. O nome completo e o celular dos responsáveis e das professoras(es) são usados só para a escola falar com eles (avisos, urgências e, se preciso, pedir a liberação de um medicamento).</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">4. Com quem compartilhamos</h3>
-      <p>Os dados de cada criança são acessados apenas pelos responsáveis cadastrados, pela professora responsável pela turma dela, e pela administração da escola. A professora também vê o nome e o celular dos responsáveis das crianças da turma dela, para poder falar com a família. Não compartilhamos esses dados com terceiros para fins de publicidade ou qualquer outra finalidade alheia à prestação do serviço educacional. Os dados ficam armazenados em um serviço de nuvem contratado pela escola (Supabase), que atua apenas como fornecedor da infraestrutura.</p>
+      <p>Os dados de cada criança são acessados apenas pelos responsáveis cadastrados, pela professora(o) responsável pela turma dela, e pela administração da escola. A professora(o) também vê o nome e o celular dos responsáveis das crianças da turma dela, para poder falar com a família. Não compartilhamos esses dados com terceiros para fins de publicidade ou qualquer outra finalidade alheia à prestação do serviço educacional. Os dados ficam armazenados em um serviço de nuvem contratado pela escola (Supabase), que atua apenas como fornecedor da infraestrutura.</p>
       <p>O consentimento é dado pela <b>mãe, pelo pai ou pelo responsável legal</b> da criança, e um deles basta. Outros familiares (avós, tios, cuidadores) podem acompanhar a rotina se a escola lhes der um código de convite (cada código vale para uma pessoa só), mas não aceitam termos nem autorizam fotos. O app registra quem aceitou e quando.</p>
       <p>Algumas fotos selecionadas das atividades e dos temas trabalhados podem ser publicadas no Instagram e no site da escola, mas <b>somente se a família autorizar de forma específica</b>, no próprio app. Essa autorização é opcional, pode ser retirada a qualquer momento e não interfere no atendimento.</p>
 
@@ -1110,7 +1117,7 @@
       <span style="display:flex; align-items:center; gap:18px;">
         Feito com carinho para a educação infantil.
         <span style="display:flex; align-items:center; gap:10px;">
-          <span class="foot-hidden" onclick="openProfessoraModal()">Professoras</span>
+          <span class="foot-hidden" onclick="openProfessoraModal()">Professoras(es)</span>
           <span style="opacity:.4;">|</span>
           <span class="foot-hidden" onclick="openAdminModal()">Acesso restrito</span>
         </span>
@@ -1129,7 +1136,7 @@
     <nav class="admin-nav">
       <button id="navOverview" onclick="setAdminSection('overview', true)"><span class="ic">🏠</span><span class="tx">Visão geral</span></button>
       <button id="navChildren" onclick="setAdminSection('children', true)"><span class="ic">👶</span><span class="tx">Crianças</span></button>
-      <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras</span></button>
+      <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras(es)</span></button>
       <button id="navAgenda" onclick="setAdminSection('agenda', true)"><span class="ic">🗓️</span><span class="tx">Agenda</span><span class="adm-badge" id="admBadge_agenda"></span></button>
       <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span><span class="adm-badge" id="admBadge_recados"></span></button>
       <button id="navComunicados" onclick="setAdminSection('comunicados', true)"><span class="ic">📢</span><span class="tx">Comunicados</span></button>
@@ -1151,6 +1158,7 @@
 </div>
 
 <!-- ===== MODAL (Área dos Pais / login do admin) ===== -->
+<button type="button" id="navVoltarBtn" class="nav-voltar" onclick="navVoltar()" aria-label="Voltar para a tela anterior">← Voltar</button>
 <div class="modal-overlay" id="modal">
   <div class="modal" id="modalBox">
     <button class="modal-close" onclick="closeModal()">
@@ -1170,10 +1178,10 @@
   const SUPABASE_URL = 'https://zhewcjtoiaynyvfydbel.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_x-4Wied06iUbU9zN47qzbg_wDw5YFsR';
 
-  // Agora pais, professoras e admin usam login real (Supabase Auth). A sessão
+  // Agora pais, professoras(es) e admin usam login real (Supabase Auth). A sessão
   // fica salva com segurança pelo próprio Supabase (não é mais senha em texto
   // puro no celular) — por isso o admin também passa a ficar "lembrado" até
-  // clicar em Sair, assim como pais e professoras.
+  // clicar em Sair, assim como pais e professoras(es).
   // Se a URL e a chave ainda não foram coladas acima, usamos valores de mentira só pra página não
   // quebrar — e aparece uma faixa de aviso (veja o fim do arquivo).
   const SUPABASE_CONFIGURADO = !SUPABASE_URL.includes('COLE_AQUI') && !SUPABASE_ANON_KEY.includes('COLE_AQUI');
@@ -1456,14 +1464,14 @@
   }
   const TAG_NOVO = '<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;margin-left:6px;">🆕 novo</span>';
 
-  // Professora: quantos recados de famílias ainda estão sem resposta (soma de todas as crianças dela).
+  // Professora(o): quantos recados de famílias ainda estão sem resposta (soma de todas as crianças dela).
   function renderAvisoRecadosProf(){
     const total = Object.values(recadosPendentesProf).reduce((a, b) => a + b, 0);
     return total
       ? `<div class="adm-banner" style="margin-bottom:12px;">🔴 <b>${total} recado${total > 1 ? 's' : ''} novo${total > 1 ? 's' : ''} das famílias</b> — toque em <b>Recados</b> no menu para ler e responder.</div>`
       : '';
   }
-  // Depois que a professora responde, atualiza a contagem e a lista na hora (antes só mudava ao reabrir a tela).
+  // Depois que a professora(o) responde, atualiza a contagem e a lista na hora (antes só mudava ao reabrir a tela).
   async function atualizarRecadosPendentesProf(){
     recadosPendentesProf = await countRecadosPendentes(minhasCriancasProf.map(c => c.id));
     const aviso = document.getElementById('profAvisoRecados');
@@ -1563,7 +1571,7 @@
   }
   async function insertTeacher(teacher){
     const { error } = await sb.from('teachers').insert(teacher);
-    if(error) alert('Erro ao cadastrar professora: ' + error.message);
+    if(error) alert('Erro ao cadastrar professora(o): ' + error.message);
     return !error;
   }
   async function deleteTeacher(id){
@@ -1579,7 +1587,7 @@
 
   async function loadGaleriaGeral(childId){
     const { data, error } = await sb.from('galeria_pais').select('*').eq('child_id', childId).order('created_at', { ascending:false }).limit(5);
-    return error ? [] : data.map(g => ({ id:g.id, foto:g.foto_url, legenda:g.legenda }));
+    return error ? [] : data.map(g => ({ id:g.id, foto:g.foto_url, legenda:g.legenda, created_at:g.created_at }));
   }
   async function insertGaleriaGeral(childId, foto){
     const { error } = await sb.from('galeria_pais').insert({ child_id: childId, foto_url: foto.foto, legenda: foto.legenda });
@@ -1590,7 +1598,7 @@
     await sb.from('galeria_pais').delete().eq('id', id);
   }
 
-  // ===== Recados (pais ↔ professora) =====
+  // ===== Recados (pais ↔ professora(o)) =====
   async function loadRecados(childId){
     const { data, error } = await sb.from('recados').select('*').eq('child_id', childId).order('created_at');
     return error ? [] : data;
@@ -1643,7 +1651,7 @@
         if(persp === 'pais') quem = (m.user && o.meuId && m.user === o.meuId) ? 'Você' : (m.nome || (m.user ? 'Outro familiar' : 'Família'));
         else quem = m.nome || 'Família';
       }
-      else quem = (m.geral ? '📢 Recado para todos os pais' : (m.nome ? 'Professora ' + m.nome : 'Escola')) + (m.geral && m.nome ? ' · ' + m.nome : '');
+      else quem = (m.geral ? '📢 Recado para todos os pais' : (m.nome ? 'Professora(o) ' + m.nome : 'Escola')) + (m.geral && m.nome ? ' · ' + m.nome : '');
       const data = new Date(m.quando).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
       return `<div class="bolha ${m.autor} ${minha ? 'minha' : ''} ${novo ? 'novo' : ''}"><small>${novo ? '🔴 NOVO · ' : ''}${esc(quem)} · ${data}</small><span class="bt">${esc(m.texto)}</span></div>`;
     }).join('') + `</div>`;
@@ -1662,13 +1670,45 @@
   // ===== Modal open/close =====
   function toggleModal(open){
     document.getElementById('modal').classList.toggle('open', open);
+    if(!open) navZerar(); else navAtualizarBotao();
   }
-  // Lembra qual área (professora, pais, administração) está aberta, pra recarregar a página (F5 ou
+  // ===== Botão flutuante "Voltar" (professora(o), pais e administração) =====
+  // Guarda as telas por onde a pessoa passou; o botão volta pra anterior. Só aparece quando há pra onde voltar.
+  let navPilha = [], navAtual = null, navRestaurando = false;
+  function navRegistrar(chave, fn){
+    if(navRestaurando) return;
+    if(navAtual && navAtual.chave === chave){ navAtual.fn = fn; return; }
+    if(navAtual) navPilha.push(navAtual);
+    if(navPilha.length > 30) navPilha.shift();
+    navAtual = { chave, fn };
+    navAtualizarBotao();
+  }
+  function navVoltar(){
+    const a = navPilha.pop();
+    if(!a) return;
+    navRestaurando = true;
+    try{ a.fn(); }catch(e){ console.warn(e); }
+    navRestaurando = false;
+    navAtual = a;
+    navAtualizarBotao();
+    window.scrollTo({ top: 0 });
+  }
+  function navZerar(){ navPilha = []; navAtual = null; navAtualizarBotao(); }
+  function navAtualizarBotao(){
+    const b = document.getElementById('navVoltarBtn');
+    const m = document.getElementById('modal');
+    const ad = document.getElementById('adminApp');
+    const aberto = (!!m && m.classList.contains('open')) || (!!ad && ad.classList.contains('open'));
+    const mostrar = navPilha.length > 0 && aberto;
+    if(b) b.classList.toggle('visivel', mostrar);
+    document.documentElement.classList.toggle('tem-voltar', mostrar);
+  }
+  // Lembra qual área (professora(o), pais, administração) está aberta, pra recarregar a página (F5 ou
   // puxar a tela) voltar pra mesma área em vez de cair no site público. Fica só nesta aba (sessionStorage):
   // numa visita nova, o site abre normal. Some quando a pessoa sai, fecha a janela ou volta ao site.
   const CHAVE_AREA = 'ceila_area_aberta';
   function lembrarArea(a){ try{ sessionStorage.setItem(CHAVE_AREA, a); }catch(e){} }
-  function esquecerArea(){ try{ sessionStorage.removeItem(CHAVE_AREA); sessionStorage.removeItem('ceila_prof_secao'); }catch(e){} }
+  function esquecerArea(){ navZerar(); try{ sessionStorage.removeItem(CHAVE_AREA); sessionStorage.removeItem('ceila_prof_secao'); }catch(e){} }
   function areaLembrada(){ try{ return sessionStorage.getItem(CHAVE_AREA); }catch(e){ return null; } }
 
   // ===== MODO APLICATIVO (professora.html / pais.html / admin.html) =====
@@ -1697,7 +1737,7 @@
   let eventoInstalar = null;
   function montarCascaAplicativo(){
     if(!APP_MODO) return;
-    const rotulos = { professora:'Área das professoras', pais:'Área das famílias', admin:'Administração' };
+    const rotulos = { professora:'Área das professoras(es)', pais:'Área das famílias', admin:'Administração' };
     const icones = { professora:'icons/icon-192-prof.png', pais:'icons/icon-192.png', admin:'icons/icon-192-admin.png' };
     const ov = document.getElementById('modal'), box = document.getElementById('modalBox');
     const cab = document.createElement('div');
@@ -1751,8 +1791,8 @@
     ajustarModalProf(false); // qualquer outra tela volta ao tamanho normal da janela
   }
 
-  // ===== Painel da professora: menu lateral e seções =====
-  const SECOES_PROF = { cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
+  // ===== Painel da professora(o): menu lateral e seções =====
+  const SECOES_PROF = { inicio: 'Início', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1762,10 +1802,11 @@
   function secaoInicialProf(){
     let s = null;
     try{ s = sessionStorage.getItem(CHAVE_SECAO_PROF); }catch(e){}
-    return SECOES_PROF[s] ? s : 'alunos';
+    return SECOES_PROF[s] ? s : 'inicio';
   }
   function abrirSecaoProf(nome){
-    if(!SECOES_PROF[nome]) nome = 'alunos';
+    if(!SECOES_PROF[nome]) nome = 'inicio';
+    navRegistrar('prof:' + nome, () => { conversaProfAberta = null; fotosProfCrianca = null; abrirSecaoProf(nome); });
     document.querySelectorAll('.prof-view').forEach(v => v.classList.toggle('ativa', v.dataset.secao === nome));
     document.querySelectorAll('.prof-menu-item').forEach(b => b.classList.toggle('ativa', b.dataset.secao === nome));
     const titulo = document.getElementById('profTitulo');
@@ -1786,12 +1827,12 @@
     const a = document.getElementById('profApp');
     if(a) a.classList.remove('menu-aberto');
   }
-  // Seção "Rotina": a professora escolhe a criança numa lista e a agenda dela abre logo abaixo.
+  // Seção "Rotina": a professora(o) escolhe a criança numa lista e a agenda dela abre logo abaixo.
   function escolherCriancaRotina(id){
     if(id){ selectChildProf(id); return; }
     selectedChildId = null;
-    const sec = document.getElementById('profPostSection');
-    if(sec) sec.innerHTML = '';
+    ['profPostSection','profHistSection'].forEach(i => { const e = document.getElementById(i); if(e) e.innerHTML = ''; });
+    ['profRotinaCrianca','profHistCrianca'].forEach(i => { const e = document.getElementById(i); if(e) e.value = ''; });
   }
 
   function openParentModal(){
@@ -1882,9 +1923,9 @@
     // limpa a lembrança de quem estava logado: senão o botão "Entrar" abre o painel sem login e dá "Cadastro não encontrado"
     teacherSession = null; parentSession = null; adminLogged = false;
     esquecerArea();
-    const painelAdm = document.getElementById('adminApp'); if(painelAdm) painelAdm.classList.remove('open');
+    const painelAdm = document.getElementById('adminApp'); if(painelAdm) painelAdm.classList.remove('open'); navZerar();
     const btnPais = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="parentAuthTab='entrar';openParentModal()">Entrar na Área dos Pais</button>`;
-    const btnProf = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="profAuthTab='entrar';openProfessoraModal()">Entrar como professora</button>`;
+    const btnProf = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="profAuthTab='entrar';openProfessoraModal()">Entrar como professora(o)</button>`;
     const btnAdm = `<button class="btn btn-sun" style="width:100%;margin-bottom:10px;" onclick="openAdminModal()">Entrar na administração</button>`;
     const botoes = APP_MODO === 'professora' ? btnProf : APP_MODO === 'pais' ? btnPais : APP_MODO === 'admin' ? btnAdm
       : btnPais.replace('btn-sun','btn-sun') + btnProf.replace('btn btn-sun','btn btn-ghost') + `<p class="adm-child-meta">Administração: use o "Acesso restrito" no rodapé do site.</p>`;
@@ -1921,7 +1962,7 @@
 
   // Separa "e-mail ainda não confirmado" de "senha errada".
   // Erros do cadastro (que vêm em inglês do Supabase) em português.
-  // ===== Contato: nome completo + celular (de preferência WhatsApp) de pais e professoras =====
+  // ===== Contato: nome completo + celular (de preferência WhatsApp) de pais e professoras(es) =====
   function soDigitos(v){ return String(v || '').replace(/\D/g, ''); }
   function normalizarCelular(v){ let d = soDigitos(v); if((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2); return d; }
   function celularValido(d){ return /^\d{10,11}$/.test(d); }
@@ -1933,7 +1974,7 @@
     return d;
   }
   function linkWhatsApp(v, texto){ return 'https://wa.me/55' + soDigitos(v) + (texto ? '?text=' + encodeURIComponent(texto) : ''); }
-  // linha com celular + botão do WhatsApp (usada pela administração e pela professora)
+  // linha com celular + botão do WhatsApp (usada pela administração e pela professora(o))
   function celularHtml(v){
     if(!v) return '<span class="adm-child-meta">⚠️ ainda não informou o celular</span>';
     return '📱 ' + esc(formatarCelular(v)) + ' · <a href="' + linkWhatsApp(v) + '" target="_blank" rel="noopener" style="color:var(--sky-ink);font-weight:700;">Abrir WhatsApp</a>';
@@ -2063,7 +2104,16 @@
   }
 
   let chavesVistoPais = {};
+  // Tocou na foto: ela deixa de ser novidade (some do Início e do número vermelho de Fotos).
+  function marcarFotosVistasPais(img){
+    try{ localStorage.setItem(img.dataset.chave, new Date().toISOString()); }catch(e){}
+    document.querySelectorAll('.pt-aba[data-aba="fotos"] .pt-ponto, .pt-aba[data-aba="fotos"] .pt-num').forEach(x => x.remove());
+    const faixa = img.closest('.parent-gal-strip');
+    if(faixa){ const tit = faixa.previousElementSibling; faixa.remove(); if(tit && tit.classList.contains('adm-child-meta')) tit.remove(); }
+    trocarAbaPais('fotos');
+  }
   function trocarAbaPais(nome){
+    navRegistrar('pais:' + nome, () => trocarAbaPais(nome));
     try{ sessionStorage.setItem('ceila_aba_pais', nome); }catch(e){}
     document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
@@ -2247,13 +2297,13 @@
       <p class="sub">Pra acessar a agenda de ${esc(child.nome)}, precisamos do seu consentimento sobre o uso dos dados dela no sistema, conforme a LGPD (Lei Geral de Proteção de Dados).</p>
       <div class="adm-card" style="background:var(--cream);">
         <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">A CEI Luz Aprendizagem coleta e trata dados de ${esc(child.nome)} (nome, turma, rotina diária, fotos, recados e faltas) com a finalidade exclusiva de comunicação entre a escola e a família, e manutenção da agenda escolar.</p>
-        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Esses dados são acessados apenas por você, pela professora responsável pela turma e pela administração da escola. Você pode solicitar a correção ou exclusão desses dados a qualquer momento, falando com a escola.</p>
+        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Esses dados são acessados apenas por você, pela professora(o) responsável pela turma e pela administração da escola. Você pode solicitar a correção ou exclusão desses dados a qualquer momento, falando com a escola.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Seu <b>nome completo e celular</b> são usados só pela escola para falar com você: avisos, urgências e pedido de liberação de medicamento.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0;">Leia a <a href="#politica-privacidade" onclick="closeModal()" style="color:var(--sun-deep);">Política de Privacidade completa</a> pra mais detalhes.</p>
       </div>
       <div class="adm-banner" style="margin-top:12px;">
         <b>💊 Sobre medicamentos</b><br>
-        Dar remédio na escola é algo raro. Se for necessário, a <b>professora e a escola vão entrar em contato</b> com a mãe, o pai ou o responsável legal (pelo celular informado no cadastro) <b>para pedir a liberação antes de medicar</b> ${esc(child.nome)}. A escola só dá algum remédio depois da sua autorização, naquele momento, e de preferência com receita médica. <b>Nada é medicado só com base neste termo.</b><br><br>
+        Dar remédio na escola é algo raro. Se for necessário, a <b>professora(o) e a escola vão entrar em contato</b> com a mãe, o pai ou o responsável legal (pelo celular informado no cadastro) <b>para pedir a liberação antes de medicar</b> ${esc(child.nome)}. A escola só dá algum remédio depois da sua autorização, naquele momento, e de preferência com receita médica. <b>Nada é medicado só com base neste termo.</b><br><br>
         Se um remédio for dado, a escola pode registrar no histórico da criança o nome, a dose, o horário e quem autorizou. Isso é <b>dado sensível de saúde</b> (LGPD, art. 11) e só é usado para esse fim.
       </div>
       <label style="display:flex; align-items:flex-start; gap:10px; margin:16px 0; cursor:pointer;">
@@ -2348,12 +2398,15 @@
     const dataInicial = posts.some(p => p.data === hoje) ? hoje : (posts.length ? posts[posts.length-1].data : hoje);
 
     for(const g of galeria){ g._url = await fotoUrl(g.foto); }
-    const galeriaHtml = galeria.length ? `
+    const fotosKey = 'ceila_fotos_vistas_' + child.id;
+    const fotosVistas = localStorage.getItem(fotosKey);
+    const galeriaNova = galeria.filter(g => ehNovoDesde(g.created_at, fotosVistas));
+    const galeriaHtml = galeriaNova.length ? `
       <p class="adm-child-meta" style="margin-bottom:8px;">Novidades de ${esc(child.nome)}</p>
       <div class="parent-gal-strip">
-        ${galeria.map(g => `
+        ${galeriaNova.map(g => `
           <div>
-            <img src="${g._url}">
+            <img src="${g._url}" onclick="marcarFotosVistasPais(this)" data-chave="${fotosKey}">
             ${g.legenda ? `<div class="parent-gal-cap">${esc(g.legenda)}</div>` : ''}
           </div>`).join('')}
       </div>` : '';
@@ -2368,15 +2421,16 @@
         <h4 style="font-size:17px;margin-bottom:10px;">📌 Agenda de ${esc(child.nome)}</h4>
         ${agendaItens.map(i => renderAgendaItem(i, { visto: agendaVista })).join('')}
       </div>` : '';
+    const rotinaKey = 'ceila_rotina_vista_' + child.id;
+    const rotinaVista = localStorage.getItem(rotinaKey);
+    const rotinasNovas = posts.filter(p => ehNovoDesde(p.atualizado_em || p.created_at, rotinaVista)).length;
     const fotosInfo = await htmlFotosCrianca(child.id, { baixarTodas: true });
-    const fotosKey = 'ceila_fotos_vistas_' + child.id;
-    const fotosVistas = localStorage.getItem(fotosKey);
-    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey, recados: seenKey };
+    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey, recados: seenKey, rotina: rotinaKey };
     const fotosNovas = (fotosInfo.datas || []).filter(d => ehNovoDesde(d, fotosVistas)).length;
     const recadosNovos = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto)).length;
     const ABAS_PAIS = [
       ['inicio','🏠','Início', novosComunicados || (child.divulgacao_imagem == null && ehLegal)],
-      ['rotina','📒','Rotina', false],
+      ['rotina','📒','Rotina', rotinasNovas],
       ['recados','💬','Recados', recadosNovos],
       ['fotos','📷','Fotos', fotosNovas],
       ['faltas','📅','Faltas', false],
@@ -2422,7 +2476,7 @@
       <div class="adm-banner">
         <b>Fotos no Instagram e no site da escola</b><br>
         A escola publica no Instagram e no site algumas fotos das atividades e dos temas trabalhados — só as melhores. Essas fotos podem mostrar ${esc(child.nome)}.<br><br>
-        Esta autorização é <b>separada e opcional</b>: responder "não" não muda nada no atendimento nem no seu acesso ao app, e as fotos que a professora envia só pra sua família, aqui no app, continuam normais. Você pode mudar de ideia quando quiser, em "Seus dados".
+        Esta autorização é <b>separada e opcional</b>: responder "não" não muda nada no atendimento nem no seu acesso ao app, e as fotos que a professora(o) envia só pra sua família, aqui no app, continuam normais. Você pode mudar de ideia quando quiser, em "Seus dados".
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-sun btn-sm" onclick="definirDivulgacao('${child.id}', true)">Autorizo</button>
           <button class="btn btn-ghost btn-sm" onclick="definirDivulgacao('${child.id}', false)">Não autorizo</button>
@@ -2462,7 +2516,7 @@
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
         <div class="adm-banner" style="margin-bottom:12px;">
-          💊 <b>Como funciona:</b> dar remédio na escola é algo raro. Se for preciso, a professora e a escola <b>entram em contato com a mãe, o pai ou o responsável legal</b>, pelo celular informado no cadastro, para pedir a liberação <b>antes</b> de medicar ${esc(child.nome)}. A escola só dá o remédio depois da sua autorização, naquele momento. Você aceitou essa regra nos termos do primeiro acesso.
+          💊 <b>Como funciona:</b> dar remédio na escola é algo raro. Se for preciso, a professora(o) e a escola <b>entram em contato com a mãe, o pai ou o responsável legal</b>, pelo celular informado no cadastro, para pedir a liberação <b>antes</b> de medicar ${esc(child.nome)}. A escola só dá o remédio depois da sua autorização, naquele momento. Você aceitou essa regra nos termos do primeiro acesso.
         </div>
         <p class="adm-child-meta">Mantenha o seu celular atualizado na aba <b>Meus dados</b>, para a escola conseguir falar com você.</p>
         ${medicamentos.length ? `<div style="margin-top:14px;"><div class="adm-child-meta" style="margin-bottom:8px;"><b>Registro de medicamentos de ${esc(child.nome)}</b></div>${renderMedicamentosList(medicamentos, { allowCancelar: ehLegal })}</div>` : ''}
@@ -2471,7 +2525,7 @@
 
       ${pn('recados')}
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:4px;">Mandar um recado pra professora</h4>
+        <h4 style="font-size:15px;margin-bottom:4px;">Mandar um recado pra professora(o)</h4>
         <p class="adm-child-meta" style="margin-bottom:12px;">Sobre ${esc(child.nome)}.</p>
         <textarea id="recadoTexto" rows="3" placeholder="Escreva aqui..."></textarea>
         <button class="btn btn-sun" onclick="enviarRecadoPai('${child.id}')">Enviar recado</button>
@@ -2602,7 +2656,7 @@
       <style>${RELATORIO_CSS}</style></head><body>
         <div class="capa">
           <h1 style="color:#0E5C73;">Relatório da turma</h1>
-          <p class="sub" style="color:#0E5C73;">${esc(professoraAtual ? professoraAtual.turmas.join(', ') : '')} — Professora ${esc(professoraAtual ? professoraAtual.nome : '')}</p>
+          <p class="sub" style="color:#0E5C73;">${esc(professoraAtual ? professoraAtual.turmas.join(', ') : '')} — Professora(o) ${esc(professoraAtual ? professoraAtual.nome : '')}</p>
           <p class="sub" style="color:#0E5C73;margin:0;">${minhasCriancasProf.length} criança${minhasCriancasProf.length>1?'s':''} · Gerado em ${new Date().toLocaleDateString('pt-BR')}</p>
         </div>
         ${blocosHtml}
@@ -2859,7 +2913,7 @@
   }
 
   // ===== Administração: login =====
-  // ===== Professoras: login real (Supabase Auth) =====
+  // ===== Professoras(es): login real (Supabase Auth) =====
   let profAuthTab = 'entrar';
 
   function setProfAuthTab(tab){
@@ -2869,7 +2923,7 @@
 
   function renderProfLogin(){
     return `
-      <h3>Login da professora</h3>
+      <h3>Login da professora(o)</h3>
       <div style="display:flex;gap:8px;margin-bottom:16px;">
         <button class="btn ${profAuthTab==='entrar'?'btn-sun':'btn-ghost'} btn-sm" style="flex:1;justify-content:center;" onclick="setProfAuthTab('entrar')">Já tenho conta</button>
         <button class="btn ${profAuthTab==='criar'?'btn-sun':'btn-ghost'} btn-sm" style="flex:1;justify-content:center;" onclick="setProfAuthTab('criar')">Criar minha conta</button>
@@ -2978,8 +3032,8 @@
   function renderVincularCodigoProf(email){
     return `
       <h3>Falta só um passo</h3>
-      <p class="sub">Sua conta ainda não está ligada a um cadastro de professora. Digite o código de convite que a escola te passou.</p>
-      ${avisoContaLogada(email, 'de uma professora')}
+      <p class="sub">Sua conta ainda não está ligada a um cadastro de professora(o). Digite o código de convite que a escola te passou.</p>
+      ${avisoContaLogada(email, 'de uma professora(o)')}
       <label>Código de convite</label>
       <input type="text" id="vincularCodigoProf" placeholder="Ex: ABC1234">
       <div class="adm-error" id="vincularErroProf" style="display:none;"></div>
@@ -3035,7 +3089,7 @@
 
   function renderAcessoDesativadoProf(){
     return `<h3>Acesso desativado</h3>
-      <p class="sub">O seu acesso à área das professoras está desativado no momento. Fale com a escola pelo WhatsApp ${CONTATO_ESCOLA_WHATSAPP} para reativar.</p>
+      <p class="sub">O seu acesso à área das professoras(es) está desativado no momento. Fale com a escola pelo WhatsApp ${CONTATO_ESCOLA_WHATSAPP} para reativar.</p>
       <button class="btn btn-ghost" onclick="sairProfessora()">Sair</button>`;
   }
   async function sairProfessora(){
@@ -3086,11 +3140,22 @@
     const criancasOptions = minhasCriancasProf.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
 
     // ----- Seção ALUNO(A)S: avisos no topo + lista de crianças (a que abre ao entrar) -----
-    const viewAlunos = `
+    const viewInicio = `
       <div id="profAvisoRecados">${renderAvisoRecadosProf()}</div>
       ${comunicadosProfHtml}
       ${faltasHtml}
       ${renderDivulgacaoResumo(minhasCriancasProf)}
+      <div id="profInicioVazio"></div>
+      <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:10px;">Atalhos</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sun btn-sm" onclick="abrirChamada()">📋 Fazer chamada de hoje</button>
+          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('rotina')">📝 Nova rotina</button>
+          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('recados')">💬 Recados</button>
+          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('fotos')">📷 Fotos</button>
+        </div>
+      </div>`;
+    const viewAlunos = `
 
       <div class="adm-card">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -3131,21 +3196,33 @@
         <select id="profRotinaCrianca" onchange="escolherCriancaRotina(this.value)">
           <option value="">Escolha a criança...</option>${criancasOptions}
         </select>
-        <p class="adm-child-meta" style="margin:0;">${criancasOptions ? 'Escolha a criança pra preencher a rotina ou ver o histórico. Em <b>Aluno(a)s</b>, o botão "Postar / Ver rotina" abre direto na criança.' : 'Ainda não há crianças na sua turma. Cadastre a primeira em <b>Novo cadastro</b>.'}</p>
+        <p class="adm-child-meta" style="margin:0;">${criancasOptions ? 'Escolha a criança pra preencher a rotina ou ver o histórico. Em <b>Aluno(a)s</b>, os botões "Postar rotina" e "Ver histórico" abrem direto na criança.' : 'Ainda não há crianças na sua turma. Cadastre a primeira em <b>Novo cadastro</b>.'}</p>
       </div>
       <div id="profPostSection"></div>`;
+    const viewHistorico = `
+      <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:10px;">Histórico de rotina</h4>
+        <label>Escolha a criança</label>
+        <select id="profHistCrianca" onchange="escolherCriancaRotina(this.value)">
+          <option value="">Escolha a criança...</option>${criancasOptions}
+        </select>
+        <p class="adm-child-meta" style="margin:0;">As rotinas já publicadas aparecem logo abaixo, da mais nova pra mais antiga.</p>
+      </div>
+      <div id="profHistSection"></div>`;
 
     body.innerHTML = `
       <div class="prof-app" id="profApp">
         <div class="prof-overlay" onclick="fecharMenuProf()"></div>
         <aside class="prof-menu" id="profMenu">
-          <div class="prof-menu-head">
-            <div class="adm-avatar">${iniciais}</div>
-            <div><b>Olá, ${esc(t.nome)}!</b><small>Turmas: ${esc(t.turmas.join(', '))}</small></div>
+          <div class="prof-menu-head prof-cab">
+            <img src="icons/icon-192.png" alt="" width="48" height="48">
+            <div><b>CEI Luz Aprendizagem</b><small>Professora(o) ${esc(t.nome)} · ${esc(t.turmas.join(', '))}</small></div>
           </div>
+          <button class="prof-menu-item" data-secao="inicio" onclick="abrirSecaoProf('inicio')"><span class="ic">🏠</span><span class="tx">Início</span></button>
           <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
           <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span></button>
-          <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📋</span><span class="tx">Rotina</span></button>
+          <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📝</span><span class="tx">Nova rotina</span></button>
+          <button class="prof-menu-item" data-secao="historico" onclick="abrirSecaoProf('historico')"><span class="ic">📜</span><span class="tx">Histórico de rotina</span></button>
           <button class="prof-menu-item" data-secao="recados" onclick="abrirSecaoProf('recados')"><span class="ic">💬</span><span class="tx">Recados</span><span class="prof-badge" id="profBadgeRecados">${totalPendentes || ''}</span></button>
           <button class="prof-menu-item" data-secao="fotos" onclick="abrirSecaoProf('fotos')"><span class="ic">📷</span><span class="tx">Fotos</span></button>
           <button class="prof-menu-item" data-secao="agenda" onclick="abrirSecaoProf('agenda')"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
@@ -3161,9 +3238,11 @@
             <button class="prof-hamb" onclick="alternarMenuProf()" aria-label="Abrir menu">☰ Menu</button>
             <div class="prof-titulos"><h3 id="profTitulo">Aluno(a)s</h3><small class="prof-ola">Olá, ${esc(t.nome)}! · ${esc(t.turmas.join(', '))}</small></div>
           </div>
+          <div class="prof-view" data-secao="inicio">${viewInicio}</div>
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
           <div class="prof-view" data-secao="cadastro">${viewCadastro}</div>
           <div class="prof-view" data-secao="rotina">${viewRotina}</div>
+          <div class="prof-view" data-secao="historico">${viewHistorico}</div>
           <div class="prof-view" data-secao="recados"><div id="profRecadosBox"></div></div>
           <div class="prof-view" data-secao="fotos"><div id="profFotosBox"></div></div>
           <div class="prof-view" data-secao="agenda"><div id="profAgendaBox"></div></div>
@@ -3171,6 +3250,7 @@
       </div>
     `;
     ajustarModalProf(true);
+    navZerar();
     abrirSecaoProf(secaoInicialProf());
   }
 
@@ -3244,7 +3324,7 @@
           <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', true)">Postar / Ver rotina</button>
+          <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', 'rotina')">Postar rotina</button> <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', 'historico')">Ver histórico</button>
           <button class="btn btn-ghost btn-sm" onclick="irParaConversaProf('${c.id}')">💬 Recados</button>
         </div>
       </div>`;
@@ -3269,19 +3349,13 @@
     }
   }
 
-  // 'rolar' = true só quando a professora TOCA na criança na lista: leva a tela até a agenda,
+  // 'rolar' = true só quando a professora(o) TOCA na criança na lista: leva a tela até a agenda,
   // que é desenhada no fim da página (no celular ficava fora da tela).
   async function selectChildProf(id, rolar){
     await selectChildProfInterno(id);
-    const sel = document.getElementById('profRotinaCrianca');
-    if(sel) sel.value = id;
-    const sec = document.getElementById('profPostSection');
-    if(!sec) return;
-    if(rolar){
-      // veio da lista de Aluno(a)s: abre a seção Rotina já nessa criança
-      sec.innerHTML = `<p style="margin:0 0 12px;"><a href="#" onclick="abrirSecaoProf('alunos'); return false;" style="font-size:13px;font-weight:700;color:var(--sky-ink);text-decoration:none;">← Voltar aos alunos</a></p>` + sec.innerHTML;
-      abrirSecaoProf('rotina');
-    }
+    ['profRotinaCrianca','profHistCrianca'].forEach(i => { const e = document.getElementById(i); if(e) e.value = id; });
+    // veio da lista de Aluno(a)s: abre a seção escolhida já nessa criança
+    if(rolar) abrirSecaoProf(rolar === 'historico' ? 'historico' : 'rotina');
   }
   async function selectChildProfInterno(id){
     selectedChildId = id;
@@ -3301,7 +3375,9 @@
         ${fam.length ? fam.map(r => `<div class="adm-child-meta" style="margin-bottom:8px;"><b style="color:var(--ink);">${esc(r.nome)}</b> (${esc(rotuloParentesco(r.parentesco))}) — ${celularHtml(r.celular)}</div>`).join('') : '<div class="adm-empty">Nenhum responsável cadastrado ainda.</div>'}
       </div>`;
     }catch(e){}
-    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts) + familiasHtml + `
+    const hs = document.getElementById('profHistSection');
+    if(hs) hs.innerHTML = renderPostForm(child, posts, { parte: 'historico' });
+    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts, { parte: 'nova' }) + familiasHtml + `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
         <p class="adm-child-meta" style="margin-bottom:10px;">Antes de dar qualquer remédio, <b>fale com a família</b> (contato acima) e só medique depois da autorização.</p>
@@ -3395,7 +3471,7 @@
     carregarAgenda(ctx);
   }
 
-  // ===== Menu RECADOS da professora =====
+  // ===== Menu RECADOS da professora(o) =====
   let conversaProfAberta = null;
   function totalRecadosNovosProf(){ return Object.values(recadosPendentesProf).reduce((a, b) => a + b, 0); }
   async function atualizarSelosRecadosProf(){
@@ -3452,6 +3528,7 @@
   async function abrirConversaProf(id){
     const box = document.getElementById('profRecadosBox');
     if(!box) return;
+    navRegistrar('prof:conv:' + id, () => { abrirSecaoProf('recados'); abrirConversaProf(id); });
     const c = minhasCriancasProf.find(x => x.id === id);
     if(!c){ conversaProfAberta = null; return carregarRecadosProf(); }
     conversaProfAberta = id;
@@ -3506,7 +3583,26 @@
     document.getElementById('geralTexto').value = '';
   }
 
-  // ===== Fotos (lista de fotos de uma criança) — usada por professora, pais e administração =====
+  // ===== Fotos (lista de fotos de uma criança) — usada por professora(o), pais e administração =====
+  // Apagar uma foto (da galeria dos pais ou da rotina). Primeiro o arquivo, depois a linha — assim, se a
+  // permissão ainda não foi liberada no Supabase, nada fica pela metade.
+  async function apagarFotoCrianca(btn){
+    const d = btn.dataset;
+    if(!confirm('Apagar esta foto?\n\nA família deixa de ver e não tem como desfazer.')) return;
+    btn.disabled = true;
+    if(d.path && !d.path.startsWith('http')){ try{ await sb.storage.from(FOTOS_BUCKET).remove([d.path]); }catch(e){} }
+    let r;
+    if(d.tipo === 'g') r = await sb.from('galeria_pais').delete().eq('id', d.id).select('id');
+    else r = await sb.from('posts').update({ foto_url: null }).eq('id', d.id).select('id');
+    if(r.error || !r.data || !r.data.length){
+      btn.disabled = false;
+      alert('Não foi possível apagar a foto.' + (r.error ? ' ' + r.error.message : ' Se for a primeira vez, falta rodar o arquivo novo-apagar-fotos.sql no Supabase.'));
+      return;
+    }
+    if(d.ctx === 'prof') abrirFotosProf(d.child);
+    else if(d.ctx === 'admin-gal') mostrarFotosPaisAdmin();
+    else if(d.ctx === 'admin-child') selectChild(d.child);
+  }
   let fotosParaBaixar = [];
   async function baixarFoto(url, nome){
     try{
@@ -3547,19 +3643,21 @@
     const dasRotinas = (posts || []).filter(p => p.foto_url).slice().reverse();
     for(const p of dasRotinas){ p._url = await fotoUrl(p.foto_url); }
     let seq = 0;
-    const celula = (url, legenda, data) => { if(!url) return ''; seq++; fotosParaBaixar.push({ url, nome: 'foto-' + String(data).replace(/\//g, '-') + '-' + seq + '.jpg' });
-      return `<div class="foto-cel"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" loading="lazy" alt=""></a><span>${legenda ? esc(legenda) + '<br>' : ''}<em>${data}</em></span><button type="button" class="btn btn-ghost btn-sm foto-baixar" data-url="${url}" data-nome="foto-${String(data).replace(/\//g, '-')}-${seq}.jpg" onclick="baixarFoto(this.dataset.url, this.dataset.nome)">⬇ Baixar</button></div>`; };
+    const apagarBtn = (tipo, id, path) => (opts && opts.podeApagar)
+      ? `<button type="button" class="btn btn-danger btn-sm foto-apagar" data-tipo="${tipo}" data-id="${id}" data-path="${esc(path || '')}" data-child="${childId}" data-ctx="${opts.ctx || ''}" onclick="apagarFotoCrianca(this)">🗑️ Apagar</button>` : '';
+    const celula = (url, legenda, data, apagar) => { if(!url) return ''; seq++; fotosParaBaixar.push({ url, nome: 'foto-' + String(data).replace(/\//g, '-') + '-' + seq + '.jpg' });
+      return `<div class="foto-cel"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" loading="lazy" alt=""></a><span>${legenda ? esc(legenda) + '<br>' : ''}<em>${data}</em></span><button type="button" class="btn btn-ghost btn-sm foto-baixar" data-url="${url}" data-nome="foto-${String(data).replace(/\//g, '-')}-${seq}.jpg" onclick="baixarFoto(this.dataset.url, this.dataset.nome)">⬇ Baixar</button>${apagar || ''}</div>`; };
     const dt = (d) => new Date(d).toLocaleDateString('pt-BR');
     const ultima = lista.length ? lista[0].created_at : null;
     const html = `
       ${(opts && opts.baixarTodas && (lista.length + dasRotinas.length) > 1) ? `<button type="button" class="btn btn-sun btn-sm" style="margin-bottom:14px;" onclick="baixarTodasFotos(this)">⬇ Baixar todas (${lista.length + dasRotinas.length})</button>` : ''}
       <h4 class="foto-tit">📸 Fotos enviadas</h4>
-      ${lista.length ? `<div class="foto-grade">${lista.map(g => celula(g._url, g.legenda, dt(g.created_at))).join('')}</div>` : `<div class="adm-empty">Nenhuma foto enviada ainda.</div>`}
-      ${dasRotinas.length ? `<h4 class="foto-tit" style="margin-top:18px;">📒 Fotos da rotina</h4><div class="foto-grade">${dasRotinas.map(p => celula(p._url, '', new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR'))).join('')}</div>` : ''}`;
+      ${lista.length ? `<div class="foto-grade">${lista.map(g => celula(g._url, g.legenda, dt(g.created_at), apagarBtn('g', g.id, g.foto_url))).join('')}</div>` : `<div class="adm-empty">Nenhuma foto enviada ainda.</div>`}
+      ${dasRotinas.length ? `<h4 class="foto-tit" style="margin-top:18px;">📒 Fotos da rotina</h4><div class="foto-grade">${dasRotinas.map(p => celula(p._url, '', new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR'), apagarBtn('p', p.id, p.foto_url))).join('')}</div>` : ''}`;
     return { html, ultima, total: lista.length + dasRotinas.length, datas: lista.map(g => g.created_at) };
   }
 
-  // ===== Menu FOTOS da professora =====
+  // ===== Menu FOTOS da professora(o) =====
   let fotosProfCrianca = null;
   async function renderFotosProf(){
     const box = document.getElementById('profFotosBox');
@@ -3587,6 +3685,7 @@
   }
   async function abrirFotosProf(id){
     const box = document.getElementById('profFotosBox');
+    navRegistrar('prof:fotos:' + id, () => { abrirSecaoProf('fotos'); abrirFotosProf(id); });
     const c = minhasCriancasProf.find(x => x.id === id);
     if(!box || !c){ fotosProfCrianca = null; return renderFotosProf(); }
     fotosProfCrianca = id;
@@ -3602,7 +3701,7 @@
         <button class="btn btn-sun" id="fotosProfBtn" onclick="enviarFotosProf('${id}')">Enviar para a família</button>
       </div>
       <div class="adm-card"><div id="fotosProfGrade"><div class="adm-empty">Carregando fotos...</div></div></div>`;
-    const r = await htmlFotosCrianca(id);
+    const r = await htmlFotosCrianca(id, { podeApagar: true, ctx: 'prof' });
     const g = document.getElementById('fotosProfGrade');
     if(g && fotosProfCrianca === id) g.innerHTML = r.html;
   }
@@ -3613,6 +3712,8 @@
     const btn = document.getElementById('fotosProfBtn');
     const arquivos = input && input.files ? Array.from(input.files) : [];
     if(!arquivos.length){ alert('Escolha pelo menos uma foto.'); return; }
+    const cr = minhasCriancasProf.find(x => x.id === id);
+    if(!confirm('Você tem certeza que quer enviar ' + arquivos.length + (arquivos.length > 1 ? ' fotos' : ' foto') + ' para a família' + (cr ? ' de ' + cr.nome : '') + '?')) return;
     btn.disabled = true;
     let enviadas = 0;
     for(let i = 0; i < arquivos.length; i++){
@@ -3632,6 +3733,7 @@
     const legenda = document.getElementById('profGalLegenda').value.trim();
     const input = document.getElementById('profGalInput');
     if(!input.files || !input.files[0]){ alert('Escolha uma foto.'); return; }
+    if(!confirm('Você tem certeza que quer publicar esta foto para a família?')) return;
     const url = await uploadFoto(input.files[0], 'galeria-pais');
     if(!url) return;
     const ok = await insertGaleriaGeral(childId, { foto: url, legenda });
@@ -3727,9 +3829,10 @@
   }
   function exitAdmin(){
     esquecerArea();
-    document.getElementById('adminApp').classList.remove('open');
+    document.getElementById('adminApp').classList.remove('open'); navZerar();
   }
   function setAdminSection(section, rolar){
+    navRegistrar('adm:' + section, () => { recadoAdminAberto = null; setAdminSection(section); });
     adminSection = section;
     marcarSecaoVistaAdmin(section);
     ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
@@ -3787,12 +3890,13 @@
       <div class="adm-card" style="cursor:pointer;" onclick="abrirRecadosCriancaAdmin('${g.id}')">
         <div class="adm-child-name">${esc(g.nome)}</div>
         <div class="adm-child-meta">${esc(g.turma)} · ${g.lista.length} recado${g.lista.length > 1 ? 's' : ''} · último em ${new Date(g.ultimo).toLocaleDateString('pt-BR')}</div>
-        ${g.naoLidos ? `<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;margin-top:6px;display:inline-block;">🔴 ${g.naoLidos} ainda não lido${g.naoLidos > 1 ? 's' : ''} pela professora</span>` : ''}
+        ${g.naoLidos ? `<span class="adm-tag" style="background:#FBE0DD;color:#C4453A;margin-top:6px;display:inline-block;">🔴 ${g.naoLidos} ainda não lido${g.naoLidos > 1 ? 's' : ''} pela professora(o)</span>` : ''}
       </div>`).join('');
   }
   function abrirRecadosCriancaAdmin(id){
     const g = recadosAdminPorCrianca[id];
     if(!g){ recadoAdminAberto = null; return renderRecadosSectionAsync(); }
+    navRegistrar('adm:rec:' + id, () => { recadoAdminAberto = null; setAdminSection('recados'); });
     recadoAdminAberto = id;
     const lista = g.lista.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     document.getElementById('adminMain').innerHTML = `
@@ -3843,7 +3947,7 @@
       <p class="adm-lead">Resumo rápido de tudo que está cadastrado na escola.</p>
       <div class="adm-stat-grid">
         <div class="adm-stat"><b>${children.length}</b><span>crianças com matrícula ativa${arquivadasQtd ? ' (+ ' + arquivadasQtd + ' arquivada' + (arquivadasQtd > 1 ? 's' : '') + ')' : ''}</span></div>
-        <div class="adm-stat"><b>${teachers.length}</b><span>professoras cadastradas</span></div>
+        <div class="adm-stat"><b>${teachers.length}</b><span>professoras(es) cadastradas</span></div>
         <div class="adm-stat"><b>${totalPosts}</b><span>rotinas publicadas no total</span></div>
       </div>
       ${semAcessoHtml}
@@ -3857,13 +3961,13 @@
         <h4 style="font-size:15px;margin-bottom:10px;">Atalhos</h4>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn btn-sun btn-sm" onclick="setAdminSection('children')">Cadastrar / ver crianças</button>
-          <button class="btn btn-ghost btn-sm" onclick="setAdminSection('teachers')">Cadastrar professora</button>
+          <button class="btn btn-ghost btn-sm" onclick="setAdminSection('teachers')">Cadastrar professora(o)</button>
           <button class="btn btn-ghost btn-sm" onclick="setAdminSection('galeria-pais')">Postar foto para os pais</button>
         </div>
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">🔑 Esqueceu a senha? Definir senha temporária</h4>
-        <p class="adm-child-meta" style="margin-bottom:12px;">Para professora ou responsável que esqueceu a senha. Digite o e-mail da conta, gere uma senha temporária e passe para a pessoa pelo WhatsApp. Depois de entrar, ela troca por uma própria em "Alterar minha senha".</p>
+        <p class="adm-child-meta" style="margin-bottom:12px;">Para professora(o) ou responsável que esqueceu a senha. Digite o e-mail da conta, gere uma senha temporária e passe para a pessoa pelo WhatsApp. Depois de entrar, ela troca por uma própria em "Alterar minha senha".</p>
         <label>E-mail da conta</label>
         <input type="email" id="senhaTempEmail" placeholder="email@exemplo.com" autocomplete="off">
         <label>Senha temporária</label>
@@ -3876,7 +3980,7 @@
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">📧 E-mail "já foi usado"? Liberar e-mail</h4>
-        <p class="adm-child-meta" style="margin-bottom:12px;">Quando alguém foi apagado do sistema mas, ao tentar se cadastrar de novo, aparece que o e-mail já tem conta. Digite o e-mail para liberar. Só funciona se a conta não estiver ligada a nenhuma criança nem professora.</p>
+        <p class="adm-child-meta" style="margin-bottom:12px;">Quando alguém foi apagado do sistema mas, ao tentar se cadastrar de novo, aparece que o e-mail já tem conta. Digite o e-mail para liberar. Só funciona se a conta não estiver ligada a nenhuma criança nem professora(o).</p>
         <label>E-mail</label>
         <input type="email" id="liberarEmail" placeholder="email@exemplo.com" autocomplete="off">
         <button class="btn btn-sun btn-sm" style="margin-top:12px;" onclick="liberarEmail()">Liberar e-mail</button>
@@ -3910,7 +4014,7 @@
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Backup técnico (bruto, pra sistema)</h4>
-        <p class="adm-child-meta" style="margin-bottom:14px;">Baixa um arquivo .json com todos os dados crus da escola (crianças, professoras, rotinas, recados, faltas, medicamentos etc.) — útil como backup de verdade ou pra atender um pedido de dados conforme a LGPD. Não é pra leitura, é pra guardar.</p>
+        <p class="adm-child-meta" style="margin-bottom:14px;">Baixa um arquivo .json com todos os dados crus da escola (crianças, professoras(es), rotinas, recados, faltas, medicamentos etc.) — útil como backup de verdade ou pra atender um pedido de dados conforme a LGPD. Não é pra leitura, é pra guardar.</p>
         <button class="btn btn-ghost btn-sm" id="exportBtn" onclick="exportarTudo()">Baixar backup completo (.json)</button>
         <p class="adm-child-meta" id="exportStatus" style="margin-top:10px;"></p>
       </div>
@@ -3987,7 +4091,7 @@
     if(col) col.innerHTML = html; else return html;
   }
 
-  // ===== Professoras (visão da administração) =====
+  // ===== Professoras(es) (visão da administração) =====
   let editingTeacherId = null;
 
   async function renderTeachersSectionAsync(){
@@ -4008,13 +4112,13 @@
           <button class="btn btn-ghost btn-sm" onclick="editTeacher('${t.id}')">Editar</button>
           <button class="btn btn-danger btn-sm" onclick="removeTeacher('${t.id}')">🗑️ Excluir</button>
         </div>
-      </div>`).join('') : `<div class="adm-empty">Nenhuma professora cadastrada ainda.</div>`;
+      </div>`).join('') : `<div class="adm-empty">Nenhuma professora(o) cadastrada ainda.</div>`;
 
     document.getElementById('adminMain').innerHTML = `
-      <h2>Professoras</h2>
-      <p class="adm-lead">Cadastre a turma de cada professora — ela cria a própria conta com o código de convite gerado.</p>
+      <h2>Professoras(es)</h2>
+      <p class="adm-lead">Cadastre a turma de cada professora(o) — ela cria a própria conta com o código de convite gerado.</p>
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">${editing ? 'Editar professora' : 'Cadastrar professora'}</h4>
+        <h4 style="font-size:15px;margin-bottom:10px;">${editing ? 'Editar professora(o)' : 'Cadastrar professora(o)'}</h4>
         <div class="adm-grid2">
           <div><label>Nome</label><input type="text" id="newTName" value="${esc(editing ? editing.nome : '')}" placeholder="Ex: Priscila"></div>
           <div><label>Turmas (separadas por vírgula)</label><input type="text" id="newTTurmas" value="${esc(editing ? editing.turmas.join(', ') : '')}" placeholder="Ex: Jardim I, Jardim II"></div>
@@ -4022,12 +4126,12 @@
         ${!editing ? `<p class="adm-child-meta" style="margin:10px 0;">Depois de cadastrar, gere o código de convite dela (botão "Gerar código") e passe pra ela criar a própria conta.</p>` : ''}
         <div class="adm-error" id="tError" style="display:none;"></div>
         <div style="display:flex;gap:10px;">
-          <button class="btn btn-sun" onclick="addTeacher()">${editing ? 'Salvar alterações' : 'Cadastrar professora'}</button>
+          <button class="btn btn-sun" onclick="addTeacher()">${editing ? 'Salvar alterações' : 'Cadastrar professora(o)'}</button>
           ${editing ? `<button class="btn btn-ghost" onclick="editingTeacherId=null;renderTeachersSectionAsync();">Cancelar</button>` : ''}
         </div>
       </div>
       <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Professoras cadastradas</h4>
+        <h4 style="font-size:15px;margin-bottom:10px;">Professoras(es) cadastradas</h4>
         ${list}
       </div>
     `;
@@ -4069,7 +4173,7 @@
   async function removeTeacher(id){
     const t = teachers.find(x => x.id === id);
     if(!t) return;
-    if(!confirm('Excluir ' + t.nome + '?\n\nEla perde o acesso e sai da lista de professoras, mas o cadastro fica guardado no menu "Prof. excluídas". Se ela voltar a trabalhar, é só reativar.')) return;
+    if(!confirm('Excluir ' + t.nome + '?\n\nEla perde o acesso e sai da lista de professoras(es), mas o cadastro fica guardado no menu "Prof. excluídas". Se ela voltar a trabalhar, é só reativar.')) return;
     const { error } = await sb.from('teachers').update({ desativada_em: new Date().toISOString() }).eq('id', id);
     if(error){ alert('Erro: ' + msgErroProfEx(error)); return; }
     alert(t.nome + ' foi excluída temporariamente. Para reativar, abra o menu "Prof. excluídas".');
@@ -4079,8 +4183,8 @@
     await loadTeachers();
     const lista = teachersTodas.filter(t => t.desativada_em);
     document.getElementById('adminMain').innerHTML = `
-      <h2>Professoras excluídas</h2>
-      <p class="adm-lead">Professoras que estão sem acesso. Se ela voltar a trabalhar, reative. Se a escola não quiser mais, apague de vez: some o cadastro, o e-mail e os dados dela do sistema.</p>
+      <h2>Professoras(es) excluídas</h2>
+      <p class="adm-lead">Professoras(es) que estão sem acesso. Se ela voltar a trabalhar, reative. Se a escola não quiser mais, apague de vez: some o cadastro, o e-mail e os dados dela do sistema.</p>
       ${lista.length ? lista.map(t => `
         <div class="adm-card">
           <div class="adm-child-name">${esc(t.nome)}</div>
@@ -4090,7 +4194,7 @@
             <button class="btn btn-sun btn-sm" onclick="reativarProfessora('${t.id}')">↩ Reativar</button>
             <button class="btn btn-danger btn-sm" onclick="apagarProfessoraDeVez('${t.id}')">Apagar de vez</button>
           </div>
-        </div>`).join('') : `<div class="adm-empty" style="padding:40px 0;">Nenhuma professora excluída.</div>`}`;
+        </div>`).join('') : `<div class="adm-empty" style="padding:40px 0;">Nenhuma professora(o) excluída.</div>`}`;
   }
   async function reativarProfessora(id){
     const t = teachersTodas.find(x => x.id === id);
@@ -4199,7 +4303,7 @@
     if(!sel || !sel.value){ box.innerHTML = `<div class="adm-empty">Escolha uma criança.</div>`; return; }
     box.innerHTML = `<div class="adm-empty">Carregando fotos...</div>`;
     const id = sel.value;
-    const r = await htmlFotosCrianca(id);
+    const r = await htmlFotosCrianca(id, { podeApagar: true, ctx: 'admin-gal' });
     if(sel.value === id) box.innerHTML = r.html;
   }
 
@@ -4209,6 +4313,7 @@
     const input = document.getElementById('galPaisInput');
     if(!childId){ alert('Selecione a criança.'); return; }
     if(!input.files || !input.files[0]){ alert('Escolha uma foto.'); return; }
+    if(!confirm('Você tem certeza que quer publicar esta foto para a família?')) return;
     const url = await uploadFoto(input.files[0], 'galeria-pais');
     if(!url) return;
     const ok = await insertGaleriaGeral(childId, { foto: url, legenda });
@@ -4243,7 +4348,7 @@
   async function arquivarCrianca(id){
     const c = children.find(x => x.id === id);
     if(!c) return;
-    if(!confirm('Excluir ' + c.nome + '?\n\nA criança sai das listas e deixa de aparecer para pais e professoras, mas TODOS os dados ficam guardados no menu "Arquivadas" (por 5 anos), e dá para reativar se ela voltar.')) return;
+    if(!confirm('Excluir ' + c.nome + '?\n\nA criança sai das listas e deixa de aparecer para pais e professoras(es), mas TODOS os dados ficam guardados no menu "Arquivadas" (por 5 anos), e dá para reativar se ela voltar.')) return;
     const hoje = new Date().toISOString().slice(0,10);
     const { error } = await sb.from('children').update({ status: 'egressa', data_saida: hoje }).eq('id', id);
     if(error){ alert('Erro: ' + error.message); return; }
@@ -4288,7 +4393,7 @@
   }
   async function reativarCrianca(id){
     const c = children.find(x => x.id === id);
-    if(!c || !confirm('Reativar ' + c.nome + '? Ela volta para a lista de crianças e os pais e a professora voltam a ver o cadastro.')) return;
+    if(!c || !confirm('Reativar ' + c.nome + '? Ela volta para a lista de crianças e os pais e a professora(o) voltam a ver o cadastro.')) return;
     const { error } = await sb.from('children').update({ status: 'ativa', data_saida: null }).eq('id', id);
     if(error){ alert('Erro: ' + error.message); return; }
     alert(c.nome + ' foi reativada.');
@@ -4373,6 +4478,7 @@
   function prefillRotina(data){
     const post = currentPostsCache.find(p => p.data === data);
     if(!post) return;
+    if(document.getElementById('profApp')) abrirSecaoProf('rotina');
     const m = post.manha || {}; const t = post.tarde || {};
     const dM = document.getElementById('postDataM'); if(dM) dM.value = data;
     const dT = document.getElementById('postDataT'); if(dT) dT.value = data;
@@ -4391,13 +4497,13 @@
     setCheckboxValues('r_viv', r.viv);
     const rC = document.getElementById('r_conteudo'); if(rC) rC.value = r.conteudo || '';
     const rO = document.getElementById('r_obs'); if(rO) rO.value = r.obs || '';
-    alert('Rotina de ' + new Date(data+'T00:00:00').toLocaleDateString('pt-BR') + ' carregada no formulário acima. Ajuste o que precisar e clique em Publicar de novo.');
+    alert('Rotina de ' + new Date(data+'T00:00:00').toLocaleDateString('pt-BR') + ' carregada no formulário. Ajuste o que precisar e clique em Publicar de novo.');
     const alvo = document.getElementById('postDataM') || document.getElementById('postDataR') || document.getElementById('postDataT');
     if(alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior:'smooth', block:'center' });
   }
 
-  // Apaga o DIA inteiro (manhã, tarde e foto do dia). A família deixa de ver. Só a professora da turma
-  // (e a administração, pelo banco) pode; o botão só aparece na tela da professora.
+  // Apaga o DIA inteiro (manhã, tarde e foto do dia). A família deixa de ver. Só a professora(o) da turma
+  // (e a administração, pelo banco) pode; o botão só aparece na tela da professora(o).
   async function apagarRotinaDia(postId, data){
     if(!confirm('Apagar a rotina do dia ' + dataBr(data) + '? A família deixa de ver esse dia (manhã e tarde). Não dá pra desfazer.')) return;
     const { data: apagados, error } = await sb.from('posts').delete().eq('id', postId).select('id');
@@ -4439,7 +4545,7 @@
         <h4 style="font-size:15px;margin-bottom:10px;">Recados entre a família e a escola</h4>
         ${renderConversa(recados, { perspectiva: 'admin' })}
       </div>
-      <div class="adm-card">${(await htmlFotosCrianca(child.id)).html}</div>
+      <div class="adm-card">${(await htmlFotosCrianca(child.id, { podeApagar: true, ctx: 'admin-child' })).html}</div>
     `;
   }
 
@@ -4472,7 +4578,7 @@
   // ===== Convites: um código = uma pessoa. Quem gera é a administração. =====
   const TIPOS_CONVITE = {
     mae: 'Mãe', pai: 'Pai', responsavel: 'Responsável legal',
-    acompanhante: 'Familiar que só acompanha', professora: 'Professora'
+    acompanhante: 'Familiar que só acompanha', professora: 'Professora(o)'
   };
   const TIPOS_RESPONSAVEL = ['mae', 'pai', 'responsavel'];
 
@@ -4573,7 +4679,7 @@
     document.getElementById('senhaTempValor').value = novaSenhaTemporaria();
   }
 
-  // Botão "🔑 Senha temporária" dentro da lista de pais e professoras: abre um campo, a administração digita (ou gera) e define.
+  // Botão "🔑 Senha temporária" dentro da lista de pais e professoras(es): abre um campo, a administração digita (ou gera) e define.
   function renderSenhaTempInline(email, chave){
     if(!email) return `<div class="adm-child-meta" style="margin-top:8px;">🔑 Sem e-mail registrado — use o card "Definir senha temporária" na Visão geral.</div>`;
     const id = 'st_' + String(chave).replace(/[^a-zA-Z0-9_-]/g, '');
@@ -4614,7 +4720,7 @@
     st.textContent = 'Pronto! Passe para a pessoa: e-mail ' + email + ' · senha ' + senha + ' — e peça para trocar em "Alterar senha".';
   }
 
-  // Contas de login de uma professora: o e-mail vem do código de convite que ela usou.
+  // Contas de login de uma professora(o): o e-mail vem do código de convite que ela usou.
   function renderContasProfessora(convitesDaProf, mapaContatos){
     const usados = convitesDaProf.filter(cv => cv.usado_em && cv.usado_por_email);
     const emails = [...new Set(usados.map(cv => cv.usado_por_email))];
@@ -4875,13 +4981,14 @@
   }
 
   // opcoes.somenteLeitura = true (tela da administração): mostra a criança e o histórico do que a
-  // professora publicou, SEM o formulário de preencher a rotina. Quem preenche é a professora.
+  // professora(o) publicou, SEM o formulário de preencher a rotina. Quem preenche é a professora(o).
   function renderPostForm(child, posts, opcoes){
     const leitura = !!(opcoes && opcoes.somenteLeitura);
+    const parte = (opcoes && opcoes.parte) || 'tudo';
     const postsHtml = posts.length
       ? posts.slice().reverse().map(p => renderPostCard(p, { allowEdit: !leitura })).join('')
       : (leitura
-          ? `<div class="adm-empty">A professora ainda não publicou nenhuma rotina de ${esc(child.nome)}.</div>`
+          ? `<div class="adm-empty">A professora(o) ainda não publicou nenhuma rotina de ${esc(child.nome)}.</div>`
           : `<div class="adm-empty">Nenhuma postagem ainda para ${esc(child.nome)}.</div>`);
     const periodo = child.periodo || 'integral';
     const ehReforco = child.modalidade === 'reforco';
@@ -4889,6 +4996,12 @@
       ? `<p class="adm-child-meta" style="margin:-4px 0 14px;">Criança de período integral — manhã e tarde são publicadas separadamente, mas você preenche cada uma quando quiser: os dois de uma vez, só uma por enquanto, ou em momentos diferentes do dia. Não tem hora certa.</p>`
       : '';
 
+    if(parte === 'historico') return `
+      <div class="adm-card">
+        <div class="adm-child-name" style="font-size:17px;">${esc(child.nome)}</div>
+        <div class="adm-child-meta" style="margin-bottom:12px;">${esc(child.turma)} · ${rotuloModalidade(child)}</div>
+        ${postsHtml}
+      </div>`;
     return `
       <div class="adm-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
         <div>
@@ -4919,11 +5032,11 @@
         ? renderReforcoCard(child)
         : `${periodo !== 'tarde' ? renderManhaCard(child) : ''}${periodo !== 'manha' ? renderTardeCard(child) : ''}`)}
 
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:${leitura ? '4px' : '10px'};">${leitura ? 'Rotinas publicadas pela professora' : 'Histórico'}</h4>
-        ${leitura ? `<p class="adm-child-meta" style="margin-bottom:14px;">Aqui você acompanha o que a professora da turma publicou. Quem preenche a rotina é a professora.</p>` : ''}
+      ${parte === 'nova' ? '' : `<div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:${leitura ? '4px' : '10px'};">${leitura ? 'Rotinas publicadas pela professora(o)' : 'Histórico'}</h4>
+        ${leitura ? `<p class="adm-child-meta" style="margin-bottom:14px;">Aqui você acompanha o que a professora(o) da turma publicou. Quem preenche a rotina é a professora(o).</p>` : ''}
         ${postsHtml}
-      </div>
+      </div>`}
     `;
   }
 
@@ -4965,6 +5078,10 @@
 
   async function publicarPeriodo(childId, periodo){
     const { data, valores, fotoInputId } = lerFichaDoFormulario(periodo);
+    const crianca = (typeof minhasCriancasProf !== 'undefined' ? minhasCriancasProf : []).find(c => c.id === childId) || children.find(c => c.id === childId);
+    const nomePeriodo = periodo === 'manha' ? 'da manhã' : periodo === 'tarde' ? 'da tarde' : 'do dia';
+    const quando = data ? new Date(data + 'T00:00:00').toLocaleDateString('pt-BR') : '';
+    if(!confirm('Você tem certeza que quer publicar a rotina ' + nomePeriodo + (crianca ? ' de ' + crianca.nome : '') + (quando ? ' (' + quando + ')' : '') + '?\n\nA família vai poder ver assim que você confirmar.')) return;
     let foto = null;
     const fotoInput = document.getElementById(fotoInputId);
     if(fotoInput.files && fotoInput.files[0]){
