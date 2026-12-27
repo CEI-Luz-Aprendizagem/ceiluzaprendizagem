@@ -389,6 +389,7 @@
   .admin-subir{display:none;}
   @media(min-width:861px){ .pt-aba{aspect-ratio:1/0.55; flex-direction:row; gap:10px; font-size:15.5px;} .pt-aba .pt-ic{font-size:26px;} }
   .pt-aba.ativa{background:var(--sun); border-color:var(--sun); color:#fff; box-shadow:0 6px 16px rgba(242,169,62,.35);}
+  .pt-aba .pt-num{position:absolute; top:5px; right:7px; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#C4453A; color:#fff; font-size:13px; font-weight:800; line-height:22px; text-align:center; border:2px solid #fff; box-sizing:content-box;}
   .pt-aba .pt-ponto{position:absolute; top:6px; right:8px; width:10px; height:10px; border-radius:50%; background:#C4453A; border:2px solid #fff;}
   .pt-painel{display:none;}
   .pt-painel.ativo{display:block;}
@@ -512,6 +513,9 @@
     text-align:left; border:none; background:none; padding:11px 14px; border-radius:12px;
     font-family:'Fredoka'; font-weight:600; font-size:14px; color:var(--ink-soft); cursor:pointer;
   }
+  .admin-nav button{position:relative;}
+  .adm-badge{position:absolute; right:10px; top:50%; transform:translateY(-50%); min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#C4453A; color:#fff; font-family:'Nunito'; font-size:13px; font-weight:800; line-height:22px; text-align:center; box-sizing:border-box;}
+  .adm-badge:empty{display:none;}
   .admin-nav button.active{background:var(--sun); color:#fff;}
   .admin-nav button:hover:not(.active){background:var(--cream-deep);}
   .admin-side-bottom{display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:16px;}
@@ -566,6 +570,7 @@
     .admin-nav button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; aspect-ratio:1/0.92; padding:8px 6px; min-width:0; white-space:normal; text-align:center;
       font-size:15px; line-height:1.15; border:1.5px solid var(--line); background:#fff; border-radius:18px;}
     .admin-nav button .ic{font-size:34px; line-height:1;}
+    .adm-badge{top:6px; right:8px; transform:none;}
     .admin-nav button.active{border-color:var(--sun); box-shadow:0 6px 16px rgba(242,169,62,.35);}
     .admin-side-bottom{flex-direction:row; flex-wrap:wrap; gap:14px; border-top:1px solid var(--line); border-left:none; margin-top:4px; padding-top:8px;}
     .admin-side-bottom button{padding:8px 2px; font-size:15px;}
@@ -1125,12 +1130,12 @@
       <button id="navOverview" onclick="setAdminSection('overview', true)"><span class="ic">🏠</span><span class="tx">Visão geral</span></button>
       <button id="navChildren" onclick="setAdminSection('children', true)"><span class="ic">👶</span><span class="tx">Crianças</span></button>
       <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras</span></button>
-      <button id="navAgenda" onclick="setAdminSection('agenda', true)"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
-      <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span></button>
+      <button id="navAgenda" onclick="setAdminSection('agenda', true)"><span class="ic">🗓️</span><span class="tx">Agenda</span><span class="adm-badge" id="admBadge_agenda"></span></button>
+      <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span><span class="adm-badge" id="admBadge_recados"></span></button>
       <button id="navComunicados" onclick="setAdminSection('comunicados', true)"><span class="ic">📢</span><span class="tx">Comunicados</span></button>
       <button id="navEventos" onclick="setAdminSection('eventos', true)"><span class="ic">📅</span><span class="tx">Calendário</span></button>
       <button id="navCardapio" onclick="setAdminSection('cardapio', true)"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
-      <button id="navGalPais" onclick="setAdminSection('galeria-pais', true)"><span class="ic">📷</span><span class="tx">Fotos para os pais</span></button>
+      <button id="navGalPais" onclick="setAdminSection('galeria-pais', true)"><span class="ic">📷</span><span class="tx">Fotos para os pais</span><span class="adm-badge" id="admBadge_galeria-pais"></span></button>
       <button id="navGalSite" onclick="setAdminSection('galeria-site', true)"><span class="ic">🖼️</span><span class="tx">Fotos do site</span></button>
       <button id="navProfEx" onclick="setAdminSection('prof-excluidas', true)"><span class="ic">🚪</span><span class="tx">Prof. excluídas</span></button>
       <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
@@ -2054,8 +2059,7 @@
     document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
     if(chavesVistoPais[nome]){ try{ localStorage.setItem(chavesVistoPais[nome], new Date().toISOString()); }catch(e){} }
-    const ponto = document.querySelector('.pt-aba[data-aba="' + nome + '"] .pt-ponto');
-    if(ponto) ponto.remove();
+    document.querySelectorAll('.pt-aba[data-aba="' + nome + '"] .pt-ponto, .pt-aba[data-aba="' + nome + '"] .pt-num').forEach(x => x.remove());
     const painel = document.querySelector('.pt-painel.ativo');
     if(painel && painel.scrollIntoView) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -2296,7 +2300,6 @@
     const novidadeRecado = (r) => r.de === 'escola' ? r.created_at : r.respondida_em;
     const textoRecadoNovo = (r) => r.de === 'escola' ? r.mensagem : r.resposta;
     const temRespostaNova = recados.some(r => ehNovoDesde(novidadeRecado(r), ultimoVisto));
-    localStorage.setItem(seenKey, new Date().toISOString());
 
     // Aviso de resposta nova logo no topo (antes só aparecia no título "Seus recados", lá embaixo).
     const respostasNovas = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto))
@@ -2350,7 +2353,7 @@
     const agendaItens = agendaDados || [];
     const agendaKey = 'ceila_agenda_vista_' + child.id;
     const agendaVista = localStorage.getItem(agendaKey);
-    const agendaNova = agendaItens.some(i => ehNovoDesde(i.created_at, agendaVista));
+    const agendaNova = agendaItens.filter(i => ehNovoDesde(i.created_at, agendaVista)).length;
     const agendaCriancaHtml = agendaItens.length ? `
       <div class="adm-card">
         <h4 style="font-size:17px;margin-bottom:10px;">📌 Agenda de ${esc(child.nome)}</h4>
@@ -2359,12 +2362,13 @@
     const fotosInfo = await htmlFotosCrianca(child.id, { baixarTodas: true });
     const fotosKey = 'ceila_fotos_vistas_' + child.id;
     const fotosVistas = localStorage.getItem(fotosKey);
-    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey };
-    const fotosNovas = ehNovoDesde(fotosInfo.ultima, fotosVistas);
+    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey, recados: seenKey };
+    const fotosNovas = (fotosInfo.datas || []).filter(d => ehNovoDesde(d, fotosVistas)).length;
+    const recadosNovos = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto)).length;
     const ABAS_PAIS = [
       ['inicio','🏠','Início', novosComunicados || (child.divulgacao_imagem == null && ehLegal)],
       ['rotina','📒','Rotina', false],
-      ['recados','💬','Recados', temRespostaNova],
+      ['recados','💬','Recados', recadosNovos],
       ['fotos','📷','Fotos', fotosNovas],
       ['faltas','📅','Faltas', false],
       ['medicamentos','💊','Remédios', false],
@@ -2378,7 +2382,7 @@
     const pn = (nome) => `<div class="pt-painel ${abaAtiva === nome ? 'ativo' : ''}" data-aba="${nome}">`;
     const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
       <button type="button" class="pt-aba ${abaAtiva === a[0] ? 'ativa' : ''}" data-aba="${a[0]}" role="tab" onclick="trocarAbaPais('${a[0]}')">
-        <span class="pt-ic">${a[1]}</span><span class="pt-tx">${a[2]}</span>${a[3] ? '<span class="pt-ponto"></span>' : ''}
+        <span class="pt-ic">${a[1]}</span><span class="pt-tx">${a[2]}</span>${(a[3] && abaAtiva !== a[0]) ? (typeof a[3] === 'number' ? '<span class="pt-num">' + (a[3] > 99 ? '99+' : a[3]) + '</span>' : '<span class="pt-ponto"></span>') : ''}
       </button>`).join('')}</div>`;
     const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
       ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
@@ -3543,7 +3547,7 @@
       <h4 class="foto-tit">📸 Fotos enviadas</h4>
       ${lista.length ? `<div class="foto-grade">${lista.map(g => celula(g._url, g.legenda, dt(g.created_at))).join('')}</div>` : `<div class="adm-empty">Nenhuma foto enviada ainda.</div>`}
       ${dasRotinas.length ? `<h4 class="foto-tit" style="margin-top:18px;">📒 Fotos da rotina</h4><div class="foto-grade">${dasRotinas.map(p => celula(p._url, '', new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR'))).join('')}</div>` : ''}`;
-    return { html, ultima, total: lista.length + dasRotinas.length };
+    return { html, ultima, total: lista.length + dasRotinas.length, datas: lista.map(g => g.created_at) };
   }
 
   // ===== Menu FOTOS da professora =====
@@ -3676,6 +3680,41 @@
     lembrarArea('admin');
     document.getElementById('adminApp').classList.add('open');
     setAdminSection('overview');
+    atualizarSelosAdmin();
+    if(!window.__admTimer) window.__admTimer = setInterval(() => { if(document.getElementById('adminApp').classList.contains('open')) atualizarSelosAdmin(); }, 60000);
+  }
+  // Números vermelhos no menu da administração: novidades desde a última vez que a pessoa abriu cada seção.
+  const SELOS_ADMIN = { recados: 'ceila_adm_visto_recados', agenda: 'ceila_adm_visto_agenda', 'galeria-pais': 'ceila_adm_visto_galeria' };
+  function marcarSecaoVistaAdmin(secao){
+    if(!SELOS_ADMIN[secao]) return;
+    try{ localStorage.setItem(SELOS_ADMIN[secao], new Date().toISOString()); }catch(e){}
+    const b = document.getElementById('admBadge_' + secao); if(b) b.textContent = '';
+  }
+  async function atualizarSelosAdmin(){
+    try{
+      const visto = {};
+      Object.keys(SELOS_ADMIN).forEach(k => {
+        let v = null; try{ v = localStorage.getItem(SELOS_ADMIN[k]); }catch(e){}
+        if(!v){ v = new Date().toISOString(); try{ localStorage.setItem(SELOS_ADMIN[k], v); }catch(e){} }   // primeira vez: começa a contar daqui
+        visto[k] = v;
+      });
+      const [rec, ag, gal] = await Promise.all([
+        sb.from('recados').select('created_at, de').order('created_at', { ascending: false }).limit(500),
+        sb.from('agenda_itens').select('created_at, autor_nome').order('created_at', { ascending: false }).limit(300),
+        sb.from('galeria_pais').select('created_at').order('created_at', { ascending: false }).limit(500),
+      ]);
+      const conta = (res, k, filtro) => (res && res.data ? res.data : []).filter(x => (!filtro || filtro(x)) && ehNovoDesde(x.created_at, visto[k])).length;
+      const qtds = {
+        recados: conta(rec, 'recados', x => x.de !== 'escola'),
+        agenda: conta(ag, 'agenda', x => x.autor_nome !== 'Administração'),
+        'galeria-pais': conta(gal, 'galeria-pais'),
+      };
+      Object.keys(qtds).forEach(k => {
+        const b = document.getElementById('admBadge_' + k); if(!b) return;
+        const n = (k === adminSection) ? 0 : qtds[k];
+        b.textContent = n ? (n > 99 ? '99+' : String(n)) : '';
+      });
+    }catch(e){}
   }
   function exitAdmin(){
     esquecerArea();
@@ -3683,6 +3722,7 @@
   }
   function setAdminSection(section, rolar){
     adminSection = section;
+    marcarSecaoVistaAdmin(section);
     ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
       document.getElementById('nav'+s).classList.remove('active');
     });
@@ -3824,6 +3864,14 @@
         </div>
         <button class="btn btn-sun btn-sm" style="margin-top:12px;" onclick="definirSenhaTemporaria()">Definir senha</button>
         <p class="adm-child-meta" id="senhaTempStatus" style="margin-top:10px;"></p>
+      </div>
+      <div class="adm-card">
+        <h4 style="font-size:15px;margin-bottom:4px;">📧 E-mail "já foi usado"? Liberar e-mail</h4>
+        <p class="adm-child-meta" style="margin-bottom:12px;">Quando alguém foi apagado do sistema mas, ao tentar se cadastrar de novo, aparece que o e-mail já tem conta. Digite o e-mail para liberar. Só funciona se a conta não estiver ligada a nenhuma criança nem professora.</p>
+        <label>E-mail</label>
+        <input type="email" id="liberarEmail" placeholder="email@exemplo.com" autocomplete="off">
+        <button class="btn btn-sun btn-sm" style="margin-top:12px;" onclick="liberarEmail()">Liberar e-mail</button>
+        <p class="adm-child-meta" id="liberarEmailStatus" style="margin-top:10px;"></p>
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">🔒 Alterar a minha senha (administração)</h4>
@@ -4244,12 +4292,22 @@
     if(!c) return;
     const dentroDoPrazo = c.status === 'egressa' && c.data_saida && fimRetencao(c.data_saida) > new Date();
     const aviso = dentroDoPrazo ? '\n\n⚠️ Ainda está dentro do prazo de guarda de 5 anos (até ' + fimRetencao(c.data_saida).toLocaleDateString('pt-BR') + ').' : '';
-    const digitado = prompt('APAGAR DE VEZ ' + c.nome + ' e todo o histórico (rotinas, recados, faltas, fotos)? Não tem volta.' + aviso + '\n\nPara confirmar, digite o nome da criança:');
+    const digitado = prompt('APAGAR DE VEZ ' + c.nome + ' e todo o histórico (rotinas, recados, faltas, fotos)? Os logins dos pais (e-mail, nome e celular) também são apagados. Não tem volta.' + aviso + '\n\nPara confirmar, digite o nome da criança:');
     if(digitado === null) return;
     if(digitado.trim().toLowerCase() !== c.nome.trim().toLowerCase()){ alert('O nome não confere. Nada foi apagado.'); return; }
-    const ok = await deleteChild(id);
+    const { error } = await sb.rpc('admin_apagar_crianca', { p_child: id });
+    if(error){
+      if(/Could not find the function|schema cache/i.test(error.message)){
+        if(!confirm('Falta rodar o arquivo novo-liberar-email.sql no Supabase. Sem ele, a criança é apagada mas o e-mail dos pais continua "preso". Apagar mesmo assim?')) return;
+        const ok = await deleteChild(id);
+        if(selectedChildId === id) selectedChildId = null;
+        if(ok) setAdminSection(adminSection);
+        return;
+      }
+      alert('Erro ao apagar: ' + error.message); return;
+    }
     if(selectedChildId === id) selectedChildId = null;
-    if(ok) setAdminSection(adminSection);
+    setAdminSection(adminSection);
   }
 
   async function marcarSaidaCrianca(id){
@@ -4581,6 +4639,25 @@
       return;
     }
     st.textContent = 'Pronto! Senha temporária definida. Passe para a pessoa: e-mail ' + email + ' · senha ' + senha;
+  }
+
+  async function liberarEmail(){
+    const email = document.getElementById('liberarEmail').value.trim();
+    const st = document.getElementById('liberarEmailStatus');
+    if(!email){ st.textContent = 'Digite o e-mail.'; return; }
+    if(!confirm('Liberar o e-mail ' + email + '?\n\nA conta de login dele é apagada (nome e celular também). Depois a pessoa pode se cadastrar de novo com um código novo.')) return;
+    st.textContent = 'Liberando...';
+    const { data, error } = await sb.rpc('admin_liberar_email', { p_email: email });
+    if(error){
+      st.textContent = /Could not find the function|schema cache/i.test(error.message)
+        ? 'Falta rodar o arquivo novo-liberar-email.sql no Supabase (uma vez só).'
+        : 'Não foi possível: ' + error.message;
+      return;
+    }
+    st.textContent = data === 'nao_existe'
+      ? 'Esse e-mail não tem conta. Ele já está livre: se mesmo assim aparecer "já foi usado", confira se está escrito igual.'
+      : 'Pronto! E-mail liberado. A pessoa já pode criar a conta de novo com um código novo.';
+    if(data !== 'nao_existe') document.getElementById('liberarEmail').value = '';
   }
 
   async function gerarConviteProfessora(teacherId){
