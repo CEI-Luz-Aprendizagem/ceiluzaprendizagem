@@ -620,6 +620,10 @@
   .ficha-linha span{color:#7a6a58;}
   .ficha-linha b{text-align:right;font-weight:700;}
   @media(max-width:560px){ .ficha-abas{grid-template-columns:repeat(2,1fr);} .crianca-tela h2{font-size:26px;} }
+  .ficha-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+  .ficha-acoes .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px !important;font-size:17px;font-weight:700;border-radius:16px;}
+  .ficha-acoes .btn span{font-size:28px;}
+  @media(max-width:560px){ .ficha-acoes{grid-template-columns:1fr;} .ficha-acoes .btn{flex-direction:row;justify-content:center;font-size:19px;} }
   .adm-two-col{display:grid; grid-template-columns:280px 1fr; gap:28px; align-items:flex-start;}
   .adm-child-list-item{
     padding:12px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px;
@@ -1226,7 +1230,6 @@
       <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
       <button id="navTema" onclick="setAdminSection('tema', true)"><span class="ic">🎨</span><span class="tx">Tema do site</span></button>
       <button id="navInstagram" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
-      <button id="navSite" onclick="abrirSiteEscola()"><span class="ic">🌐</span><span class="tx">Site da escola</span></button>
     </nav>
     <div class="admin-side-bottom">
       <button onclick="adminLogout();">Sair da administração</button>
@@ -1864,7 +1867,7 @@
   }
 
   // ===== Painel da professora(o): menu lateral e seções =====
-  const SECOES_PROF = { faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda', dados: 'Meus dados' };
+  const SECOES_PROF = { ficha: 'Ficha da criança', faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda', dados: 'Meus dados' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1887,7 +1890,7 @@
     const titulo = document.getElementById('profTitulo');
     if(titulo) titulo.textContent = SECOES_PROF[nome];
     fecharMenuProf();
-    try{ sessionStorage.setItem(CHAVE_SECAO_PROF, nome); }catch(e){}
+    try{ sessionStorage.setItem(CHAVE_SECAO_PROF, nome === 'ficha' ? 'alunos' : nome); }catch(e){}
     const main = document.getElementById('profMain');
     if(main && main.scrollTo) main.scrollTo({ top: 0 });
     if(nome === 'recados') carregarRecadosProf();
@@ -1896,6 +1899,7 @@
     if(nome === 'cardapio') carregarAgenda('prof', 'cardapio', 'profCardapioBox');
     if(nome === 'faltas') carregarFaltasProf('prof');
     if(nome === 'dados') carregarDadosProf();
+    if(nome === 'ficha') renderFichaProf();
   }
   // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
   function mostrarTilesProf(){
@@ -2513,7 +2517,7 @@
         <span class="pt-ic">${a[1]}</span><span class="pt-tx">${a[2]}</span>${(a[3] && abaAtiva !== a[0]) ? (typeof a[3] === 'number' ? '<span class="pt-num">' + (a[3] > 99 ? '99+' : a[3]) + '</span>' : '<span class="pt-ponto"></span>') : ''}
       </button>`).join('')}
       <button type="button" class="pt-aba" onclick="abrirInstagram()"><span class="pt-ic">📸</span><span class="pt-tx">Instagram da escola</span></button>
-      <button type="button" class="pt-aba" onclick="abrirSiteEscola()"><span class="pt-ic">🌐</span><span class="pt-tx">Site da escola</span></button></div>`;
+      </div>`;
     const agendaVazioHtml = (!eventosHtml && !agendaCriancaHtml && !comunicadosHtml)
       ? `<div class="adm-empty">A escola ainda não publicou eventos nem avisos.</div>` : '';
 
@@ -3128,35 +3132,31 @@
 
     // ----- Seção ALUNO(A)S: avisos no topo + lista de crianças (a que abre ao entrar) -----
     const viewAlunos = `
-
-      <div class="adm-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <h4 style="font-size:15px;margin:0;">Crianças da sua turma</h4>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sun btn-sm" onclick="abrirSecaoProf('faltas')">📋 Fazer chamada de hoje</button>
-            <button class="btn btn-ghost btn-sm" id="exportTurmaBtn" onclick="exportarRelatorioTurma()">📄 Exportar relatório da turma (PDF)</button>
-          </div>
-        </div>
-        <input type="text" id="profChildSearch" placeholder="Buscar por nome..." oninput="renderProfChildList(this.value)" style="margin-bottom:10px;">
+      <div class="crianca-tela">
+        <button class="btn btn-sun btn-grande" onclick="abrirSecaoProf('cadastro')">➕ Cadastro de nova criança</button>
+        <h3 class="tela-sub">Crianças da sua turma <span id="profContagem" class="tela-contagem"></span></h3>
+        <input type="text" id="profChildSearch" placeholder="🔎 Buscar nome" oninput="renderProfChildList(this.value)" style="margin-bottom:12px;">
         <div id="profChildListCol">${renderProfChildList()}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+          <button class="btn btn-ghost" style="flex:1 1 220px;" onclick="abrirSecaoProf('faltas')">📋 Fazer chamada de hoje</button>
+          <button class="btn btn-ghost" style="flex:1 1 220px;" id="exportTurmaBtn" onclick="exportarRelatorioTurma()">📄 Relatório da turma (PDF)</button>
+        </div>
       </div>
-`;
+      `;
 
     // ----- Seção NOVO CADASTRO -----
     const viewCadastro = `
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Cadastrar criança da sua turma</h4>
-        <div class="adm-grid2">
-          <div><label>Nome</label><input type="text" id="newCNameProf" placeholder="Ex: Miguel"></div>
-          <div><label>Turma</label><select id="newCTurmaProf">${turmaOptions}</select></div>
-        </div>
+      <div class="adm-card crianca-tela">
+        <h4>Cadastro de nova criança</h4>
+        <label>Nome</label><input type="text" id="newCNameProf" placeholder="Ex: Miguel">
+        <label>Turma</label><select id="newCTurmaProf">${turmaOptions}</select>
         <label>Tipo de cadastro</label>
         <select id="newCModalidadeProf" onchange="aoMudarModalidade('newCModalidadeProf','newCPeriodoProf')">${modalidadeOptions('infantil')}</select>
         <label>Período</label>
         <select id="newCPeriodoProf">${periodoOptionsFor('infantil', 'integral')}</select>
         <div class="adm-error" id="cErrorProf" style="display:none;"></div>
         <p class="adm-child-meta" style="margin:10px 0 14px;">Depois de cadastrar, peça à administração o <b>código de convite</b> da família. Só a administração gera os códigos de acesso.</p>
-        <button class="btn btn-sun" onclick="addChildProf()">Cadastrar criança</button>
+        <button class="btn btn-sun btn-grande" onclick="addChildProf()">Cadastrar criança</button>
       </div>`;
 
     // ----- Seção ROTINA: escolhe a criança e a agenda abre logo abaixo -----
@@ -3200,7 +3200,6 @@
           <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
           <button class="prof-menu-item" data-secao="dados" onclick="abrirSecaoProf('dados')"><span class="ic">👤</span><span class="tx">MEUS DADOS</span></button>
           <button class="prof-menu-item" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
-          <button class="prof-menu-item" onclick="abrirSiteEscola()"><span class="ic">🌐</span><span class="tx">Site da escola</span></button>
           <div class="prof-menu-foot">
             <button class="adm-logout" onclick="sairProfessora();">Sair</button>
           </div>
@@ -3213,6 +3212,7 @@
           <div class="prof-view" data-secao="cardapio"><div id="profCardapioBox"></div></div>
           <div class="prof-view" data-secao="faltas"><div id="faltasProfBox"></div></div>
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
+          <div class="prof-view" data-secao="ficha"><div id="profFichaBox"></div></div>
           <div class="prof-view" data-secao="cadastro">${viewCadastro}</div>
           <div class="prof-view" data-secao="rotina">${viewRotina}</div>
           <div class="prof-view" data-secao="historico">${viewHistorico}</div>
@@ -3338,7 +3338,6 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   function abrirInstagram(){ abrirNoNavegador(INSTAGRAM_URL); }
-  function abrirSiteEscola(){ abrirNoNavegador(new URL('./', window.location.href).href); }
 
   // ===== Professora(o): Meus dados (contato + senha) =====
   async function carregarDadosProf(){
@@ -3602,25 +3601,62 @@
 
   function renderProfChildList(filtro){
     const termo = (filtro || '').trim().toLowerCase();
-    const lista = termo ? minhasCriancasProf.filter(c => c.nome.toLowerCase().includes(termo)) : minhasCriancasProf;
+    const lista = (termo ? minhasCriancasProf.filter(c => c.nome.toLowerCase().includes(termo)) : minhasCriancasProf.slice())
+      .sort((a, b) => (a.turma + a.nome).localeCompare(b.turma + b.nome));
     const html = !lista.length
-      ? `<div class="adm-empty">${termo ? 'Nenhuma criança encontrada.' : 'Nenhuma criança da sua turma cadastrada ainda.'}</div>`
+      ? `<div class="adm-empty" style="font-size:17px;">${termo ? 'Nenhuma criança encontrada.' : 'Nenhuma criança da sua turma cadastrada ainda.'}</div>`
       : lista.map(c => {
           const pendentes = recadosPendentesProf[c.id] || 0;
           return `
-      <div class="adm-child-row">
-        <div>
-          <div class="adm-child-name">${esc(c.nome)} ${pendentes ? `<span class="adm-tag" style="background:var(--red-bg,#FBE0DD);color:#C4453A;">🔴 ${pendentes} recado${pendentes>1?'s':''} novo${pendentes>1?'s':''}</span>` : ''}</div>
-          <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', 'rotina')">Postar rotina</button> <button class="btn btn-ghost btn-sm" onclick="selectChildProf('${c.id}', 'historico')">Ver histórico</button>
-          <button class="btn btn-ghost btn-sm" onclick="irParaConversaProf('${c.id}')">💬 Recados</button>
-        </div>
-      </div>`;
+      <button type="button" class="lista-crianca" onclick="abrirFichaProf('${c.id}')">
+        <span class="lc-avatar">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span>
+        <span class="lc-txt"><b>${esc(c.nome)}</b><small>${esc(c.turma)} · ${esc(rotuloModalidade(c))}${pendentes ? ' · 🔴 ' + pendentes + ' recado' + (pendentes > 1 ? 's' : '') + ' novo' + (pendentes > 1 ? 's' : '') : ''}</small></span>
+        <span class="lc-seta">›</span>
+      </button>`;
         }).join('');
+    const cont = document.getElementById('profContagem'); if(cont) cont.textContent = '(' + lista.length + ')';
     const col = document.getElementById('profChildListCol');
     if(col) col.innerHTML = html; else return html;
+  }
+
+  // Ficha da criança (professora(o)): dados, família e atalhos para rotina, histórico e recados.
+  let profFichaId = null;
+  function abrirFichaProf(id){ profFichaId = id; abrirSecaoProf('ficha'); }
+  async function renderFichaProf(){
+    const box = document.getElementById('profFichaBox'); if(!box) return;
+    const id = profFichaId;
+    const c = minhasCriancasProf.find(x => x.id === id);
+    if(!c){ box.innerHTML = '<div class="adm-empty">Escolha uma criança na lista de Aluno(a)s.</div>'; return; }
+    const pend = recadosPendentesProf[id] || 0;
+    const linha = (r, v) => `<div class="ficha-linha"><span>${r}</span><b>${v}</b></div>`;
+    const montar = (familia) => `
+      <div class="crianca-tela">
+        <div class="ficha-topo">
+          <span class="lc-avatar grande">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span>
+          <div><h2 style="margin:0;">${esc(c.nome)}</h2><div class="adm-child-meta">${esc(c.turma)} · ${esc(rotuloModalidade(c))}</div></div>
+        </div>
+        <div class="ficha-acoes">
+          <button type="button" class="btn btn-sun" onclick="selectChildProf('${id}', 'rotina')"><span>📝</span>Postar rotina</button>
+          <button type="button" class="btn btn-ghost" onclick="selectChildProf('${id}', 'historico')"><span>📜</span>Ver histórico</button>
+          <button type="button" class="btn btn-ghost" onclick="irParaConversaProf('${id}')"><span>💬</span>Recados${pend ? ' 🔴 ' + pend : ''}</button>
+        </div>
+        <div class="adm-card">
+          <h4>📋 Dados da criança</h4>
+          ${linha('Nome', esc(c.nome))}${linha('Turma', esc(c.turma))}${linha('Tipo e período', esc(rotuloModalidade(c)))}
+          <div class="ficha-linha"><span>Fotos nas redes</span><b>${rotuloDivulgacao(c)}</b></div>
+        </div>
+        <div class="adm-card">
+          <h4>👨‍👩‍👧 Família e contatos</h4>
+          ${familia}
+        </div>
+      </div>`;
+    box.innerHTML = montar('<div class="adm-empty">Carregando...</div>');
+    let familia = '<div class="adm-empty" style="font-size:16px;">Nenhum responsável com acesso ainda.</div>';
+    try{
+      const { data: fam, error } = await sb.rpc('responsaveis_da_crianca', { p_child: id });
+      if(!error && fam && fam.length) familia = fam.map(r => `<div class="ficha-linha" style="display:block;"><b style="display:block;text-align:left;">${esc(r.nome)}</b><span style="display:block;">${esc(rotuloParentesco(r.parentesco))}</span><div style="margin-top:4px;">${celularHtml(r.celular)}</div></div>`).join('');
+    }catch(e){}
+    if(profFichaId === id && document.getElementById('profFichaBox')) document.getElementById('profFichaBox').innerHTML = montar(familia);
   }
 
   async function addChildProf(){
@@ -3634,7 +3670,9 @@
     const ok = await insertChild({ nome, turma, periodo, modalidade });
     if(ok){
       try{ sessionStorage.setItem('ceila_prof_secao', 'alunos'); }catch(e){}
-      renderProfDashboardAsync();
+      await renderProfDashboardAsync();
+      const nova = minhasCriancasProf.filter(c => c.nome === nome && c.turma === turma).pop();
+      if(nova){ abrirFichaProf(nova.id); }
       alert(nome + ' cadastrado(a)! Agora peça à administração o código de convite da família.');
     }
   }
@@ -4107,8 +4145,8 @@
     lembrarArea('admin');
     document.getElementById('adminApp').classList.add('open');
     navZerar();
-    setAdminSection('overview');
-    mostrarTilesAdmin();
+    navRestaurando = true; try{ setAdminSection('overview'); }finally{ navRestaurando = false; }   // prepara a Visão geral sem entrar no histórico
+    mostrarTilesAdmin();   // a primeira tela é sempre a dos menus; o Voltar das outras telas leva a ela
     atualizarSelosAdmin();
     if(!window.__admTimer) window.__admTimer = setInterval(() => { if(document.getElementById('adminApp').classList.contains('open')) atualizarSelosAdmin(); }, 60000);
   }
@@ -4299,6 +4337,7 @@
     const percentual = Math.min(100, (totalBytes / (1024*1024) / LIMITE_PLANO_GRATUITO_MB) * 100).toFixed(1);
 
     document.getElementById('adminMain').innerHTML = `
+      <button type="button" class="btn btn-ghost" style="margin-bottom:14px;font-size:17px;padding:12px 18px;" onclick="navVoltar()">← Voltar aos menus</button>
       <h2>Visão geral</h2>
       <p class="adm-lead">Resumo rápido de tudo que está cadastrado na escola.</p>
       <div class="adm-stat-grid">
