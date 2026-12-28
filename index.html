@@ -385,9 +385,8 @@
     border-radius:18px; border:1.5px solid var(--line); background:#fff; font:inherit; font-weight:800; font-size:15px; line-height:1.15; text-align:center; color:var(--ink-soft); cursor:pointer;}
   .pt-aba .pt-ic{font-size:34px; line-height:1;}
   .pt-painel{scroll-margin-top:10px;}
-  .pt-subir{display:block; width:100%; margin-top:6px; text-align:center;}
   .admin-subir{display:none;}
-  @media(min-width:861px){ .pt-abas{grid-template-columns:repeat(4,1fr); gap:16px;} .pt-aba{aspect-ratio:auto; min-height:140px; flex-direction:column; gap:8px; font-size:20px; line-height:1.2; border-radius:22px;} .pt-aba .pt-ic{font-size:46px;} }
+  @media(min-width:861px){ .pt-aba{aspect-ratio:1/0.92; flex-direction:column; gap:6px; font-size:15px;} .pt-aba .pt-ic{font-size:34px;} }
   .pt-aba.ativa{background:var(--sun); border-color:var(--sun); color:#fff; box-shadow:0 6px 16px rgba(242,169,62,.35);}
   .pt-aba .pt-num{position:absolute; top:5px; right:7px; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#C4453A; color:#fff; font-size:13px; font-weight:800; line-height:22px; text-align:center; border:2px solid #fff; box-sizing:content-box;}
   .pt-aba .pt-ponto{position:absolute; top:6px; right:8px; width:10px; height:10px; border-radius:50%; background:#C4453A; border:2px solid #fff;}
@@ -424,6 +423,8 @@
   html.modo-app .app-rodape p{margin:0 0 12px; line-height:1.45;}
   html.modo-app .app-rodape #appInstalar:not(:empty){margin-bottom:14px;}
   html.modo-app .modal-overlay.prof-aberto .app-cabecalho, html.modo-app .modal-overlay.prof-aberto .app-rodape{display:none;}
+  /* depois do login dos pais os atalhos já estão nos quadrados: some a letrinha do rodapé */
+  html.modo-app .modal-overlay:has(#modalBody.pt-home) .app-rodape > :not(#appInstalar), html.modo-app .modal-overlay:has(#modalBody.pt-sec) .app-rodape > :not(#appInstalar){display:none;}
   .prof-app{display:grid; grid-template-columns:230px minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:100%; position:relative;}
   .prof-menu{background:var(--cream-deep); border-right:1px solid var(--line); padding:22px 14px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; min-height:0;}
   .prof-menu-head{display:flex; align-items:center; gap:10px; padding:4px 8px 16px; border-bottom:1px solid var(--line); margin-bottom:10px;}
@@ -439,7 +440,8 @@
   /* Tela inicial só com os atalhos; ao tocar num, abre só aquela tela (o botão Voltar traz os atalhos de volta) */
   #modalBody.pt-home .pt-painel{display:none !important;}
   #modalBody.pt-sec .pt-abas{display:none;}
-  #modalBody.pt-home .pt-subir{display:none;}
+  .pt-titulo{display:none; font-family:'Fredoka',sans-serif; font-weight:600; font-size:24px; color:var(--ink); margin:0 0 14px;}
+  #modalBody.pt-sec .pt-titulo{display:block;}
   @media all{
     .prof-app.tela-inicial .prof-main{display:none;}
     .prof-app.tela-secao .prof-menu-item, .prof-app.tela-secao .prof-menu-foot{display:none;}
@@ -453,7 +455,6 @@
   .fv-corpo img{max-width:100%; max-height:70vh; border-radius:14px; object-fit:contain; background:#111;}
   .fv-leg{color:#fff; font-size:16px; text-align:center; font-weight:700;}
   .fv-baixar{min-height:52px; font-size:17px; padding:0 30px; width:min(100%,360px); justify-content:center;}
-  .med-dia{background:#F3FAFC; border:1.5px solid #BFEAF5; border-radius:14px; padding:6px 12px 10px; margin:10px 0;} .med-dia-item{padding:8px 0; border-bottom:1px dashed #BFEAF5;} .med-dia-item:last-child{border-bottom:none;}
   .pres-chip{display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:5px 12px; font-size:13.5px; font-weight:800; font-family:'Nunito',sans-serif;}
   .pres-chip.ok{background:#E2F5E6; color:#1F6B34;} .pres-chip.falta{background:#FDE3E0; color:#A12B22;} .pres-chip.neutro{background:#EEF1F3; color:#4A5D6B;}
   .pres-botoes{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;} .pres-botoes .btn{flex:1 1 140px; justify-content:center; min-height:48px;}
@@ -629,7 +630,7 @@
     .admin-main-inner{margin:0 auto;}
     .admin-main{padding:24px 28px;}
   }
-  .prof-menu-item, .admin-nav button{overflow-wrap:anywhere;}
+  .prof-menu-item, .admin-nav button{overflow-wrap:break-word;}
   .prof-menu-foot .adm-logout, .admin-side-bottom button{font-size:17px;}
 
   #themeBanner{
@@ -1051,10 +1052,10 @@
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">2. Quais dados coletamos</h3>
       <p>Dos responsáveis e das professoras(es): nome completo, celular (de preferência WhatsApp) e e-mail (usado como login). A senha fica guardada de forma criptografada pelo serviço de autenticação — a escola não tem acesso a ela. O formulário de vagas do site apenas abre uma conversa de WhatsApp com a escola; esses dados não ficam guardados no sistema.</p>
-      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora(o), faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações. Se um dia for necessário medicar a criança, a escola entra em contato com o responsável e só medica depois da autorização dele; nesse caso, pode registrar no histórico o nome do medicamento, a dose, o horário e quem autorizou (dado sensível de saúde), conforme o termo aceito no primeiro acesso.</p>
+      <p>Das crianças matriculadas: nome, turma, período, rotina diária (alimentação, sono, higiene, atividades), fotos, recados trocados com a professora(o), faltas avisadas, presença (chamada) e, para as crianças do reforço escolar, tarefa de casa, matérias e conteúdo trabalhado, participação e observações.</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">3. Por que coletamos</h3>
-      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar. O nome completo e o celular dos responsáveis e das professoras(es) são usados só para a escola falar com eles (avisos, urgências e, se preciso, pedir a liberação de um medicamento).</p>
+      <p>Exclusivamente para a prestação do serviço educacional: manter a família informada sobre o dia a dia da criança, viabilizar a comunicação entre família e escola, e cumprir obrigações da administração escolar. O nome completo e o celular dos responsáveis e das professoras(es) são usados só para a escola falar com eles (avisos e urgências).</p>
 
       <h3 style="color:var(--ink); font-size:17px; margin-top:26px;">4. Com quem compartilhamos</h3>
       <p>Os dados de cada criança são acessados apenas pelos responsáveis cadastrados, pela professora(o) responsável pela turma dela, e pela administração da escola. A professora(o) também vê o nome e o celular dos responsáveis das crianças da turma dela, para poder falar com a família. Não compartilhamos esses dados com terceiros para fins de publicidade ou qualquer outra finalidade alheia à prestação do serviço educacional. Os dados ficam armazenados em um serviço de nuvem contratado pela escola (Supabase), que atua apenas como fornecedor da infraestrutura.</p>
@@ -1181,7 +1182,7 @@
     <nav class="admin-nav">
       <button id="navOverview" onclick="setAdminSection('overview', true)"><span class="ic">🏠</span><span class="tx">Visão geral</span></button>
       <button id="navChildren" onclick="setAdminSection('children', true)"><span class="ic">👶</span><span class="tx">Crianças</span></button>
-      <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras(es)</span></button>
+      <button id="navTeachers" onclick="setAdminSection('teachers', true)"><span class="ic">👩‍🏫</span><span class="tx">Professoras<wbr>(es)</span></button>
       <button id="navFaltas" onclick="setAdminSection('faltas', true)"><span class="ic">📅</span><span class="tx">Faltas</span><span class="adm-badge" id="admBadge_faltas"></span></button>
       <button id="navAgenda" onclick="setAdminSection('agenda', true)"><span class="ic">🗓️</span><span class="tx">Agenda</span><span class="adm-badge" id="admBadge_agenda"></span></button>
       <button id="navRecados" onclick="setAdminSection('recados', true)"><span class="ic">💬</span><span class="tx">Recados</span><span class="adm-badge" id="admBadge_recados"></span></button>
@@ -1192,7 +1193,6 @@
       <button id="navGalSite" onclick="setAdminSection('galeria-site', true)"><span class="ic">🖼️</span><span class="tx">Fotos do site</span></button>
       <button id="navProfEx" onclick="setAdminSection('prof-excluidas', true)"><span class="ic">🚪</span><span class="tx">Prof. excluídas</span></button>
       <button id="navExclusoes" onclick="setAdminSection('exclusoes', true)"><span class="ic">🧾</span><span class="tx">Exclusões</span></button>
-      <button id="navMedicamentos" onclick="setAdminSection('medicamentos', true)"><span class="ic">💊</span><span class="tx">Medicamentos</span></button>
       <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
       <button id="navTema" onclick="setAdminSection('tema', true)"><span class="ic">🎨</span><span class="tx">Tema do site</span></button>
       <button id="navInstagram" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
@@ -1382,7 +1382,7 @@
     if(btn) btn.disabled = true;
     statusEl.textContent = 'Buscando dados...';
     try{
-      const tabelas = ['children','teachers','posts','recados','vinculos_pais','vinculos_professoras','eventos','cardapio','faltas','medicamentos','medicamento_registros','presencas','comunicados','galeria_pais','galeria_site','agenda_itens','tema'];
+      const tabelas = ['children','teachers','posts','recados','vinculos_pais','vinculos_professoras','eventos','cardapio','faltas','presencas','comunicados','galeria_pais','galeria_site','agenda_itens','tema'];
       const resultado = { exportado_em: new Date().toISOString() };
       for(const tab of tabelas){
         const { data, error } = await sb.from(tab).select('*');
@@ -1413,9 +1413,7 @@
       for(const child of porTurma[turma]){
         const posts = await loadPosts(child.id);
         const faltasExport = await loadFaltas(child.id);
-        const medicamentosExport = await loadMedicamentos(child.id);
         const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
-        const medicamentosHtml = medicamentosExport.length ? `<ul>${medicamentosExport.map(m => `<li>${esc(m.nome)}${m.dosagem ? ' — ' + esc(m.dosagem) : ''}${m.instrucao ? ' (' + esc(m.instrucao) + ')' : ''}${!m.ativo ? ' [inativo]' : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhum medicamento autorizado.</p>`;
 
         blocosHtml += `
           <div class="crianca-bloco">
@@ -1425,8 +1423,6 @@
             ${await renderRotinaDiasHtml(posts)}
             <h2>📅 Faltas avisadas</h2>
             ${faltasHtml}
-            <h2>💊 Medicamentos autorizados</h2>
-            ${medicamentosHtml}
           </div>`;
       }
     }
@@ -1531,14 +1527,9 @@
     renderProfChildList(busca ? busca.value : '');
   }
 
-  function genId(){ return 'c_' + Date.now() + '_' + Math.floor(Math.random()*1000); }
-
-
+  
   const PERIODOS = { integral:'Integral (manhã e tarde)', manha:'Só período da manhã', tarde:'Só período da tarde' };
-  function periodoOptions(selected){
-    return Object.entries(PERIODOS).map(([val,label]) => `<option value="${val}" ${selected===val?'selected':''}>${label}</option>`).join('');
-  }
-
+  
   // Tipo de cadastro: educação infantil (ficha de rotina com manhã/tarde) ou
   // reforço escolar / apoio pedagógico no contraturno (ficha própria, mais simples).
   const MODALIDADES = { infantil:'Educação infantil', reforco:'Reforço escolar / apoio pedagógico (contraturno)' };
@@ -1557,7 +1548,7 @@
     sel.innerHTML = periodoOptionsFor(m, sel.value);
   }
   // Quem a pessoa é para a criança. Só mãe, pai e responsável legal aceitam termos,
-  // decidem sobre fotos e autorizam remédio (a lei pede o consentimento de um dos pais ou do responsável legal).
+  // decidem sobre fotos e dados da criança (a lei pede o consentimento de um dos pais ou do responsável legal).
   const PARENTESCOS = { mae:'Mãe', pai:'Pai', responsavel:'Responsável legal', outro:'Outro familiar ou acompanhante (avó, tio, babá...)' };
   function ehResponsavelLegal(p){ return p === 'mae' || p === 'pai' || p === 'responsavel'; }
   function rotuloParentesco(p){ return ({ mae:'mãe', pai:'pai', responsavel:'responsável legal' })[p] || 'outro familiar'; }
@@ -1623,12 +1614,7 @@
     if(error) alert('Erro ao cadastrar professora(o): ' + error.message);
     return !error;
   }
-  async function deleteTeacher(id){
-    const { error } = await sb.from('teachers').delete().eq('id', id);
-    if(error) alert('Erro ao remover: ' + error.message);
-    return !error;
-  }
-
+  
   async function loadPosts(childId){
     const { data, error } = await sb.from('posts').select('*').eq('child_id', childId).order('data');
     return error ? [] : data;
@@ -1643,10 +1629,7 @@
     if(error) alert('Erro ao publicar foto: ' + error.message);
     return !error;
   }
-  async function deleteGaleriaGeral(id){
-    await sb.from('galeria_pais').delete().eq('id', id);
-  }
-
+  
   // ===== Recados (pais ↔ professora(o)) =====
   async function loadRecados(childId){
     const { data, error } = await sb.from('recados').select('*').eq('child_id', childId).order('created_at');
@@ -1705,17 +1688,8 @@
       return `<div class="bolha ${m.autor} ${minha ? 'minha' : ''} ${novo ? 'novo' : ''}"><small>${novo ? '🔴 NOVO · ' : ''}${esc(quem)} · ${data}</small><span class="bt">${esc(m.texto)}</span></div>`;
     }).join('') + `</div>`;
   }
-  function renderRecadosList(recados, opts){ return renderConversa(recados, opts || {}); }
-  async function enviarResposta(recadoId){
-    const val = document.getElementById('resposta_' + recadoId).value.trim();
-    if(!val){ alert('Escreva uma resposta.'); return; }
-    const ok = await responderRecado(recadoId, val);
-    if(ok){
-      await atualizarRecadosPendentesProf();
-      if(selectedChildId) selectChildProf(selectedChildId);
-    }
-  }
-
+  
+  
   // ===== Modal open/close =====
   function toggleModal(open){
     document.getElementById('modal').classList.toggle('open', open);
@@ -1798,7 +1772,7 @@
     }catch(e){}
     window.location.href = 'index.html';
   }
-  function voltarAoSite(){ irParaOSite(); }
+  
   // Voltar com o botão do navegador/celular não pode mostrar a tela antiga (logada) guardada na memória do navegador
   window.addEventListener('pageshow', (e) => { if(e.persisted) window.location.reload(); });
   // Monta o cabeçalho (logo + nome da área) e o rodapé (instalar o app, ir pro site) em volta da tela de login.
@@ -1860,7 +1834,7 @@
   }
 
   // ===== Painel da professora(o): menu lateral e seções =====
-  const SECOES_PROF = { inicio: 'Início', faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda', medicamentos: 'Medicamentos', dados: 'Meus dados' };
+  const SECOES_PROF = { faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda', dados: 'Meus dados' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1870,10 +1844,10 @@
   function secaoInicialProf(){
     let s = null;
     try{ s = sessionStorage.getItem(CHAVE_SECAO_PROF); }catch(e){}
-    return SECOES_PROF[s] ? s : 'inicio';
+    return SECOES_PROF[s] ? s : 'alunos';
   }
   function abrirSecaoProf(nome){
-    if(!SECOES_PROF[nome]) nome = 'inicio';
+    if(!SECOES_PROF[nome]) nome = 'alunos';
     navRegistrar('prof:' + nome, () => { conversaProfAberta = null; fotosProfCrianca = null; abrirSecaoProf(nome); });
     const appP = document.getElementById('profApp');
     if(appP){ appP.classList.remove('tela-inicial'); appP.classList.add('tela-secao'); }
@@ -1891,12 +1865,10 @@
     if(nome === 'agenda') carregarAgenda('prof');
     if(nome === 'cardapio') carregarAgenda('prof', 'cardapio', 'profCardapioBox');
     if(nome === 'faltas') carregarFaltasProf('prof');
-    if(nome === 'medicamentos') carregarMedicamentosPainel('prof');
     if(nome === 'dados') carregarDadosProf();
   }
   // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
   function mostrarTilesProf(){
-    if(!ehCelular()){ abrirSecaoProf('inicio'); return; }
     navRegistrar('prof:home', () => mostrarTilesProf());
     const appP = document.getElementById('profApp');
     if(appP){ appP.classList.remove('tela-secao'); appP.classList.add('tela-inicial'); }
@@ -2184,20 +2156,8 @@
     document.getElementById('modalBody').innerHTML = renderVincularCodigoPai(true);
   }
 
-  function centralizarAbaPais(){
-    const barra = document.querySelector('.pt-abas'), at = document.querySelector('.pt-aba.ativa');
-    if(barra && at) barra.scrollTo({ left: at.offsetLeft - (barra.clientWidth - at.offsetWidth) / 2, behavior: 'smooth' });
-  }
-
+  
   let chavesVistoPais = {};
-  // Tocou na foto: ela deixa de ser novidade (some do Início e do número vermelho de Fotos).
-  function marcarFotosVistasPais(img){
-    try{ localStorage.setItem(img.dataset.chave, new Date().toISOString()); }catch(e){}
-    document.querySelectorAll('.pt-aba[data-aba="fotos"] .pt-ponto, .pt-aba[data-aba="fotos"] .pt-num').forEach(x => x.remove());
-    const faixa = img.closest('.parent-gal-strip');
-    if(faixa){ const tit = faixa.previousElementSibling; faixa.remove(); if(tit && tit.classList.contains('adm-child-meta')) tit.remove(); }
-    abrirFotoGrande(img.src, 'foto-' + new Date().toISOString().slice(0,10) + '.jpg', img.dataset.leg);
-  }
   function irParaInicioPais(){
     navRegistrar('pais:home', () => irParaInicioPais());
     try{ sessionStorage.removeItem('ceila_aba_pais'); }catch(e){}
@@ -2212,16 +2172,14 @@
     if(mb){ mb.classList.remove('pt-home'); mb.classList.add('pt-sec'); }
     try{ sessionStorage.setItem('ceila_aba_pais', nome); }catch(e){}
     document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
+    const tt = document.querySelector('.pt-aba[data-aba="' + nome + '"]'), titulo = document.getElementById('ptTitulo');
+    if(tt && titulo) titulo.textContent = tt.querySelector('.pt-ic').textContent + ' ' + tt.querySelector('.pt-tx').textContent;
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
     if(chavesVistoPais[nome]){ try{ localStorage.setItem(chavesVistoPais[nome], new Date().toISOString()); }catch(e){} }
     document.querySelectorAll('.pt-aba[data-aba="' + nome + '"] .pt-ponto, .pt-aba[data-aba="' + nome + '"] .pt-num').forEach(x => x.remove());
     rolarAoTopo();
   }
-  function subirAoMenuPais(){
-    const barra = document.querySelector('.pt-abas');
-    if(barra && barra.scrollIntoView) barra.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
+  
   function trocarCrianca(){
     modalView = 'parent-picker';
     document.getElementById('modalBody').innerHTML = renderSeletorFilhos();
@@ -2393,21 +2351,16 @@
       <div class="adm-card" style="background:var(--cream);">
         <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">A CEI Luz Aprendizagem coleta e trata dados de ${esc(child.nome)} (nome, turma, rotina diária, fotos, recados e faltas) com a finalidade exclusiva de comunicação entre a escola e a família, e manutenção da agenda escolar.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Esses dados são acessados apenas por você, pela professora(o) responsável pela turma e pela administração da escola. Você pode solicitar a correção ou exclusão desses dados a qualquer momento, falando com a escola.</p>
-        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Seu <b>nome completo e celular</b> são usados só pela escola para falar com você: avisos, urgências e pedido de liberação de medicamento.</p>
+        <p style="font-size:13.5px; line-height:1.6; margin:0 0 10px;">Seu <b>nome completo e celular</b> são usados só pela escola para falar com você: avisos e urgências.</p>
         <p style="font-size:13.5px; line-height:1.6; margin:0;">Leia a <a href="#politica-privacidade" onclick="closeModal()" style="color:var(--sun-deep);">Política de Privacidade completa</a> pra mais detalhes.</p>
       </div>
       <div class="adm-banner" style="margin-top:12px;">
         <b>💊 Sobre medicamentos</b><br>
-        Dar remédio na escola é algo raro. Se for necessário, a <b>professora(o) e a escola vão entrar em contato</b> com a mãe, o pai ou o responsável legal (pelo celular informado no cadastro) <b>para pedir a liberação antes de medicar</b> ${esc(child.nome)}. A escola só dá algum remédio depois da sua autorização, naquele momento, e de preferência com receita médica. <b>Nada é medicado só com base neste termo.</b><br><br>
-        Se um remédio for dado, a escola pode registrar no histórico da criança o nome, a dose, o horário e quem autorizou. Isso é <b>dado sensível de saúde</b> (LGPD, art. 11) e só é usado para esse fim.
+        A escola <b>não dá medicamentos</b> às crianças. Se ${esc(child.nome)} passar mal, a escola entra em contato com a mãe, o pai ou o responsável legal (pelo celular informado no cadastro) para que venha buscá-la e leve ao médico. Em caso de risco à saúde, a escola chama o atendimento de urgência (SAMU, 192) e avisa a família em seguida.
       </div>
       <label style="display:flex; align-items:flex-start; gap:10px; margin:16px 0; cursor:pointer;">
         <input type="checkbox" id="aceiteConsentimento" style="width:auto; margin-top:3px;">
         <span style="font-size:13.5px;">Na condição de ${rotuloParentesco(parentesco)} de ${esc(child.nome)}, li e concordo com o tratamento dos dados dela conforme descrito acima.</span>
-      </label>
-      <label style="display:flex; align-items:flex-start; gap:10px; margin:0 0 16px; cursor:pointer;">
-        <input type="checkbox" id="aceiteMedicamento" style="width:auto; margin-top:3px;">
-        <span style="font-size:13.5px;">Estou ciente de que a escola só dá medicamento depois de entrar em contato comigo e eu autorizar, e concordo com o registro desse dado de saúde <b>somente se</b> algum remédio for dado.</span>
       </label>
       <button class="btn btn-sun" style="width:100%;" onclick="aceitarConsentimentoDados('${child.id}')">Concordar e continuar</button>
       <button class="adm-logout" style="margin-top:12px;" onclick="sairAreaDosPais();">Sair sem aceitar</button>
@@ -2415,7 +2368,7 @@
   }
 
   async function aceitarConsentimentoDados(childId){
-    if(!document.getElementById('aceiteConsentimento').checked || !document.getElementById('aceiteMedicamento').checked){ alert('Marque as duas caixas de aceite pra continuar.'); return; }
+    if(!document.getElementById('aceiteConsentimento').checked){ alert('Marque a caixa de aceite pra continuar.'); return; }
     const { error } = await sb.rpc('registrar_consentimento_dados', { p_child: childId });
     if(error){ alert('Erro ao salvar: ' + error.message); return; }
     renderParentFeedAsync();
@@ -2439,13 +2392,10 @@
       return;
     }
     const posts = await loadPosts(child.id);
-    const galeria = await loadGaleriaGeral(child.id);
     const recados = await loadRecados(child.id);
     const eventos = await loadProximosEventos();
     const cardapioTexto = await loadCardapio();
     const faltas = await loadFaltas(child.id);
-    const medicamentos = await loadMedicamentos(child.id);
-    for(const med of medicamentos){ med._registros = await loadRegistros(med.id); }
     const comunicados = await loadUltimosComunicados();
     const initial = (child.nome.trim()[0] || '?').toUpperCase();
 
@@ -2454,16 +2404,6 @@
     const novidadeRecado = (r) => r.de === 'escola' ? r.created_at : r.respondida_em;
     const textoRecadoNovo = (r) => r.de === 'escola' ? r.mensagem : r.resposta;
     const temRespostaNova = recados.some(r => ehNovoDesde(novidadeRecado(r), ultimoVisto));
-
-    // Aviso de resposta nova logo no topo (antes só aparecia no título "Seus recados", lá embaixo).
-    const respostasNovas = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto))
-      .sort((a, b) => new Date(novidadeRecado(b)) - new Date(novidadeRecado(a)));
-    const avisoRespostaHtml = respostasNovas.length ? `
-      <div class="adm-banner" style="margin-bottom:10px;">
-        <b>🔴 ${respostasNovas.length > 1 ? 'Novos recados da escola' : 'Novo recado da escola'}</b><br>
-        “${esc(encurtar(textoRecadoNovo(respostasNovas[0]), 140))}”
-        <div class="adm-child-meta" style="margin-top:6px;">A conversa completa está na aba <b>Recados</b>.</div>
-      </div>` : '';
 
     const comVistoKey = 'ceila_comunicados_visto_pais';
     const comUltimoVisto = localStorage.getItem(comVistoKey);
@@ -2491,23 +2431,11 @@
     parentPostsCache = posts;
     parentPresencasCache = await loadPresencasCrianca(child.id);
     parentFaltasCache = await loadFaltasTodas(child.id);
-    parentMedsCache = await loadMedicamentosDados(child.id);
     const hoje = new Date().toISOString().slice(0,10);
     const dataInicial = posts.some(p => p.data === hoje) ? hoje : (posts.length ? posts[posts.length-1].data : hoje);
 
-    for(const g of galeria){ g._url = await fotoUrl(g.foto); }
     const fotosKey = 'ceila_fotos_vistas_' + child.id;
     const fotosVistas = localStorage.getItem(fotosKey);
-    const galeriaNova = galeria.filter(g => ehNovoDesde(g.created_at, fotosVistas));
-    const galeriaHtml = galeriaNova.length ? `
-      <p class="adm-child-meta" style="margin-bottom:8px;">Novidades de ${esc(child.nome)}</p>
-      <div class="parent-gal-strip">
-        ${galeriaNova.map(g => `
-          <div>
-            <img src="${g._url}" onclick="marcarFotosVistasPais(this)" data-chave="${fotosKey}" data-leg="${esc(g.legenda || '')}">
-            ${g.legenda ? `<div class="parent-gal-cap">${esc(g.legenda)}</div>` : ''}
-          </div>`).join('')}
-      </div>` : '';
 
     const { data: agendaDados } = await sb.from('agenda_itens').select('*').or('child_id.eq.' + child.id + ',turma.eq."' + child.turma + '"').order('created_at', { ascending: false }).limit(40);
     const todosItens = agendaDados || [];
@@ -2537,14 +2465,12 @@
     const fotosNovas = (fotosInfo.datas || []).filter(d => ehNovoDesde(d, fotosVistas)).length;
     const recadosNovos = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto)).length;
     const ABAS_PAIS = [
-      ['inicio','🏠','Início', novosComunicados || (child.divulgacao_imagem == null && ehLegal)],
       ['rotina','📒','Rotina', rotinasNovas],
       ['recados','💬','Recados', recadosNovos],
-      ['fotos','📷','Fotos', fotosNovas],
+      ['fotos','📷','Fotos', fotosNovas || (child.divulgacao_imagem == null && ehLegal)],
       ['faltas','📅','Aviso de falta', false],
-      ['medicamentos','💊','Remédios', false],
       ['cardapio','🍽️','Cardápio', cardapioNovo],
-      ['agenda','🗓️','Agenda', agendaNova],
+      ['agenda','🗓️','Agenda', (agendaNova || 0) + (novosComunicados ? 1 : 0)],
       ['dados','👤','Meus dados', false],
     ];
     let abaAtiva = null;
@@ -2558,10 +2484,7 @@
       </button>`).join('')}
       <button type="button" class="pt-aba" onclick="abrirInstagram()"><span class="pt-ic">📸</span><span class="pt-tx">Instagram da escola</span></button>
       <button type="button" class="pt-aba" onclick="abrirSiteEscola()"><span class="pt-ic">🌐</span><span class="pt-tx">Site da escola</span></button></div>`;
-    const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
-      ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
-    const instagramHtml = `<a class="btn btn-sun btn-sm" style="width:100%;justify-content:center;margin-top:14px;" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Ver o Instagram da escola</a>`;
-    const agendaVazioHtml = (!eventosHtml && !agendaCriancaHtml)
+    const agendaVazioHtml = (!eventosHtml && !agendaCriancaHtml && !comunicadosHtml)
       ? `<div class="adm-empty">A escola ainda não publicou eventos nem avisos.</div>` : '';
 
     body.innerHTML = `
@@ -2578,26 +2501,7 @@
       </div>
 
       ${abasHtml}
-
-      ${pn('inicio')}
-      ${avisoRespostaHtml}
-      ${comunicadosHtml}
-
-      ${(child.divulgacao_imagem == null && ehLegal) ? `
-      <div class="adm-banner">
-        <b>Fotos no Instagram e no site da escola</b><br>
-        A escola publica no Instagram e no site algumas fotos das atividades e dos temas trabalhados — só as melhores. Essas fotos podem mostrar ${esc(child.nome)}.<br><br>
-        Esta autorização é <b>separada e opcional</b>: responder "não" não muda nada no atendimento nem no seu acesso ao app, e as fotos que a professora(o) envia só pra sua família, aqui no app, continuam normais. Você pode mudar de ideia quando quiser, em "Seus dados".
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-sun btn-sm" onclick="definirDivulgacao('${child.id}', true)">Autorizo</button>
-          <button class="btn btn-ghost btn-sm" onclick="definirDivulgacao('${child.id}', false)">Não autorizo</button>
-        </div>
-      </div>` : ''}
-
-      ${galeriaHtml}
-      ${inicioVazioHtml}
-      ${instagramHtml}
-      </div>
+      <div class="pt-titulo" id="ptTitulo"></div>
 
       ${pn('rotina')}
 
@@ -2614,7 +2518,7 @@
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Vai faltar?</h4>
         <p class="adm-child-meta" style="margin-bottom:12px;">Avise a escola com antecedência sobre a ausência de ${esc(child.nome)}.</p>
-        <div class="adm-grid2">
+        <div>
           <div><label>Data</label><input type="date" id="faltaData" value="${hoje}"></div>
           <div><label>Motivo (opcional)</label><input type="text" id="faltaMotivo" placeholder="Ex: consulta médica"></div>
         </div>
@@ -2622,17 +2526,6 @@
         ${faltas.length ? `<div style="margin-top:14px;">${faltas.map(f => `<div class="adm-child-meta" style="margin-bottom:4px;">${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</div>`).join('')}</div>` : ''}
       </div>
 
-      </div>
-
-      ${pn('medicamentos')}
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
-        <div class="adm-banner" style="margin-bottom:12px;">
-          💊 <b>Como funciona:</b> dar remédio na escola é algo raro. Se for preciso, a professora(o) e a escola <b>entram em contato com a mãe, o pai ou o responsável legal</b>, pelo celular informado no cadastro, para pedir a liberação <b>antes</b> de medicar ${esc(child.nome)}. A escola só dá o remédio depois da sua autorização, naquele momento. Você aceitou essa regra nos termos do primeiro acesso.
-        </div>
-        <p class="adm-child-meta">Mantenha o seu celular atualizado na aba <b>Meus dados</b>, para a escola conseguir falar com você.</p>
-        ${medicamentos.length ? `<div style="margin-top:14px;"><div class="adm-child-meta" style="margin-bottom:8px;"><b>Registro de medicamentos de ${esc(child.nome)}</b></div>${renderMedicamentosList(medicamentos, { allowCancelar: ehLegal })}</div>` : ''}
-      </div>
       </div>
 
       ${pn('recados')}
@@ -2649,10 +2542,21 @@
       </div>
 
       ${pn('fotos')}
+      ${(child.divulgacao_imagem == null && ehLegal) ? `
+      <div class="adm-banner">
+        <b>Fotos no Instagram e no site da escola</b><br>
+        A escola publica no Instagram e no site algumas fotos das atividades e dos temas trabalhados — só as melhores. Essas fotos podem mostrar ${esc(child.nome)}.<br><br>
+        Esta autorização é <b>separada e opcional</b>: responder "não" não muda nada no atendimento nem no seu acesso ao app, e as fotos que a professora(o) envia só pra sua família, aqui no app, continuam normais. Você pode mudar de ideia quando quiser, em "Meus dados".
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-sun btn-sm" onclick="definirDivulgacao('${child.id}', true)">Autorizo</button>
+          <button class="btn btn-ghost btn-sm" onclick="definirDivulgacao('${child.id}', false)">Não autorizo</button>
+        </div>
+      </div>` : ''}
       <div class="adm-card">${fotosInfo.html}</div>
       </div>
 
       ${pn('agenda')}
+      ${comunicadosHtml}
       ${agendaCriancaHtml}
       ${eventosHtml}
       ${agendaVazioHtml}
@@ -2664,7 +2568,7 @@
 
       ${pn('dados')}
       <div class="adm-card">
-        <h4 style="font-size:14px;margin-bottom:6px;">Seus dados</h4>
+        <h4 style="font-size:14px;margin-bottom:6px;">Meus dados</h4>
         <p class="adm-child-meta" style="margin-bottom:10px;">📱 A escola fala com você pelo celular cadastrado. <a href="#" onclick="abrirContato(() => renderParentFeedAsync()); return false;" style="color:var(--sky-ink);font-weight:700;">Ver ou atualizar meu contato</a></p>
         ${child.consentimento_dados_por ? `<p class="adm-child-meta" style="margin-bottom:8px;">📝 Termos aceitos por ${esc(child.consentimento_dados_por)}${child.consentimento_dados_data ? ' em ' + new Date(child.consentimento_dados_data).toLocaleDateString('pt-BR') : ''}.</p>` : ''}
         ${child.divulgacao_imagem != null ? `
@@ -2672,7 +2576,7 @@
         ${ehLegal
           ? `<button class="btn btn-ghost btn-sm" style="margin-bottom:14px;" onclick="definirDivulgacao('${child.id}', ${child.divulgacao_imagem === true ? 'false' : 'true'})">${child.divulgacao_imagem === true ? 'Retirar autorização de divulgação' : 'Autorizar divulgação das fotos'}</button>`
           : `<p class="adm-child-meta" style="margin-bottom:14px;">Só a mãe, o pai ou o responsável legal pode alterar isso.</p>`}` : ''}
-        <p class="adm-child-meta" style="margin-bottom:10px;">Gera um documento com todo o histórico de ${esc(child.nome)}: rotina, fotos, recados, faltas e medicamentos — pra guardar de lembrança ou imprimir.</p>
+        <p class="adm-child-meta" style="margin-bottom:10px;">Gera um documento com todo o histórico de ${esc(child.nome)}: rotina, fotos, recados e faltas — pra guardar de lembrança ou imprimir.</p>
         <button class="btn btn-ghost btn-sm" onclick="exportarMeusDados('${child.id}')">📄 Baixar histórico completo (PDF)</button>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="abrirRedefinirSenha()">🔒 Alterar minha senha</button>
         <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="abrirVincularOutraCrianca()">➕ Adicionar outra criança (código da escola)</button>
@@ -2685,7 +2589,6 @@
     const mb = document.getElementById('modalBody');
     mb.classList.toggle('pt-home', !abaAtiva); mb.classList.toggle('pt-sec', !!abaAtiva);
     if(abaAtiva) navRegistrar('pais:' + abaAtiva, () => trocarAbaPais(abaAtiva));
-    document.querySelectorAll('.pt-painel').forEach(d => d.insertAdjacentHTML('beforeend', '<button type="button" class="adm-logout pt-subir" onclick="irParaInicioPais()">← Voltar aos atalhos</button>'));
   }
 
   // Bloco do reforço escolar para os documentos em PDF. 'h' é a tag de título (h4 ou h2).
@@ -2754,9 +2657,7 @@
     for(const child of minhasCriancasProf){
       const posts = await loadPosts(child.id);
       const faltasExport = await loadFaltas(child.id);
-      const medicamentosExport = await loadMedicamentos(child.id);
       const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
-      const medicamentosHtml = medicamentosExport.length ? `<ul>${medicamentosExport.map(m => `<li>${esc(m.nome)}${m.dosagem ? ' — ' + esc(m.dosagem) : ''}${m.instrucao ? ' (' + esc(m.instrucao) + ')' : ''}${!m.ativo ? ' [inativo]' : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhum medicamento autorizado.</p>`;
 
       blocosHtml += `
         <div class="crianca-bloco">
@@ -2766,8 +2667,6 @@
           ${await renderRotinaDiasHtml(posts)}
           <h2>📅 Faltas avisadas</h2>
           ${faltasHtml}
-          <h2>💊 Medicamentos autorizados</h2>
-          ${medicamentosHtml}
         </div>`;
     }
 
@@ -2795,7 +2694,6 @@
     const posts = await loadPosts(childId);
     const recadosExport = await loadRecados(childId);
     const faltasExport = await loadFaltas(childId);
-    const medicamentosExport = await loadMedicamentos(childId);
     const galeriaExport = await loadGaleriaGeral(childId);
 
     const rotinasHtml = await renderRotinaDiasHtml(posts);
@@ -2809,7 +2707,6 @@
 
     const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
 
-    const medicamentosHtml = medicamentosExport.length ? `<ul>${medicamentosExport.map(m => `<li>${esc(m.nome)}${m.dosagem ? ' — ' + esc(m.dosagem) : ''}${m.instrucao ? ' (' + esc(m.instrucao) + ')' : ''}${!m.ativo ? ' [inativo]' : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhum medicamento autorizado.</p>`;
 
     for(const g of galeriaExport){ g._url = await fotoUrl(g.foto); }
     const fotosHtml = galeriaExport.length ? `<div class="fotos">${galeriaExport.map(g => `<img src="${g._url}">`).join('')}</div>` : '';
@@ -2849,8 +2746,6 @@
         <h2>📅 Faltas avisadas</h2>
         ${faltasHtml}
 
-        <h2>💊 Medicamentos autorizados</h2>
-        ${medicamentosHtml}
       </body></html>`;
 
     const w = window.open('', '_blank');
@@ -2863,7 +2758,6 @@
   let parentPostsCache = [];
   let parentPresencasCache = [];
   let parentFaltasCache = [];
-  let parentMedsCache = [];
   function renderParentDayView(data){
     const post = parentPostsCache.find(p => p.data === data);
     const pres = parentPresencasCache.find(r => r.data === data);
@@ -2871,10 +2765,10 @@
     const nomeF = filho ? filho.nome : 'A criança';
     const chip = pres ? `<div style="margin:0 0 8px;"><span class="pres-chip ${pres.presente ? 'ok' : 'falta'}">${pres.presente ? '✅ Presente' : '❌ Faltou'}</span></div>` : '';
     document.getElementById('parentDayView').innerHTML = post
-      ? chip + renderPostCard(post) + medsDiaHtml(parentMedsCache.filter(m => m.data === data), false) + `<button class="btn btn-ghost btn-sm" style="margin-top:-8px;margin-bottom:14px;" onclick="imprimirRotina('${data}')">🖨️ Salvar / imprimir em PDF</button>`
+      ? chip + renderPostCard(post) + `<button class="btn btn-ghost btn-sm" style="margin-top:-8px;margin-bottom:14px;" onclick="imprimirRotina('${data}')">🖨️ Salvar / imprimir em PDF</button>`
       : (pres && !pres.presente
           ? cardFaltaHtml(nomeF, pres, parentFaltasCache.find(f => f.data === data))
-          : `${chip}<div class="adm-empty">Ainda não há rotina publicada para esse dia.</div>${medsDiaHtml(parentMedsCache.filter(m => m.data === data), false)}`);
+          : `${chip}<div class="adm-empty">Ainda não há rotina publicada para esse dia.</div>`);
   }
 
   function imprimirRotina(data){
@@ -2958,29 +2852,6 @@
     if(ok){ alert('Recado enviado!'); renderParentFeedAsync(); }
   }
 
-  async function autorizarMedicamento(childId){
-    const nome = document.getElementById('medNome').value.trim();
-    const dosagem = document.getElementById('medDosagem').value.trim();
-    const instrucao = document.getElementById('medInstrucao').value.trim();
-    if(!nome){ alert('Digite o nome do remédio.'); return; }
-    if(!instrucao){ alert('Diga em que situação a escola pode dar o remédio (ex: somente se febre acima de 38°C).'); return; }
-    if(!document.getElementById('medConsentimento').checked){ alert('Marque a autorização pra continuar.'); return; }
-    // Guarda quem autorizou (fica registrado junto da data, que o banco já anota).
-    const { data: vs } = await sb.from('vinculos_pais').select('nome, email, parentesco').eq('child_id', childId);
-    const v = vs && vs[0];
-    const autorizado_por = v ? `${v.nome || v.email || 'responsável'} (${rotuloParentesco(v.parentesco)})` : null;
-    const { error } = await sb.from('medicamentos').insert({ child_id: childId, nome, dosagem: dosagem || null, instrucao, autorizado_por });
-    if(error){ alert('Erro: ' + error.message); return; }
-    renderParentFeedAsync();
-  }
-
-  async function cancelarMedicamento(medId){
-    if(!confirm('Cancelar esta autorização? A escola deixa de dar esse remédio.')) return;
-    const { error } = await sb.from('medicamentos').update({ ativo: false }).eq('id', medId);
-    if(error){ alert('Erro: ' + error.message); return; }
-    renderParentFeedAsync();
-  }
-
   // ===== Faltas =====
   async function loadFaltas(childId){
     const { data, error } = await sb.from('faltas').select('*').eq('child_id', childId).order('data', { ascending:false }).limit(5);
@@ -3000,45 +2871,6 @@
     const hoje = new Date().toISOString().slice(0,10);
     const { data, error } = await sb.from('faltas').select('*, children(nome)').in('child_id', childIds).gte('data', hoje).order('data');
     return error ? [] : data;
-  }
-
-  // ===== Medicamentos =====
-  async function loadMedicamentos(childId){
-    const { data, error } = await sb.from('medicamentos').select('*').eq('child_id', childId).order('created_at', { ascending:false });
-    return error ? [] : data;
-  }
-  async function loadRegistros(medicamentoId){
-    const { data, error } = await sb.from('medicamento_registros').select('*').eq('medicamento_id', medicamentoId).order('data_hora', { ascending:false });
-    return error ? [] : data;
-  }
-  function renderMedicamentosList(meds, { allowRegistrar, allowCancelar, vazio } = {}){
-    if(!meds.length) return `<div class="adm-empty">${vazio || 'Nenhum medicamento registrado.'}</div>`;
-    return meds.map(med => `
-      <div class="adm-post" style="margin-bottom:10px;">
-        <div class="adm-post-date">${esc(med.nome)} ${!med.ativo ? '<span class="adm-child-meta">(autorização cancelada)</span>' : ''}</div>
-        <div class="adm-child-meta">${med.dosagem ? 'Dose: ' + esc(med.dosagem) : ''}${med.instrucao ? ' · Quando dar: ' + esc(med.instrucao) : ''}</div>
-        <div class="adm-child-meta" style="margin-top:4px;">Autorizado${med.autorizado_por ? ' por ' + esc(med.autorizado_por) : ''}${med.created_at ? ' em ' + new Date(med.created_at).toLocaleDateString('pt-BR') : ''}</div>
-        ${allowCancelar && med.ativo ? `<button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="cancelarMedicamento('${med.id}')">Cancelar autorização</button>` : ''}
-        ${allowRegistrar && med.ativo ? `<button class="btn btn-sun btn-sm" style="margin-top:10px;" onclick="registrarMedicamento('${med.id}')">Registrar que dei agora</button>` : ''}
-        ${(med._registros || []).length ? `
-        <div class="adm-child-meta" style="margin-top:10px;"><b>Vezes que o remédio foi dado:</b></div>
-        ${med._registros.map(r => `<div class="adm-child-meta">• ${new Date(r.data_hora).toLocaleDateString('pt-BR')} às ${new Date(r.data_hora).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })} — família contatada: ${esc(r.contato_familia) || 'não registrado'}${r.observacao ? ' — ' + esc(r.observacao) : ''}</div>`).join('')}` : ''}
-      </div>`).join('');
-  }
-  // A escola sempre fala com a família ANTES de dar o remédio. Este passo garante isso e deixa
-  // anotado com quem falou e como — é o registro de que a família autorizou naquele momento.
-  async function registrarMedicamento(medId){
-    if(!confirm('Você já entrou em contato com a família antes de dar o remédio?')){
-      alert('Entre em contato com a família antes de dar o remédio.');
-      return;
-    }
-    const contato = (prompt('Com quem da família você falou, e como? (ex: Maria, por telefone)') || '').trim();
-    if(!contato){ alert('Anote com quem você falou, pra poder registrar.'); return; }
-    const obs = (prompt('Alguma observação? (opcional)') || '').trim() || null;
-    const { error } = await sb.from('medicamento_registros').insert({ medicamento_id: medId, contato_familia: contato, observacao: obs });
-    if(error){ alert('Erro: ' + error.message); return; }
-    alert('Registrado!');
-    if(selectedChildId) selectChildProf(selectedChildId);
   }
 
   // ===== Administração: login =====
@@ -3251,11 +3083,6 @@
     recadosPendentesProf = await countRecadosPendentes(minhasCriancasProf.map(c => c.id));
     const faltasAvisadas = await loadFaltasPorTurma(minhasCriancasProf.map(c => c.id));
     faltasAvisadasProf = faltasAvisadas;
-    const faltasHtml = faltasAvisadas.length ? `
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Faltas avisadas <button class="btn btn-ghost btn-sm" style="float:right;" onclick="abrirSecaoProf('faltas')">Abrir Faltas</button></h4>
-        ${faltasAvisadas.map(f => `<div class="adm-child-meta" style="margin-bottom:4px;"><b style="color:var(--ink);">${esc(f.children.nome)}</b> — ${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' · ' + esc(f.motivo) : ''}</div>`).join('')}
-      </div>` : '';
     const comunicadosProf = await loadUltimosComunicados();
     const comProfKey = 'ceila_comunicados_visto_prof';
     const comProfUltimoVisto = localStorage.getItem(comProfKey);
@@ -3270,21 +3097,6 @@
     const criancasOptions = minhasCriancasProf.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
 
     // ----- Seção ALUNO(A)S: avisos no topo + lista de crianças (a que abre ao entrar) -----
-    const viewInicio = `
-      <div id="profAvisoRecados">${renderAvisoRecadosProf()}</div>
-      ${comunicadosProfHtml}
-      ${faltasHtml}
-      ${renderDivulgacaoResumo(minhasCriancasProf)}
-      <div id="profInicioVazio"></div>
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Atalhos</h4>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sun btn-sm" onclick="abrirSecaoProf('faltas')">📋 Fazer chamada de hoje</button>
-          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('rotina')">📝 Nova rotina</button>
-          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('recados')">💬 Recados</button>
-          <button class="btn btn-ghost btn-sm" onclick="abrirSecaoProf('fotos')">📷 Fotos</button>
-        </div>
-      </div>`;
     const viewAlunos = `
 
       <div class="adm-card">
@@ -3347,17 +3159,15 @@
             <img src="icons/icon-192.png" alt="" width="48" height="48">
             <div><b>CEI Luz Aprendizagem</b><small>Professora(o) ${esc(t.nome)} · ${esc(t.turmas.join(', '))}</small></div>
           </div>
-          <button class="prof-menu-item" data-secao="inicio" onclick="abrirSecaoProf('inicio')"><span class="ic">🏠</span><span class="tx">Início</span></button>
-          <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
           <button class="prof-menu-item" data-secao="faltas" onclick="abrirSecaoProf('faltas')"><span class="ic">📅</span><span class="tx">Faltas</span><span class="prof-badge" id="profBadgeFaltas"></span></button>
-          <button class="prof-menu-item" data-secao="cardapio" onclick="abrirSecaoProf('cardapio')"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
-          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span></button>
           <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📝</span><span class="tx">Nova rotina</span></button>
           <button class="prof-menu-item" data-secao="historico" onclick="abrirSecaoProf('historico')"><span class="ic">📜</span><span class="tx">Histórico de rotina</span></button>
           <button class="prof-menu-item" data-secao="recados" onclick="abrirSecaoProf('recados')"><span class="ic">💬</span><span class="tx">Recados</span><span class="prof-badge" id="profBadgeRecados">${totalPendentes || ''}</span></button>
           <button class="prof-menu-item" data-secao="fotos" onclick="abrirSecaoProf('fotos')"><span class="ic">📷</span><span class="tx">Fotos</span></button>
+          <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span></button>
+          <button class="prof-menu-item" data-secao="cardapio" onclick="abrirSecaoProf('cardapio')"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
           <button class="prof-menu-item" data-secao="agenda" onclick="abrirSecaoProf('agenda')"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
-          <button class="prof-menu-item" data-secao="medicamentos" onclick="abrirSecaoProf('medicamentos')"><span class="ic">💊</span><span class="tx">Medicamentos</span></button>
+          <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
           <button class="prof-menu-item" data-secao="dados" onclick="abrirSecaoProf('dados')"><span class="ic">👤</span><span class="tx">MEUS DADOS</span></button>
           <button class="prof-menu-item" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
           <button class="prof-menu-item" onclick="abrirSiteEscola()"><span class="ic">🌐</span><span class="tx">Site da escola</span></button>
@@ -3370,7 +3180,6 @@
             <button class="prof-hamb" onclick="alternarMenuProf()" aria-label="Abrir menu">☰ Menu</button>
             <div class="prof-titulos"><h3 id="profTitulo">Aluno(a)s</h3><small class="prof-ola">Olá, ${esc(t.nome)}! · ${esc(t.turmas.join(', '))}</small></div>
           </div>
-          <div class="prof-view" data-secao="inicio">${viewInicio}</div>
           <div class="prof-view" data-secao="cardapio"><div id="profCardapioBox"></div></div>
           <div class="prof-view" data-secao="faltas"><div id="faltasProfBox"></div></div>
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
@@ -3378,9 +3187,8 @@
           <div class="prof-view" data-secao="rotina">${viewRotina}</div>
           <div class="prof-view" data-secao="historico">${viewHistorico}</div>
           <div class="prof-view" data-secao="recados"><div id="profRecadosBox"></div></div>
-          <div class="prof-view" data-secao="fotos"><div id="profFotosBox"></div></div>
-          <div class="prof-view" data-secao="agenda"><div id="profAgendaBox"></div></div>
-          <div class="prof-view" data-secao="medicamentos"><div id="profMedBox"></div></div>
+          <div class="prof-view" data-secao="fotos">${renderDivulgacaoResumo(minhasCriancasProf)}<div id="profFotosBox"></div></div>
+          <div class="prof-view" data-secao="agenda">${comunicadosProfHtml}<div id="profAgendaBox"></div></div>
           <div class="prof-view" data-secao="dados"><div id="profDadosBox"></div></div>
         </div>
       </div>
@@ -3395,7 +3203,7 @@
 
   // ===== Presença / frequência escolar =====
   function hojeISO(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10); }
-  function dataExtensa(d){ return new Date(d + 'T00:00:00').toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' }); }
+  
   async function loadPresencasCrianca(childId){
     const { data, error } = await sb.from('presencas').select('*').eq('child_id', childId).order('data', { ascending:false }).limit(800);
     return error ? [] : data;
@@ -3464,7 +3272,7 @@
     posts.forEach(p => {
       const r = pmap[p.data];
       const chip = r ? (r.presente ? '<span class="pres-chip ok">✅ Presente</span>' : '<span class="pres-chip falta">❌ Dia marcado como falta</span>') : '';
-      itens.push({ data: p.data, html: (chip ? `<div style="margin:0 0 6px;">${chip}</div>` : '') + renderPostCard(p, { allowEdit: !leitura }) + medsDiaHtml((meds || []).filter(m => m.data === p.data), false) });
+      itens.push({ data: p.data, html: (chip ? `<div style="margin:0 0 6px;">${chip}</div>` : '') + renderPostCard(p, { allowEdit: !leitura }) });
     });
     (presencas || []).forEach(r => {
       if(posts.some(p => p.data === r.data)) return;
@@ -3483,11 +3291,22 @@
     </div>` : '';
     return renderResumoPresenca(presencas) + barra + (itens.length ? itens.map(i => i.html).join('') : vazio);
   }
-  // ----- Medicamento dado no dia -----
 
   // ===== Atalhos: Instagram e site da escola (abrem em outra aba, sem sair do painel) =====
-  function abrirInstagram(){ window.open(INSTAGRAM_URL, '_blank', 'noopener'); }
-  function abrirSiteEscola(){ window.open(new URL('index.html', window.location.href).href, '_blank', 'noopener'); }
+  // Abre um endereço no navegador do celular/computador (fora do aplicativo). O painel continua aberto e logado.
+  // Android (app instalado): usa um "intent", que o próprio Android entrega ao navegador padrão.
+  // iPhone: o sistema não deixa um app instalado abrir o Safari direto; abre em nova janela do iPhone, que tem o botão "Abrir no Safari".
+  function abrirNoNavegador(url){
+    const instalado = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if(instalado && /android/i.test(navigator.userAgent)){
+      const u = new URL(url);
+      window.location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=' + u.protocol.replace(':', '') + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      return;
+    }
+    window.open(url, '_blank', 'noopener');
+  }
+  function abrirInstagram(){ abrirNoNavegador(INSTAGRAM_URL); }
+  function abrirSiteEscola(){ abrirNoNavegador(new URL('./', window.location.href).href); }
 
   // ===== Professora(o): Meus dados (contato + senha) =====
   async function carregarDadosProf(){
@@ -3508,174 +3327,6 @@
       </div>`;
   }
 
-  // ===== Medicamentos: remédios autorizados + histórico do que foi dado (professoras(es) e administração) =====
-  // Dado de saúde de criança é dado pessoal SENSÍVEL (LGPD, arts. 11 e 14): só quem cuida da criança vê
-  // (o banco já limita a professora às crianças da própria turma), sem exportar, e tudo fica registrado com data e autor.
-  async function carregarMedicamentosPainel(ctx){
-    const box = document.getElementById('profMedBox'); if(!box) return;
-    box.innerHTML = '<div class="adm-card"><div class="adm-empty">Carregando...</div></div>';
-    let criancas;
-    if(ctx === 'admin'){ await loadChildren(); criancas = children.filter(c => c.status !== 'egressa'); }
-    else criancas = minhasCriancasProf;
-    criancas = (criancas || []).slice().sort((a, b) => (a.turma + a.nome).localeCompare(b.turma + b.nome));
-    const aviso = `<div class="adm-card" style="border-left:5px solid #C4453A;">
-        <h4 style="font-size:16px;margin-bottom:6px;">🔒 Informação de saúde — uso restrito</h4>
-        <p class="adm-child-meta" style="margin:0;">Estes dados são <b>sensíveis</b> (Lei Geral de Proteção de Dados). Use só para cuidar da criança, <b>não tire print nem compartilhe</b> por WhatsApp ou redes. Só ${ctx === 'admin' ? 'a administração e as professoras(es) da turma' : 'você, que atende a turma, e a administração'} veem. Cada remédio dado fica registrado com data, hora, quem deu e com quem da família a escola falou.</p>
-      </div>`;
-    if(!criancas.length){ box.innerHTML = aviso + '<div class="adm-card"><div class="adm-empty">Nenhuma criança cadastrada.</div></div>'; return; }
-    const ids = criancas.map(c => c.id);
-    const [rM, rD] = await Promise.all([
-      sb.from('medicamentos').select('*').in('child_id', ids).order('created_at', { ascending:false }),
-      sb.from('medicamento_dados').select('*').in('child_id', ids).order('data', { ascending:false }).limit(1000)
-    ]);
-    const meds = rM.data || [], dados = rD.data || [];
-    const semTabela = !!rD.error;
-    let regs = [];
-    if(meds.length){ const r = await sb.from('medicamento_registros').select('*').in('medicamento_id', meds.map(m => m.id)).order('data_hora', { ascending:false }); regs = r.data || []; }
-    const porCrianca = {};
-    criancas.forEach(c => { porCrianca[c.id] = { c, meds: [], dados: [] }; });
-    meds.forEach(m => { if(porCrianca[m.child_id]) porCrianca[m.child_id].meds.push(m); });
-    dados.forEach(d => { if(porCrianca[d.child_id]) porCrianca[d.child_id].dados.push(d); });
-    const medPorId = {}; meds.forEach(m => { medPorId[m.id] = m; });
-    // histórico antigo (botão "registrar que dei agora"), que não está em medicamento_dados
-    const jaNosDados = new Set(dados.filter(d => d.medicamento_id).map(d => d.medicamento_id + '|' + new Date(d.created_at).toISOString().slice(0,16)));
-    regs.forEach(r => {
-      const m = medPorId[r.medicamento_id]; if(!m || !porCrianca[m.child_id]) return;
-      if(jaNosDados.has(m.id + '|' + new Date(r.data_hora).toISOString().slice(0,16))) return;
-      const dt = new Date(r.data_hora);
-      porCrianca[m.child_id].dados.push({ id: 'r' + r.id, child_id: m.child_id, data: dt.toLocaleDateString('en-CA'), hora: dt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), nome: m.nome, dosagem: m.dosagem, contato_familia: r.contato_familia, observacao: r.observacao, _antigo: true });
-    });
-    const lista = criancas.filter(c => porCrianca[c.id].meds.length || porCrianca[c.id].dados.length);
-    const opts = `<option value="">Todas as crianças com medicamento</option>` + lista.map(c => `<option value="${c.id}">${esc(c.nome)} · ${esc(c.turma)}</option>`).join('');
-    window.__medPainel = { porCrianca, lista, ctx };
-    box.innerHTML = aviso
-      + (semTabela ? `<div class="adm-card"><div class="adm-empty">O histórico dos remédios dados ainda não foi ativado. Peça à administração para rodar o arquivo <b>novo-medicamento-dia.sql</b>.</div></div>` : '')
-      + `<div class="adm-card"><label>Ver criança</label><select id="medFiltro" onchange="desenharMedicamentosPainel()">${opts}</select></div><div id="medPainelLista"></div>`;
-    desenharMedicamentosPainel();
-  }
-  async function desenharMedicamentosPainel(){
-    const st = window.__medPainel; const alvo = document.getElementById('medPainelLista'); if(!st || !alvo) return;
-    const f = (document.getElementById('medFiltro') || {}).value || '';
-    const mostrar = f ? st.lista.filter(c => c.id === f) : st.lista;
-    if(!mostrar.length){ alvo.innerHTML = '<div class="adm-card"><div class="adm-empty">Nenhuma criança tem remédio autorizado ou registrado ainda.</div></div>'; return; }
-    const fam = {};
-    await Promise.all(mostrar.map(async c => {
-      try{ const { data, error } = await sb.rpc('responsaveis_da_crianca', { p_child: c.id }); if(!error && data) fam[c.id] = data; }catch(e){}
-    }));
-    const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
-    alvo.innerHTML = mostrar.map(c => {
-      const g = st.porCrianca[c.id];
-      const contatos = (fam[c.id] || []);
-      const contatoDe = (nomeAut) => {
-        const n = String(nomeAut || '').toLowerCase();
-        const achou = contatos.find(r => r.nome && n.includes(String(r.nome).toLowerCase()));
-        return achou ? celularHtml(achou.celular) : '';
-      };
-      const dados = g.dados.slice().sort((a, b) => (b.data + (b.hora || '')) < (a.data + (a.hora || '')) ? -1 : 1);
-      return `<div class="adm-card">
-        <h4 style="font-size:18px;margin-bottom:2px;">${esc(c.nome)}</h4>
-        <div class="adm-child-meta" style="margin-bottom:12px;">${esc(c.turma)}</div>
-        <div class="adm-child-meta" style="font-size:15px;margin-bottom:6px;"><b>✅ Remédios liberados pela família</b></div>
-        ${g.meds.length ? g.meds.map(m => `
-          <div class="med-dia-item">
-            <div><b>${esc(m.nome)}</b>${m.dosagem ? ' · ' + esc(m.dosagem) : ''} ${m.ativo ? '<span class="pres-chip ok">Liberado</span>' : '<span class="pres-chip neutro">Autorização cancelada</span>'}</div>
-            ${m.instrucao ? `<div class="adm-child-meta">Quando dar: ${esc(m.instrucao)}</div>` : ''}
-            <div class="adm-child-meta">Liberado por <b>${esc(m.autorizado_por || 'responsável')}</b>${m.created_at ? ' em ' + new Date(m.created_at).toLocaleDateString('pt-BR') : ''}${contatoDe(m.autorizado_por) ? ' · 📞 ' + contatoDe(m.autorizado_por) : ''}</div>
-          </div>`).join('') : '<div class="adm-empty">A família ainda não liberou nenhum remédio.</div>'}
-        ${contatos.length ? `<div class="adm-child-meta" style="margin-top:10px;"><b>Contato da família:</b> ${contatos.map(r => esc(r.nome) + ' (' + esc(rotuloParentesco(r.parentesco)) + ') ' + celularHtml(r.celular)).join(' · ')}</div>` : ''}
-        <div class="adm-child-meta" style="font-size:15px;margin:16px 0 6px;"><b>📜 Histórico de remédios dados</b></div>
-        ${dados.length ? dados.map(d => `
-          <div class="med-dia-item">
-            <div><b>${dt(d.data)}${d.hora ? ' às ' + esc(d.hora) : ''}</b> — ${esc(d.nome)}${d.dosagem ? ' · ' + esc(d.dosagem) : ''}${d.motivo ? ' · ' + esc(d.motivo) : ''}</div>
-            <div class="adm-child-meta">Família avisada: ${esc(d.contato_familia || '—')}${d.autor_nome ? ' · dado por ' + esc(d.autor_nome) : ''}${d.observacao ? ' · ' + esc(d.observacao) : ''}</div>
-          </div>`).join('') : '<div class="adm-empty">Nenhum remédio dado até agora.</div>'}
-      </div>`;
-    }).join('');
-  }
-
-  async function loadMedicamentosDados(childId, data){
-    let q = sb.from('medicamento_dados').select('*').eq('child_id', childId);
-    if(data) q = q.eq('data', data);
-    const { data: r, error } = await q.order('data', { ascending:false }).limit(400);
-    return error ? [] : (r || []);
-  }
-  function medsDiaHtml(lista, podeApagar){
-    if(!lista || !lista.length) return '';
-    return `<div class="med-dia"><div class="adm-child-meta" style="margin:10px 0 4px;"><b>💊 Medicamentos dados neste dia</b></div>
-      ${lista.slice().sort((a, b) => (a.hora || '') < (b.hora || '') ? -1 : 1).map(m => `
-        <div class="med-dia-item">
-          <div><b>${m.hora ? esc(m.hora) + ' — ' : ''}${esc(m.nome)}</b>${m.dosagem ? ' · ' + esc(m.dosagem) : ''}${m.motivo ? ' · ' + esc(m.motivo) : ''}</div>
-          <div class="adm-child-meta">Família avisada: ${esc(m.contato_familia || '—')}${m.autor_nome ? ' · por ' + esc(m.autor_nome) : ''}${m.observacao ? ' · ' + esc(m.observacao) : ''}</div>
-          ${podeApagar ? `<button type="button" class="btn btn-ghost btn-sm" onclick="apagarMedicamentoDia('${m.id}','${m.child_id}')">🗑️ Apagar</button>` : ''}
-        </div>`).join('')}</div>`;
-  }
-  function medCardHtml(child, medsAutorizados){
-    const agora = new Date().toTimeString().slice(0,5);
-    return `<div class="adm-card" id="medDiaCard">
-      <h4 style="font-size:15px;margin-bottom:4px;">💊 Medicamento dado neste dia</h4>
-      <p class="adm-child-meta" style="margin-bottom:10px;">Antes de dar qualquer remédio, <b>fale com a família</b> e anote abaixo. Fica no histórico do dia e a família vê.</p>
-      <div id="medDiaLista"></div>
-      <label>Medicamento</label>
-      <select id="mdSel" onchange="mdSelecionou()">
-        <option value="">Escolha um já autorizado ou digite abaixo</option>
-        ${(medsAutorizados || []).map(m => `<option value="${m.id}">${esc(m.nome)}${m.dosagem ? ' — ' + esc(m.dosagem) : ''}</option>`).join('')}
-        <option value="outro">Outro (digitar o nome)</option>
-      </select>
-      <input type="text" id="mdNome" placeholder="Nome do medicamento">
-      <div class="adm-grid2">
-        <div><label>Dose</label><input type="text" id="mdDose" placeholder="Ex: 5 ml"></div>
-        <div><label>Horário</label><input type="time" id="mdHora" value="${agora}"></div>
-      </div>
-      <label>Motivo (opcional)</label>
-      <input type="text" id="mdMotivo" placeholder="Ex: febre de 38,5°C">
-      <label>Com quem da família você falou, e como?</label>
-      <input type="text" id="mdContato" placeholder="Ex: Maria (mãe), por telefone">
-      <label>Observação (opcional)</label>
-      <input type="text" id="mdObs" placeholder="Ex: aceitou bem">
-      <button type="button" class="btn btn-sun" onclick="registrarMedicamentoDia('${child.id}')">Registrar medicamento</button>
-    </div>`;
-  }
-  function mdSelecionou(){
-    const v = document.getElementById('mdSel').value;
-    const nome = document.getElementById('mdNome'), dose = document.getElementById('mdDose');
-    const m = (window.__medsAutorizadosProf || []).find(x => x.id === v);
-    if(m){ nome.value = m.nome; dose.value = m.dosagem || ''; nome.readOnly = true; }
-    else { nome.readOnly = false; if(v === 'outro'){ nome.value = ''; nome.focus(); } }
-  }
-  async function registrarMedicamentoDia(childId){
-    const inp = document.getElementById('presData');
-    const data = inp ? inp.value : hojeISO();
-    const nome = document.getElementById('mdNome').value.trim();
-    const contato = document.getElementById('mdContato').value.trim();
-    if(!nome){ alert('Escolha ou digite o nome do medicamento.'); return; }
-    if(!contato){ alert('Anote com quem da família você falou antes de dar o remédio.'); return; }
-    const medId = document.getElementById('mdSel').value;
-    const row = {
-      child_id: childId, data, nome,
-      dosagem: document.getElementById('mdDose').value.trim() || null,
-      hora: document.getElementById('mdHora').value || null,
-      motivo: document.getElementById('mdMotivo').value.trim() || null,
-      contato_familia: contato,
-      observacao: document.getElementById('mdObs').value.trim() || null,
-      autor_nome: nomeProfessoraAtual()
-    };
-    if(medId && medId !== 'outro') row.medicamento_id = medId;
-    const { error } = await sb.from('medicamento_dados').insert(row);
-    if(error){ alert('Não consegui registrar: ' + (/medicamento_dados|schema cache|does not exist/i.test(error.message || '') ? 'falta rodar o arquivo novo-medicamento-dia.sql no Supabase.' : error.message)); return; }
-    if(row.medicamento_id){ try{ await sb.from('medicamento_registros').insert({ medicamento_id: row.medicamento_id, contato_familia: contato, observacao: row.observacao }); }catch(e){} }
-    ['mdNome','mdDose','mdMotivo','mdContato','mdObs'].forEach(i => { const e = document.getElementById(i); if(e){ e.value = ''; e.readOnly = false; } });
-    document.getElementById('mdSel').value = '';
-    await atualizarPeriodosDoDia(childId, data);
-    recarregarHistoricoProf(childId);
-  }
-  async function apagarMedicamentoDia(id, childId){
-    if(!confirm('Apagar este registro de medicamento? Não dá para desfazer.')) return;
-    const { data: ap, error } = await sb.from('medicamento_dados').delete().eq('id', id).select('id');
-    if(error || !(ap || []).length){ alert('Não foi possível apagar' + (error ? ': ' + error.message : '.')); return; }
-    const inp = document.getElementById('presData');
-    await atualizarPeriodosDoDia(childId, inp ? inp.value : hojeISO());
-    recarregarHistoricoProf(childId);
-  }
   // Depois de publicar um período, ele some do formulário e o que foi preenchido aparece embaixo (só o dia escolhido).
   async function atualizarPeriodosDoDia(childId, data){
     const post = currentPostsCache.find(p => p.data === data && p.child_id === childId);
@@ -3683,8 +3334,6 @@
     const vis = (id, mostrar) => { const e = document.getElementById(id); if(e) e.style.display = mostrar ? '' : 'none'; };
     const fm = !!(post && post.manha), ft = !!(post && post.tarde), fr = !!(post && post.reforco);
     vis('cardManha', editando || !fm); vis('cardTarde', editando || !ft); vis('cardReforco', editando || !fr);
-    const meds = await loadMedicamentosDados(childId, data);
-    const ml = document.getElementById('medDiaLista'); if(ml) ml.innerHTML = medsDiaHtml(meds, true);
     const resumo = document.getElementById('rotinaDiaResumo'); if(!resumo) return;
     if(!post){ resumo.innerHTML = ''; return; }
     const child = minhasCriancasProf.find(c => c.id === childId) || {};
@@ -3781,8 +3430,8 @@
   async function recarregarHistoricoProf(childId){
     const hs = document.getElementById('profHistSection'); if(!hs) return;
     const child = children.find(c => c.id === childId); if(!child) return;
-    const [presencas, faltas, meds] = await Promise.all([loadPresencasCrianca(childId), loadFaltasTodas(childId), loadMedicamentosDados(childId)]);
-    hs.innerHTML = renderPostForm(child, currentPostsCache, { parte: 'historico', presencas, faltas, meds });
+    const [presencas, faltas] = await Promise.all([loadPresencasCrianca(childId), loadFaltasTodas(childId)]);
+    hs.innerHTML = renderPostForm(child, currentPostsCache, { parte: 'historico', presencas, faltas });
   }
 
   // ===== Menu FALTAS da professora(o): chamada, avisos dos pais e frequência =====
@@ -3974,8 +3623,6 @@
     const presencasC = await loadPresencasCrianca(id);
     const faltasC = await loadFaltasTodas(id);
     const recados = await loadRecados(id);
-    const medicamentos = await loadMedicamentos(id);
-    for(const med of medicamentos){ med._registros = await loadRegistros(med.id); }
     const child = children.find(c => c.id === id);
     let familiasHtml = '';
     try{
@@ -3986,16 +3633,9 @@
         ${fam.length ? fam.map(r => `<div class="adm-child-meta" style="margin-bottom:8px;"><b style="color:var(--ink);">${esc(r.nome)}</b> (${esc(rotuloParentesco(r.parentesco))}) — ${celularHtml(r.celular)}</div>`).join('') : '<div class="adm-empty">Nenhum responsável cadastrado ainda.</div>'}
       </div>`;
     }catch(e){}
-    window.__medsAutorizadosProf = medicamentos.filter(m => m.ativo);
-    const medsDiaC = await loadMedicamentosDados(id);
     const hs = document.getElementById('profHistSection');
-    if(hs) hs.innerHTML = renderPostForm(child, posts, { parte: 'historico', presencas: presencasC, faltas: faltasC, meds: medsDiaC });
-    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts, { parte: 'nova', presencas: presencasC, faltas: faltasC, medicamentos: medicamentos.filter(m => m.ativo) }) + familiasHtml + `
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
-        <p class="adm-child-meta" style="margin-bottom:10px;">Remédios que a família autorizou no app. Para anotar um remédio dado hoje, use o cartão <b>💊 Medicamento dado neste dia</b>, em Nova rotina.</p>
-        ${renderMedicamentosList(medicamentos, { allowRegistrar: false, vazio: 'Nenhum medicamento autorizado pela família.' })}
-      </div>
+    if(hs) hs.innerHTML = renderPostForm(child, posts, { parte: 'historico', presencas: presencasC, faltas: faltasC });
+    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts, { parte: 'nova', presencas: presencasC, faltas: faltasC }) + familiasHtml + `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Foto para a família de ${esc(child.nome)}</h4>
         <p class="adm-child-meta" style="margin-bottom:14px;">Aparece como novidade só pra essa família, na Área dos Pais.</p>
@@ -4426,7 +4066,7 @@
     navRegistrar('adm:home', () => mostrarTilesAdmin());
     const appA = document.getElementById('adminApp');
     if(appA){ appA.classList.remove('tela-secao'); appA.classList.add('tela-inicial'); }
-    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema','Medicamentos'].forEach(s => { const b = document.getElementById('nav'+s); if(b) b.classList.remove('active'); });
+    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => { const b = document.getElementById('nav'+s); if(b) b.classList.remove('active'); });
     recadoAdminAberto = null;
     atualizarSelosAdmin();
     rolarAoTopo();
@@ -4513,10 +4153,10 @@
     rolarAoTopo();
     adminSection = section;
     marcarSecaoVistaAdmin(section);
-    ['Overview','Children','Teachers','Faltas','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Exclusoes','ProfEx','Tema','Medicamentos'].forEach(s => {
+    ['Overview','Children','Teachers','Faltas','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Exclusoes','ProfEx','Tema'].forEach(s => {
       const bt = document.getElementById('nav'+s); if(bt) bt.classList.remove('active');
     });
-    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', faltas:'navFaltas', exclusoes:'navExclusoes', medicamentos:'navMedicamentos', agenda:'navAgenda', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
+    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', faltas:'navFaltas', exclusoes:'navExclusoes', agenda:'navAgenda', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
     document.getElementById(map[section]).classList.add('active');
     // no celular o menu fica em cima e o conteúdo embaixo: ao tocar num quadrado, leva até o conteúdo
     if(rolar && window.matchMedia('(max-width:860px)').matches){ const m = document.getElementById('adminMain'); if(m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -4527,10 +4167,6 @@
     else if(section === 'faltas'){
       document.getElementById('adminMain').innerHTML = `<h2>Faltas e presença</h2><p class="adm-lead">Chamada, avisos dos pais e frequência de todas as turmas. As professoras(es) também fazem a chamada da turma delas; aqui você acompanha tudo.</p><div id="faltasProfBox"></div>`;
       carregarFaltasProf('admin');
-    }
-    else if(section === 'medicamentos'){
-      document.getElementById('adminMain').innerHTML = `<h2>Medicamentos</h2><p class="adm-lead">Remédios autorizados pelas famílias e o histórico do que foi dado, de todas as turmas.</p><div id="profMedBox"></div>`;
-      carregarMedicamentosPainel('admin');
     }
     else if(section === 'exclusoes') renderExclusoesAsync();
     else if(section === 'agenda') carregarAgenda('admin');
@@ -4695,13 +4331,13 @@
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Relatório da escola (bonito, pra ler)</h4>
-        <p class="adm-child-meta" style="margin-bottom:14px;">Gera um PDF organizado por turma e criança, com rotina, fotos, faltas e medicamentos — bom pra arquivo, impressão ou entregar pra alguém.</p>
+        <p class="adm-child-meta" style="margin-bottom:14px;">Gera um PDF organizado por turma e criança, com rotina, fotos e faltas — bom pra arquivo, impressão ou entregar pra alguém.</p>
         <button class="btn btn-sun btn-sm" id="exportPdfBtn" onclick="exportarRelatorioEscolaCompleto()">📄 Exportar relatório completo (PDF)</button>
         <p class="adm-child-meta" id="exportPdfStatus" style="margin-top:10px;"></p>
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Backup técnico (bruto, pra sistema)</h4>
-        <p class="adm-child-meta" style="margin-bottom:14px;">Baixa um arquivo .json com todos os dados crus da escola (crianças, professoras(es), rotinas, recados, faltas, medicamentos etc.) — útil como backup de verdade ou pra atender um pedido de dados conforme a LGPD. Não é pra leitura, é pra guardar.</p>
+        <p class="adm-child-meta" style="margin-bottom:14px;">Baixa um arquivo .json com todos os dados crus da escola (crianças, professoras(es), rotinas, recados, faltas etc.) — útil como backup de verdade ou pra atender um pedido de dados conforme a LGPD. Não é pra leitura, é pra guardar.</p>
         <button class="btn btn-ghost btn-sm" id="exportBtn" onclick="exportarTudo()">Baixar backup completo (.json)</button>
         <p class="adm-child-meta" id="exportStatus" style="margin-top:10px;"></p>
       </div>
@@ -5111,14 +4747,7 @@
     setAdminSection(adminSection);
   }
 
-  async function marcarSaidaCrianca(id){
-    const dataSaida = prompt('Data de saída da criança (AAAA-MM-DD):', new Date().toISOString().slice(0,10));
-    if(!dataSaida) return;
-    const { error } = await sb.from('children').update({ status: 'egressa', data_saida: dataSaida }).eq('id', id);
-    if(error){ alert('Erro: ' + error.message); return; }
-    selectChild(id);
-  }
-
+  
   async function desfazerSaidaCrianca(id){
     const { error } = await sb.from('children').update({ status: 'ativa', data_saida: null }).eq('id', id);
     if(error){ alert('Erro: ' + error.message); return; }
@@ -5126,8 +4755,7 @@
   }
 
 
-  async function removeChild(id){ return apagarCriancaDeVez(id); }
-
+  
   const OPT = {
     comer3: ['Comeu tudo','Comeu metade','Não quis'],
     evacuacao: ['Não','Sim – 1 vez','Sim – 2 vezes','Sim – 3 vezes'],
@@ -5220,14 +4848,13 @@
     currentPostsCache = posts;
     const presencasC = await loadPresencasCrianca(id);
     const faltasC = await loadFaltasTodas(id);
-    const medsDiaC = await loadMedicamentosDados(id);
     const recados = await loadRecados(id);
     const vinculos = await loadVinculosPais(id);
     const convites = await loadConvitesCrianca(id);
     const child = children.find(c => c.id === id);
     const vinculosList = renderResponsaveisLista(vinculos);
 
-    document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC, meds: medsDiaC }) + renderConvitesCrianca(child, convites) + `
+    document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC }) + renderConvitesCrianca(child, convites) + `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Pessoas com acesso</h4>
         <p class="adm-child-meta" style="margin-bottom:14px;">Quem já usou um código aparece aqui. Se alguém escolheu o código errado, corrija no seletor "Quem é".</p>
@@ -5728,7 +5355,6 @@
       <div id="rotinaFormsWrap" style="display:none;">${ehReforco
         ? `<div id="cardReforco">${renderReforcoCard(child)}</div>`
         : `${periodo !== 'tarde' ? `<div id="cardManha">${renderManhaCard(child)}</div>` : ''}${periodo !== 'manha' ? `<div id="cardTarde">${renderTardeCard(child)}</div>` : ''}`}
-        ${medCardHtml(child, (opcoes && opcoes.medicamentos) || [])}
       </div>
       <div id="rotinaDiaResumo"></div>
       ${(setTimeout(() => atualizarPresencaRotina(child.id), 0), '')}`}
