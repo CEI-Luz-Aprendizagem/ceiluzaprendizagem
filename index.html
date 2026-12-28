@@ -283,15 +283,6 @@
     font-size:14px; color:#7A4A12; max-width:760px;
   }
 
-  /* ===== DEPOIMENTOS ===== */
-  .test-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
-  .test-card{background:#fff; border:1px solid var(--line); border-radius:20px; padding:26px;}
-  .test-card p{font-size:14.5px; color:var(--ink-soft); line-height:1.6; font-style:italic;}
-  .test-who{display:flex;align-items:center;gap:12px;margin-top:18px;}
-  .avatar{width:38px;height:38px;border-radius:50%;flex:none;}
-  .test-who b{display:block;font-size:14px;font-family:'Fredoka';}
-  .test-who span{font-size:12.5px;color:var(--ink-soft);}
-
   /* ===== VAGAS / CONTATO ===== */
   .contact{background:var(--sky); border-radius:36px;}
   .contact .wrap{padding:76px 28px;}
@@ -612,14 +603,14 @@
   .lc-txt small{font-size:15px;color:#7a6a58;}
   .lc-seta{font-size:30px;color:#b5a48e;}
   .ficha-topo{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
-  .ficha-abas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+  .ficha-abas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;}
   .ficha-abas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:2px solid #EADFCF;background:#fff;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;color:#3a2e22;}
   .ficha-abas button span{font-size:24px;}
   .ficha-abas button.ativa{background:var(--sun);border-color:var(--sun);color:#fff;}
   .ficha-linha{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #F0E6D8;font-size:17px;flex-wrap:wrap;}
   .ficha-linha span{color:#7a6a58;}
   .ficha-linha b{text-align:right;font-weight:700;}
-  @media(max-width:560px){ .ficha-abas{grid-template-columns:repeat(2,1fr);} .crianca-tela h2{font-size:26px;} }
+  @media(max-width:700px){ .ficha-abas{grid-template-columns:repeat(2,1fr);} .crianca-tela h2{font-size:26px;} }
   .ficha-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
   .ficha-acoes .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px !important;font-size:17px;font-weight:700;border-radius:16px;}
   .ficha-acoes .btn span{font-size:28px;}
@@ -699,12 +690,28 @@
     .hero-visual{order:-1;}
     .feat-grid{grid-template-columns:repeat(2,1fr);}
     .gallery-grid{grid-template-columns:repeat(2,1fr);}
-    .test-grid{grid-template-columns:1fr;}
     .foot-top{grid-template-columns:1fr 1fr;}
     .nav-links{display:none;}
     .menu-toggle{display:block;}
     .hero h1{font-size:38px;}
   }
+
+  /* ===== Letras maiores no site público ===== */
+  .brand-name{font-size:20px;} .brand-name small{font-size:12px;}
+  .nav-links{font-size:18px;}
+  .eyebrow{font-size:15px;}
+  .hero h1{font-size:60px;}
+  .hero p.lead{font-size:22px; max-width:540px;}
+  .hero-stats div b{font-size:30px;} .hero-stats div span{font-size:16px;}
+  .sec-head h2{font-size:44px;} .sec-head p{font-size:20px;}
+  .pill-list b{font-size:19px;} .pill-list span{font-size:17px;}
+  .feat-card h4{font-size:21px;} .feat-card p{font-size:17.5px;}
+  .steps b{font-size:20px;} .steps span{font-size:18px;}
+  .gallery-note{font-size:17px;}
+  .contact-info h2{font-size:38px;} .contact-info p{font-size:19px;}
+  .about-grid p, .portal-grid p{font-size:18px;}
+  @media(max-width:980px){ .hero h1{font-size:42px;} .sec-head h2{font-size:34px;} }
+  @media(max-width:520px){ .brand{gap:8px;} .brand svg{width:34px;height:34px;flex:none;} .brand-name{font-size:14px;} .nav-actions{gap:8px;} .brand-name small{font-size:10px;} .nav-actions .btn, .nav-actions a, .nav-actions button{white-space:nowrap; font-size:14px; padding:10px 14px;} }
 
   /* ===== Recados em balões e grade de fotos ===== */
   .conv{display:flex; flex-direction:column; gap:10px;}
@@ -909,7 +916,7 @@
       </div>
       <div class="feat-card">
         <div class="feat-icon icon-orange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2" stroke="#E2691B" stroke-width="2"/><circle cx="12" cy="13" r="3.5" stroke="#E2691B" stroke-width="2"/><path d="M8 6 L9.5 3.5 H14.5 L16 6" stroke="#E2691B" stroke-width="2"/></svg></div>
-        <h4>Fotos e vídeos</h4>
+        <h4>Fotos</h4>
         <p>Mural exclusivo com os registros das atividades e momentos da turma do seu filho.</p>
       </div>
       <div class="feat-card">
@@ -933,11 +940,6 @@
         <p>Os pais informam ausências e motivos diretamente pela área exclusiva.</p>
       </div>
       <div class="feat-card">
-        <div class="feat-icon icon-orange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 4 H16 L20 8 V20 H4 Z" stroke="#E2691B" stroke-width="2" stroke-linejoin="round"/><path d="M8 12 H16 M8 16 H13" stroke="#E2691B" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <h4>Tarefas e atividades</h4>
-        <p>Tarefas enviadas para casa e propostas de continuidade do aprendizado.</p>
-      </div>
-      <div class="feat-card">
         <div class="feat-icon icon-green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M21 11 A9 9 0 1 1 12 3" stroke="#2E7D53" stroke-width="2" stroke-linecap="round"/><path d="M15 3 H21 V9" stroke="#2E7D53" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <h4>Mensagens diretas</h4>
         <p>Canal direto entre a família e a professora(o) responsável pela turma.</p>
@@ -958,7 +960,7 @@
             <p style="margin-bottom:30px;">Cada família recebe um acesso individual — nunca um grupo compartilhado. Só é possível ver as fotos e atividades do próprio filho.</p>
             <ol class="steps">
               <li><div><b>Matrícula confirmada</b><span>Na matrícula, a secretaria cadastra a criança e gera login e senha exclusivos para o responsável.</span></div></li>
-              <li><div><b>A escola publica o dia a dia</b><span>A administração posta fotos, rotina, tarefas e comunicados de cada turma e criança.</span></div></li>
+              <li><div><b>A escola publica o dia a dia</b><span>A administração posta fotos, rotina e comunicados de cada turma e criança.</span></div></li>
               <li><div><b>A família acompanha em tempo real</b><span>Os pais entram com o login recebido e veem apenas o conteúdo do próprio filho.</span></div></li>
             </ol>
             <button class="btn btn-sun" style="margin-top:30px;" onclick="openParentModal()">Acessar Área dos Pais</button>
@@ -1023,41 +1025,7 @@
     </div>
     <div class="gallery-note">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex:none;"><circle cx="12" cy="12" r="9" stroke="#7A4A12" stroke-width="1.8"/><path d="M12 8 V13 M12 16 H12.01" stroke="#7A4A12" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Mais fotos e vídeos da estrutura estão disponíveis no Instagram da escola. As imagens das crianças ficam restritas à Área dos Pais, por privacidade.</span>
-    </div>
-  </div>
-</section>
-
-<!-- ===== DEPOIMENTOS ===== -->
-<section style="background:var(--cream-deep);">
-  <div class="wrap">
-    <div class="sec-head center">
-      <div class="eyebrow" style="margin-left:auto;margin-right:auto;">Depoimentos</div>
-      <h2>O que as famílias dizem</h2>
-      <p>Exemplos de texto — substitua pelos depoimentos reais dos pais quando estiver tudo pronto.</p>
-    </div>
-    <div class="test-grid">
-      <div class="test-card">
-        <p>"Acompanho tudo pelo celular, sei exatamente como foi o dia da minha filha antes mesmo de buscá-la."</p>
-        <div class="test-who">
-          <svg class="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#BFEAF5"/></svg>
-          <div><b>Nome do responsável</b><span>Mãe de aluna, Turma Jardim I</span></div>
-        </div>
-      </div>
-      <div class="test-card">
-        <p>"A comunicação da escola é muito mais organizada do que os grupos de WhatsApp que usávamos antes."</p>
-        <div class="test-who">
-          <svg class="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#FBE3C4"/></svg>
-          <div><b>Nome do responsável</b><span>Pai de aluno, Berçário</span></div>
-        </div>
-      </div>
-      <div class="test-card">
-        <p>"Me sinto segura sabendo que só eu tenho acesso às fotos e à agenda do meu filho."</p>
-        <div class="test-who">
-          <svg class="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#DCEFE3"/></svg>
-          <div><b>Nome do responsável</b><span>Mãe de aluno, Pré II</span></div>
-        </div>
-      </div>
+      <span>Mais fotos da estrutura estão disponíveis no Instagram da escola. As imagens das crianças ficam restritas à Área dos Pais, por privacidade.</span>
     </div>
   </div>
 </section>
@@ -1898,7 +1866,7 @@
     if(nome === 'agenda') carregarAgenda('prof');
     if(nome === 'cardapio') carregarAgenda('prof', 'cardapio', 'profCardapioBox');
     if(nome === 'faltas') carregarFaltasProf('prof');
-    if(nome === 'dados') carregarDadosProf();
+    if(nome === 'dados'){ dadosProfAba = 'dados'; carregarDadosProf(); }
     if(nome === 'ficha') renderFichaProf();
   }
   // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
@@ -3340,22 +3308,38 @@
   function abrirInstagram(){ abrirNoNavegador(INSTAGRAM_URL); }
 
   // ===== Professora(o): Meus dados (contato + senha) =====
+  let dadosProfAba = 'dados';
+  function trocarAbaDadosProf(a){ dadosProfAba = a; carregarDadosProf(); }
   async function carregarDadosProf(){
     const box = document.getElementById('profDadosBox'); if(!box) return;
     box.innerHTML = '<div class="adm-card"><div class="adm-empty">Carregando...</div></div>';
     const { contato } = await carregarMeuContato();
     let email = '';
     try{ const { data } = await sb.auth.getUser(); email = (data && data.user && data.user.email) || ''; }catch(e){}
-    box.innerHTML = `
+    const abasHtml = `<div class="ficha-abas" style="grid-template-columns:repeat(2,1fr);">
+      <button type="button" class="${dadosProfAba === 'dados' ? 'ativa' : ''}" onclick="trocarAbaDadosProf('dados')"><span>👤</span>Dados</button>
+      <button type="button" class="${dadosProfAba === 'alunos' ? 'ativa' : ''}" onclick="trocarAbaDadosProf('alunos')"><span>👶</span>Alunos</button></div>`;
+    const turmasProf = (professoraAtual && professoraAtual.turmas) || [];
+    if(dadosProfAba === 'alunos'){
+      box.innerHTML = '<div class="crianca-tela">' + abasHtml + (turmasProf.length ? turmasProf.map(tu => {
+        const lista = minhasCriancasProf.filter(c => c.turma === tu).sort((a, b) => a.nome.localeCompare(b.nome));
+        return `<h3 class="tela-sub">Turma ${esc(tu)} <span class="tela-contagem">(${lista.length})</span></h3>` + (lista.length
+          ? lista.map(c => `<button type="button" class="lista-crianca" onclick="abrirFichaProf('${c.id}')"><span class="lc-avatar">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span><span class="lc-txt"><b>${esc(c.nome)}</b><small>${esc(rotuloModalidade(c))}</small></span><span class="lc-seta">›</span></button>`).join('')
+          : '<div class="adm-empty" style="font-size:17px;">Nenhuma criança nesta turma ainda.</div>');
+      }).join('') : '<div class="adm-empty" style="font-size:17px;">Você ainda não tem turma. Fale com a administração.</div>') + '</div>';
+      return;
+    }
+    box.innerHTML = '<div class="crianca-tela">' + abasHtml + `
       <div class="adm-card">
         <h4 style="font-size:19px;margin-bottom:10px;">👤 Meus dados</h4>
+        <div class="adm-child-meta" style="font-size:16px;margin-bottom:6px;"><b>Turma${turmasProf.length > 1 ? 's' : ''} sob sua responsabilidade:</b> ${esc(turmasProf.join(', ') || '—')}</div>
         <div class="adm-child-meta" style="font-size:16px;margin-bottom:6px;"><b>Nome:</b> ${contato ? esc(contato.nome_completo) : '—'}</div>
         <div class="adm-child-meta" style="font-size:16px;margin-bottom:6px;"><b>Celular:</b> ${contato && contato.celular ? esc(formatarCelular(contato.celular)) : '—'}</div>
         <div class="adm-child-meta" style="font-size:16px;margin-bottom:14px;"><b>E-mail de acesso:</b> ${esc(email || '—')}</div>
         <p class="adm-child-meta" style="margin-bottom:14px;">A escola usa seu contato só para falar com você: avisos e urgências.</p>
         <button class="btn btn-sun" style="width:100%;min-height:52px;font-size:17px;margin-bottom:10px;" onclick="abrirContato(() => renderProfDashboardAsync())">✏️ Atualizar meu contato</button>
         <button class="btn btn-ghost" style="width:100%;min-height:52px;font-size:17px;" onclick="abrirRedefinirSenha()">🔒 Alterar senha</button>
-      </div>`;
+      </div></div>`;
   }
 
   // Depois de publicar um período, ele some do formulário e o que foi preenchido aparece embaixo (só o dia escolhido).
@@ -4941,7 +4925,7 @@
     const id = selectedChildId;
     const child = children.find(c => c.id === id);
     if(!child){ abrirListaCriancas(); return; }
-    const abas = [['dados','📋','Dados e acessos'],['rotina','📒','Rotina e faltas'],['recados','💬','Recados'],['fotos','📷','Fotos']];
+    const abas = [['dados','📋','Dados e acessos'],['prof','👩‍🏫','Professor(a)'],['rotina','📒','Rotina e faltas'],['recados','💬','Recados'],['fotos','📷','Fotos']];
     const arquivada = child.status === 'egressa';
     document.getElementById('adminMain').innerHTML = `
       <div class="crianca-tela">
@@ -4980,6 +4964,17 @@
           ${renderResponsaveisLista(vinculos)}
         </div>
         ${renderConvitesCrianca(child, convites)}`;
+    } else if(fichaAba === 'prof'){
+      await loadTeachers();
+      const profs = teachers.filter(t => (t.turmas || []).includes(child.turma));
+      html = `<div class="adm-card">
+        <h4>👩‍🏫 Professor(a) responsável</h4>
+        <div class="ficha-linha"><span>Turma da criança</span><b>${esc(child.turma)}</b></div>
+        ${profs.length ? profs.map(t => `<div class="adm-child-row" style="flex-wrap:wrap;gap:10px;"><div>
+            <div class="adm-child-name">${esc(t.nome)}</div>
+            <div class="adm-child-meta">Turmas: ${esc((t.turmas || []).join(', '))}</div>
+          </div></div>`).join('') : '<div class="adm-empty" style="font-size:17px;">Nenhum professor(a) cadastrado para a turma ' + esc(child.turma) + '. Cadastre ou ajuste no menu Professoras(es).</div>'}
+      </div>`;
     } else if(fichaAba === 'rotina'){
       const posts = await loadPosts(id);
       for(const p of posts){ p._url = await fotoUrl(p.foto_url); }
