@@ -453,6 +453,7 @@
   .fv-corpo img{max-width:100%; max-height:70vh; border-radius:14px; object-fit:contain; background:#111;}
   .fv-leg{color:#fff; font-size:16px; text-align:center; font-weight:700;}
   .fv-baixar{min-height:52px; font-size:17px; padding:0 30px; width:min(100%,360px); justify-content:center;}
+  .med-dia{background:#F3FAFC; border:1.5px solid #BFEAF5; border-radius:14px; padding:6px 12px 10px; margin:10px 0;} .med-dia-item{padding:8px 0; border-bottom:1px dashed #BFEAF5;} .med-dia-item:last-child{border-bottom:none;}
   .pres-chip{display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:5px 12px; font-size:13.5px; font-weight:800; font-family:'Nunito',sans-serif;}
   .pres-chip.ok{background:#E2F5E6; color:#1F6B34;} .pres-chip.falta{background:#FDE3E0; color:#A12B22;} .pres-chip.neutro{background:#EEF1F3; color:#4A5D6B;}
   .pres-botoes{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;} .pres-botoes .btn{flex:1 1 140px; justify-content:center; min-height:48px;}
@@ -2472,6 +2473,7 @@
     parentPostsCache = posts;
     parentPresencasCache = await loadPresencasCrianca(child.id);
     parentFaltasCache = await loadFaltasTodas(child.id);
+    parentMedsCache = await loadMedicamentosDados(child.id);
     const hoje = new Date().toISOString().slice(0,10);
     const dataInicial = posts.some(p => p.data === hoje) ? hoje : (posts.length ? posts[posts.length-1].data : hoje);
 
@@ -2841,6 +2843,7 @@
   let parentPostsCache = [];
   let parentPresencasCache = [];
   let parentFaltasCache = [];
+  let parentMedsCache = [];
   function renderParentDayView(data){
     const post = parentPostsCache.find(p => p.data === data);
     const pres = parentPresencasCache.find(r => r.data === data);
@@ -2848,10 +2851,10 @@
     const nomeF = filho ? filho.nome : 'A criança';
     const chip = pres ? `<div style="margin:0 0 8px;"><span class="pres-chip ${pres.presente ? 'ok' : 'falta'}">${pres.presente ? '✅ Presente' : '❌ Faltou'}</span></div>` : '';
     document.getElementById('parentDayView').innerHTML = post
-      ? chip + renderPostCard(post) + `<button class="btn btn-ghost btn-sm" style="margin-top:-8px;margin-bottom:14px;" onclick="imprimirRotina('${data}')">🖨️ Salvar / imprimir em PDF</button>`
+      ? chip + renderPostCard(post) + medsDiaHtml(parentMedsCache.filter(m => m.data === data), false) + `<button class="btn btn-ghost btn-sm" style="margin-top:-8px;margin-bottom:14px;" onclick="imprimirRotina('${data}')">🖨️ Salvar / imprimir em PDF</button>`
       : (pres && !pres.presente
           ? cardFaltaHtml(nomeF, pres, parentFaltasCache.find(f => f.data === data))
-          : `${chip}<div class="adm-empty">Ainda não há rotina publicada para esse dia.</div>`);
+          : `${chip}<div class="adm-empty">Ainda não há rotina publicada para esse dia.</div>${medsDiaHtml(parentMedsCache.filter(m => m.data === data), false)}`);
   }
 
   function imprimirRotina(data){
@@ -3431,14 +3434,14 @@
     </div>`;
   }
   // Histórico escolar: rotinas publicadas + dias de presença/falta, do mais novo pro mais antigo.
-  function linhaDoTempoHtml(child, posts, presencas, faltasPais, leitura){
+  function linhaDoTempoHtml(child, posts, presencas, faltasPais, leitura, meds){
     const pmap = {}; (presencas || []).forEach(r => { pmap[r.data] = r; });
     const fmap = {}; (faltasPais || []).forEach(f => { fmap[f.data] = f; });
     const itens = [];
     posts.forEach(p => {
       const r = pmap[p.data];
       const chip = r ? (r.presente ? '<span class="pres-chip ok">✅ Presente</span>' : '<span class="pres-chip falta">❌ Dia marcado como falta</span>') : '';
-      itens.push({ data: p.data, html: (chip ? `<div style="margin:0 0 6px;">${chip}</div>` : '') + renderPostCard(p, { allowEdit: !leitura }) });
+      itens.push({ data: p.data, html: (chip ? `<div style="margin:0 0 6px;">${chip}</div>` : '') + renderPostCard(p, { allowEdit: !leitura }) + medsDiaHtml((meds || []).filter(m => m.data === p.data), false) });
     });
     (presencas || []).forEach(r => {
       if(posts.some(p => p.data === r.data)) return;
@@ -3457,6 +3460,111 @@
     </div>` : '';
     return renderResumoPresenca(presencas) + barra + (itens.length ? itens.map(i => i.html).join('') : vazio);
   }
+  // ----- Medicamento dado no dia -----
+  async function loadMedicamentosDados(childId, data){
+    let q = sb.from('medicamento_dados').select('*').eq('child_id', childId);
+    if(data) q = q.eq('data', data);
+    const { data: r, error } = await q.order('data', { ascending:false }).limit(400);
+    return error ? [] : (r || []);
+  }
+  function medsDiaHtml(lista, podeApagar){
+    if(!lista || !lista.length) return '';
+    return `<div class="med-dia"><div class="adm-child-meta" style="margin:10px 0 4px;"><b>💊 Medicamentos dados neste dia</b></div>
+      ${lista.slice().sort((a, b) => (a.hora || '') < (b.hora || '') ? -1 : 1).map(m => `
+        <div class="med-dia-item">
+          <div><b>${m.hora ? esc(m.hora) + ' — ' : ''}${esc(m.nome)}</b>${m.dosagem ? ' · ' + esc(m.dosagem) : ''}${m.motivo ? ' · ' + esc(m.motivo) : ''}</div>
+          <div class="adm-child-meta">Família avisada: ${esc(m.contato_familia || '—')}${m.autor_nome ? ' · por ' + esc(m.autor_nome) : ''}${m.observacao ? ' · ' + esc(m.observacao) : ''}</div>
+          ${podeApagar ? `<button type="button" class="btn btn-ghost btn-sm" onclick="apagarMedicamentoDia('${m.id}','${m.child_id}')">🗑️ Apagar</button>` : ''}
+        </div>`).join('')}</div>`;
+  }
+  function medCardHtml(child, medsAutorizados){
+    const agora = new Date().toTimeString().slice(0,5);
+    return `<div class="adm-card" id="medDiaCard">
+      <h4 style="font-size:15px;margin-bottom:4px;">💊 Medicamento dado neste dia</h4>
+      <p class="adm-child-meta" style="margin-bottom:10px;">Antes de dar qualquer remédio, <b>fale com a família</b> e anote abaixo. Fica no histórico do dia e a família vê.</p>
+      <div id="medDiaLista"></div>
+      <label>Medicamento</label>
+      <select id="mdSel" onchange="mdSelecionou()">
+        <option value="">Escolha um já autorizado ou digite abaixo</option>
+        ${(medsAutorizados || []).map(m => `<option value="${m.id}">${esc(m.nome)}${m.dosagem ? ' — ' + esc(m.dosagem) : ''}</option>`).join('')}
+        <option value="outro">Outro (digitar o nome)</option>
+      </select>
+      <input type="text" id="mdNome" placeholder="Nome do medicamento">
+      <div class="adm-grid2">
+        <div><label>Dose</label><input type="text" id="mdDose" placeholder="Ex: 5 ml"></div>
+        <div><label>Horário</label><input type="time" id="mdHora" value="${agora}"></div>
+      </div>
+      <label>Motivo (opcional)</label>
+      <input type="text" id="mdMotivo" placeholder="Ex: febre de 38,5°C">
+      <label>Com quem da família você falou, e como?</label>
+      <input type="text" id="mdContato" placeholder="Ex: Maria (mãe), por telefone">
+      <label>Observação (opcional)</label>
+      <input type="text" id="mdObs" placeholder="Ex: aceitou bem">
+      <button type="button" class="btn btn-sun" onclick="registrarMedicamentoDia('${child.id}')">Registrar medicamento</button>
+    </div>`;
+  }
+  function mdSelecionou(){
+    const v = document.getElementById('mdSel').value;
+    const nome = document.getElementById('mdNome'), dose = document.getElementById('mdDose');
+    const m = (window.__medsAutorizadosProf || []).find(x => x.id === v);
+    if(m){ nome.value = m.nome; dose.value = m.dosagem || ''; nome.readOnly = true; }
+    else { nome.readOnly = false; if(v === 'outro'){ nome.value = ''; nome.focus(); } }
+  }
+  async function registrarMedicamentoDia(childId){
+    const inp = document.getElementById('presData');
+    const data = inp ? inp.value : hojeISO();
+    const nome = document.getElementById('mdNome').value.trim();
+    const contato = document.getElementById('mdContato').value.trim();
+    if(!nome){ alert('Escolha ou digite o nome do medicamento.'); return; }
+    if(!contato){ alert('Anote com quem da família você falou antes de dar o remédio.'); return; }
+    const medId = document.getElementById('mdSel').value;
+    const row = {
+      child_id: childId, data, nome,
+      dosagem: document.getElementById('mdDose').value.trim() || null,
+      hora: document.getElementById('mdHora').value || null,
+      motivo: document.getElementById('mdMotivo').value.trim() || null,
+      contato_familia: contato,
+      observacao: document.getElementById('mdObs').value.trim() || null,
+      autor_nome: nomeProfessoraAtual()
+    };
+    if(medId && medId !== 'outro') row.medicamento_id = medId;
+    const { error } = await sb.from('medicamento_dados').insert(row);
+    if(error){ alert('Não consegui registrar: ' + (/medicamento_dados|schema cache|does not exist/i.test(error.message || '') ? 'falta rodar o arquivo novo-medicamento-dia.sql no Supabase.' : error.message)); return; }
+    if(row.medicamento_id){ try{ await sb.from('medicamento_registros').insert({ medicamento_id: row.medicamento_id, contato_familia: contato, observacao: row.observacao }); }catch(e){} }
+    ['mdNome','mdDose','mdMotivo','mdContato','mdObs'].forEach(i => { const e = document.getElementById(i); if(e){ e.value = ''; e.readOnly = false; } });
+    document.getElementById('mdSel').value = '';
+    await atualizarPeriodosDoDia(childId, data);
+    recarregarHistoricoProf(childId);
+  }
+  async function apagarMedicamentoDia(id, childId){
+    if(!confirm('Apagar este registro de medicamento? Não dá para desfazer.')) return;
+    const { data: ap, error } = await sb.from('medicamento_dados').delete().eq('id', id).select('id');
+    if(error || !(ap || []).length){ alert('Não foi possível apagar' + (error ? ': ' + error.message : '.')); return; }
+    const inp = document.getElementById('presData');
+    await atualizarPeriodosDoDia(childId, inp ? inp.value : hojeISO());
+    recarregarHistoricoProf(childId);
+  }
+  // Depois de publicar um período, ele some do formulário e o que foi preenchido aparece embaixo (só o dia escolhido).
+  async function atualizarPeriodosDoDia(childId, data){
+    const post = currentPostsCache.find(p => p.data === data && p.child_id === childId);
+    const editando = window.__editandoRotina === data;
+    const vis = (id, mostrar) => { const e = document.getElementById(id); if(e) e.style.display = mostrar ? '' : 'none'; };
+    const fm = !!(post && post.manha), ft = !!(post && post.tarde), fr = !!(post && post.reforco);
+    vis('cardManha', editando || !fm); vis('cardTarde', editando || !ft); vis('cardReforco', editando || !fr);
+    const meds = await loadMedicamentosDados(childId, data);
+    const ml = document.getElementById('medDiaLista'); if(ml) ml.innerHTML = medsDiaHtml(meds, true);
+    const resumo = document.getElementById('rotinaDiaResumo'); if(!resumo) return;
+    if(!post){ resumo.innerHTML = ''; return; }
+    const child = minhasCriancasProf.find(c => c.id === childId) || {};
+    const periodo = child.periodo || 'integral';
+    const completo = child.modalidade === 'reforco' ? fr : (periodo === 'manha' ? fm : periodo === 'tarde' ? ft : (fm && ft));
+    resumo.innerHTML = `<div class="adm-card" style="border-left:5px solid #4CAF68;">
+      <h4 style="font-size:15px;margin-bottom:4px;">📌 Já preenchido em ${dataBr(data)}</h4>
+      <p class="adm-child-meta" style="margin-bottom:10px;">${completo ? '✅ A rotina deste dia está completa.' : 'O que falta preencher aparece no formulário acima.'} Para mudar algo, toque em Editar. Para remover o dia, toque em Apagar.</p>
+      ${renderPostCard(post, { allowEdit: true })}
+    </div>`;
+  }
+
   // ----- Presença do dia dentro de "Nova rotina" -----
   async function atualizarPresencaRotina(childId){
     const inp = document.getElementById('presData');
@@ -3464,6 +3572,7 @@
     if(!inp || !est) return;
     const data = inp.value || hojeISO();
     window.__presSel = { id: childId, data };
+    if(window.__editandoRotina && window.__editandoRotina !== data) window.__editandoRotina = null;
     const child = minhasCriancasProf.find(c => c.id === childId) || children.find(c => c.id === childId) || { nome:'A criança' };
     const [row, aviso] = await Promise.all([presencaDoDia(childId, data), faltaAvisadaDoDia(childId, data)]);
     if(!document.getElementById('presData') || document.getElementById('presData').value !== data) return;
@@ -3492,6 +3601,7 @@
     const wrap = document.getElementById('rotinaFormsWrap'); if(wrap) wrap.style.display = abrir ? '' : 'none';
     const gm = document.getElementById('rotinaGateMsg'); if(gm) gm.innerHTML = abrir ? '' : msg;
     ['postDataM','postDataT','postDataR'].forEach(i => { const e = document.getElementById(i); if(e){ e.value = data; e.readOnly = true; } });
+    atualizarPeriodosDoDia(childId, data);
   }
   async function definirPresencaRotina(childId, presente){
     const inp = document.getElementById('presData');
@@ -3539,8 +3649,8 @@
   async function recarregarHistoricoProf(childId){
     const hs = document.getElementById('profHistSection'); if(!hs) return;
     const child = children.find(c => c.id === childId); if(!child) return;
-    const [presencas, faltas] = await Promise.all([loadPresencasCrianca(childId), loadFaltasTodas(childId)]);
-    hs.innerHTML = renderPostForm(child, currentPostsCache, { parte: 'historico', presencas, faltas });
+    const [presencas, faltas, meds] = await Promise.all([loadPresencasCrianca(childId), loadFaltasTodas(childId), loadMedicamentosDados(childId)]);
+    hs.innerHTML = renderPostForm(child, currentPostsCache, { parte: 'historico', presencas, faltas, meds });
   }
 
   // ===== Menu FALTAS da professora(o): chamada, avisos dos pais e frequência =====
@@ -3744,13 +3854,15 @@
         ${fam.length ? fam.map(r => `<div class="adm-child-meta" style="margin-bottom:8px;"><b style="color:var(--ink);">${esc(r.nome)}</b> (${esc(rotuloParentesco(r.parentesco))}) — ${celularHtml(r.celular)}</div>`).join('') : '<div class="adm-empty">Nenhum responsável cadastrado ainda.</div>'}
       </div>`;
     }catch(e){}
+    window.__medsAutorizadosProf = medicamentos.filter(m => m.ativo);
+    const medsDiaC = await loadMedicamentosDados(id);
     const hs = document.getElementById('profHistSection');
-    if(hs) hs.innerHTML = renderPostForm(child, posts, { parte: 'historico', presencas: presencasC, faltas: faltasC });
-    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts, { parte: 'nova', presencas: presencasC, faltas: faltasC }) + familiasHtml + `
+    if(hs) hs.innerHTML = renderPostForm(child, posts, { parte: 'historico', presencas: presencasC, faltas: faltasC, meds: medsDiaC });
+    document.getElementById('profPostSection').innerHTML = renderPostForm(child, posts, { parte: 'nova', presencas: presencasC, faltas: faltasC, medicamentos: medicamentos.filter(m => m.ativo) }) + familiasHtml + `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:10px;">Medicamentos</h4>
-        <p class="adm-child-meta" style="margin-bottom:10px;">Antes de dar qualquer remédio, <b>fale com a família</b> (contato acima) e só medique depois da autorização.</p>
-        ${renderMedicamentosList(medicamentos, { allowRegistrar: true, vazio: 'Nenhum medicamento registrado.' })}
+        <p class="adm-child-meta" style="margin-bottom:10px;">Remédios que a família autorizou no app. Para anotar um remédio dado hoje, use o cartão <b>💊 Medicamento dado neste dia</b>, em Nova rotina.</p>
+        ${renderMedicamentosList(medicamentos, { allowRegistrar: false, vazio: 'Nenhum medicamento autorizado pela família.' })}
       </div>
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Foto para a família de ${esc(child.nome)}</h4>
@@ -3760,11 +3872,6 @@
         <label>Foto</label>
         <input type="file" id="profGalInput" accept="image/*">
         <button class="btn btn-sun" onclick="addGaleriaFotoProf('${child.id}')">Publicar foto</button>
-      </div>
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Recados da família de ${esc(child.nome)}</h4>
-        ${renderConversa(recados.slice(-3), { perspectiva: 'prof' })}
-        <button class="btn btn-sun btn-sm" style="margin-top:10px;" onclick="irParaConversaProf('${child.id}')">💬 Abrir a conversa e responder</button>
       </div>
     `;
   }
@@ -4923,6 +5030,7 @@
     const post = currentPostsCache.find(p => p.data === data);
     if(!post) return;
     if(document.getElementById('profApp')) abrirSecaoProf('rotina');
+    window.__editandoRotina = data;
     const pdIn = document.getElementById('presData'); if(pdIn){ pdIn.value = data; atualizarPresencaRotina(selectedChildId); }
     const m = post.manha || {}; const t = post.tarde || {};
     const dM = document.getElementById('postDataM'); if(dM) dM.value = data;
@@ -4976,13 +5084,14 @@
     currentPostsCache = posts;
     const presencasC = await loadPresencasCrianca(id);
     const faltasC = await loadFaltasTodas(id);
+    const medsDiaC = await loadMedicamentosDados(id);
     const recados = await loadRecados(id);
     const vinculos = await loadVinculosPais(id);
     const convites = await loadConvitesCrianca(id);
     const child = children.find(c => c.id === id);
     const vinculosList = renderResponsaveisLista(vinculos);
 
-    document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC }) + renderConvitesCrianca(child, convites) + `
+    document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC, meds: medsDiaC }) + renderConvitesCrianca(child, convites) + `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">Pessoas com acesso</h4>
         <p class="adm-child-meta" style="margin-bottom:14px;">Quem já usou um código aparece aqui. Se alguém escolheu o código errado, corrija no seletor "Quem é".</p>
@@ -5432,7 +5541,7 @@
   function renderPostForm(child, posts, opcoes){
     const leitura = !!(opcoes && opcoes.somenteLeitura);
     const parte = (opcoes && opcoes.parte) || 'tudo';
-    const postsHtml = linhaDoTempoHtml(child, posts, (opcoes && opcoes.presencas) || [], (opcoes && opcoes.faltas) || [], leitura);
+    const postsHtml = linhaDoTempoHtml(child, posts, (opcoes && opcoes.presencas) || [], (opcoes && opcoes.faltas) || [], leitura, (opcoes && opcoes.meds) || []);
     const periodo = child.periodo || 'integral';
     const ehReforco = child.modalidade === 'reforco';
     const periodoAviso = (periodo === 'integral' && !ehReforco && !leitura)
@@ -5481,8 +5590,11 @@
       </div>
       <div id="rotinaGateMsg"></div>
       <div id="rotinaFormsWrap" style="display:none;">${ehReforco
-        ? renderReforcoCard(child)
-        : `${periodo !== 'tarde' ? renderManhaCard(child) : ''}${periodo !== 'manha' ? renderTardeCard(child) : ''}`}</div>
+        ? `<div id="cardReforco">${renderReforcoCard(child)}</div>`
+        : `${periodo !== 'tarde' ? `<div id="cardManha">${renderManhaCard(child)}</div>` : ''}${periodo !== 'manha' ? `<div id="cardTarde">${renderTardeCard(child)}</div>` : ''}`}
+        ${medCardHtml(child, (opcoes && opcoes.medicamentos) || [])}
+      </div>
+      <div id="rotinaDiaResumo"></div>
       ${(setTimeout(() => atualizarPresencaRotina(child.id), 0), '')}`}
 
       ${parte === 'nova' ? '' : `<div class="adm-card">
@@ -5550,6 +5662,7 @@
     }
     const ok = await upsertPeriodo(childId, data, periodo, valores, foto);
     if(!ok) return;
+    window.__editandoRotina = null;
     if(document.getElementById('profPostSection')) selectChildProf(childId);
     else selectChild(childId);
   }
