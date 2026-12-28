@@ -3324,13 +3324,13 @@
 
   // ===== Atalhos: Instagram e site da escola (abrem em outra aba, sem sair do painel) =====
   // Abre um endereço no navegador do celular/computador (fora do aplicativo). O painel continua aberto e logado.
-  // Android (app instalado): usa um "intent", que o próprio Android entrega ao navegador padrão.
+  // Android (app instalado): usa um "intent" sem fixar o Chrome, para o Android abrir o navegador padrão do celular.
   // iPhone: o sistema não deixa um app instalado abrir o Safari direto; abre em nova janela do iPhone, que tem o botão "Abrir no Safari".
   function abrirNoNavegador(url){
     const instalado = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!APP_MODO;
     if(instalado && /android/i.test(navigator.userAgent)){
       const u = new URL(url);
-      window.location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=' + u.protocol.replace(':', '') + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      window.location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=' + u.protocol.replace(':', '') + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
       return;
     }
     const a = document.createElement('a');
