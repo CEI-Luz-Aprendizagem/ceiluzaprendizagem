@@ -1841,7 +1841,7 @@
   }
 
   // ===== Painel da professora(o): menu lateral e seções =====
-  const SECOES_PROF = { inicio: 'Início', faltas: 'Faltas', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
+  const SECOES_PROF = { inicio: 'Início', faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1870,6 +1870,7 @@
     if(nome === 'recados') carregarRecadosProf();
     if(nome === 'fotos') renderFotosProf();
     if(nome === 'agenda') carregarAgenda('prof');
+    if(nome === 'cardapio') carregarAgenda('prof', 'cardapio', 'profCardapioBox');
     if(nome === 'faltas') carregarFaltasProf();
   }
   // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
@@ -2487,7 +2488,17 @@
       </div>` : '';
 
     const { data: agendaDados } = await sb.from('agenda_itens').select('*').or('child_id.eq.' + child.id + ',turma.eq."' + child.turma + '"').order('created_at', { ascending: false }).limit(40);
-    const agendaItens = agendaDados || [];
+    const todosItens = agendaDados || [];
+    const agendaItens = todosItens.filter(i => (i.tipo || 'agenda') !== 'cardapio');
+    const cardapioItens = todosItens.filter(i => i.tipo === 'cardapio');
+    const cardapioKey = 'ceila_cardapio_vista_' + child.id;
+    const cardapioVisto = localStorage.getItem(cardapioKey);
+    const cardapioNovo = cardapioItens.filter(i => ehNovoDesde(i.created_at, cardapioVisto)).length;
+    const cardTurma = cardapioItens.filter(i => !i.child_id), cardIndiv = cardapioItens.filter(i => i.child_id);
+    const cardapioPaisHtml = (cardapioHtml ? cardapioHtml.replace('Cardápio da semana', 'Cardápio da escola') : '')
+      + (cardTurma.length ? `<div class="adm-card"><h4 style="font-size:17px;margin-bottom:10px;">🍽️ Cardápio da turma ${esc(child.turma)}</h4>${cardTurma.map(i => renderAgendaItem(i, { visto: cardapioVisto })).join('')}</div>` : '')
+      + (cardIndiv.length ? `<div class="adm-card"><h4 style="font-size:17px;margin-bottom:10px;">🥗 Cardápio de ${esc(child.nome)}</h4>${cardIndiv.map(i => renderAgendaItem(i, { visto: cardapioVisto })).join('')}</div>` : '')
+      || `<div class="adm-empty">A escola ainda não publicou o cardápio.</div>`;
     const agendaKey = 'ceila_agenda_vista_' + child.id;
     const agendaVista = localStorage.getItem(agendaKey);
     const agendaNova = agendaItens.filter(i => ehNovoDesde(i.created_at, agendaVista)).length;
@@ -2500,7 +2511,7 @@
     const rotinaVista = localStorage.getItem(rotinaKey);
     const rotinasNovas = posts.filter(p => ehNovoDesde(p.atualizado_em || p.created_at, rotinaVista)).length;
     const fotosInfo = await htmlFotosCrianca(child.id, { baixarTodas: true });
-    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey, recados: seenKey, rotina: rotinaKey };
+    chavesVistoPais = { fotos: fotosKey, agenda: agendaKey, recados: seenKey, rotina: rotinaKey, cardapio: cardapioKey };
     const fotosNovas = (fotosInfo.datas || []).filter(d => ehNovoDesde(d, fotosVistas)).length;
     const recadosNovos = recados.filter(r => ehNovoDesde(novidadeRecado(r), ultimoVisto)).length;
     const ABAS_PAIS = [
@@ -2510,6 +2521,7 @@
       ['fotos','📷','Fotos', fotosNovas],
       ['faltas','📅','Faltas', false],
       ['medicamentos','💊','Remédios', false],
+      ['cardapio','🍽️','Cardápio', cardapioNovo],
       ['agenda','🗓️','Agenda', agendaNova],
       ['dados','👤','Meus dados', false],
     ];
@@ -2525,8 +2537,8 @@
     const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
       ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
     const instagramHtml = `<a class="btn btn-sun btn-sm" style="width:100%;justify-content:center;margin-top:14px;" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Ver o Instagram da escola</a>`;
-    const agendaVazioHtml = (!eventosHtml && !cardapioHtml && !agendaCriancaHtml)
-      ? `<div class="adm-empty">A escola ainda não publicou eventos nem cardápio.</div>` : '';
+    const agendaVazioHtml = (!eventosHtml && !agendaCriancaHtml)
+      ? `<div class="adm-empty">A escola ainda não publicou eventos nem avisos.</div>` : '';
 
     body.innerHTML = `
       <div class="adm-feed-header">
@@ -2619,8 +2631,11 @@
       ${pn('agenda')}
       ${agendaCriancaHtml}
       ${eventosHtml}
-      ${cardapioHtml}
       ${agendaVazioHtml}
+      </div>
+
+      ${pn('cardapio')}
+      ${cardapioPaisHtml}
       </div>
 
       ${pn('dados')}
@@ -3310,6 +3325,7 @@
           <button class="prof-menu-item" data-secao="inicio" onclick="abrirSecaoProf('inicio')"><span class="ic">🏠</span><span class="tx">Início</span></button>
           <button class="prof-menu-item" data-secao="cadastro" onclick="abrirSecaoProf('cadastro')"><span class="ic">➕</span><span class="tx">Novo cadastro</span></button>
           <button class="prof-menu-item" data-secao="faltas" onclick="abrirSecaoProf('faltas')"><span class="ic">📅</span><span class="tx">Faltas</span><span class="prof-badge" id="profBadgeFaltas"></span></button>
+          <button class="prof-menu-item" data-secao="cardapio" onclick="abrirSecaoProf('cardapio')"><span class="ic">🍽️</span><span class="tx">Cardápio</span></button>
           <button class="prof-menu-item" data-secao="alunos" onclick="abrirSecaoProf('alunos')"><span class="ic">👶</span><span class="tx">Aluno(a)s</span></button>
           <button class="prof-menu-item" data-secao="rotina" onclick="abrirSecaoProf('rotina')"><span class="ic">📝</span><span class="tx">Nova rotina</span></button>
           <button class="prof-menu-item" data-secao="historico" onclick="abrirSecaoProf('historico')"><span class="ic">📜</span><span class="tx">Histórico de rotina</span></button>
@@ -3329,6 +3345,7 @@
             <div class="prof-titulos"><h3 id="profTitulo">Aluno(a)s</h3><small class="prof-ola">Olá, ${esc(t.nome)}! · ${esc(t.turmas.join(', '))}</small></div>
           </div>
           <div class="prof-view" data-secao="inicio">${viewInicio}</div>
+          <div class="prof-view" data-secao="cardapio"><div id="profCardapioBox"></div></div>
           <div class="prof-view" data-secao="faltas"><div id="faltasProfBox"></div></div>
           <div class="prof-view" data-secao="alunos">${viewAlunos}</div>
           <div class="prof-view" data-secao="cadastro">${viewCadastro}</div>
@@ -3402,12 +3419,13 @@
       <div class="adm-child-meta" style="margin-top:6px;">✅ ${p} presença${p === 1 ? '' : 's'} · ❌ ${f} falta${f === 1 ? '' : 's'} · ${p + f} dia${p + f === 1 ? '' : 's'} registrado${p + f === 1 ? '' : 's'}</div>
     </div>`;
   }
-  function cardFaltaHtml(nome, r, aviso){
+  function cardFaltaHtml(nome, r, aviso, podeApagar){
     return `<div class="adm-post pres-falta-card">
       <div class="adm-post-date">${dataBr(r.data)} <span class="adm-child-meta" style="margin-left:6px;">${esc(new Date(r.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday:'long' }))}</span></div>
       <div class="pres-falta-msg">❌ ${esc(nome)} faltou neste dia.</div>
       ${aviso ? `<div class="adm-child-meta">📩 Falta avisada pela família${aviso.motivo ? ': ' + esc(aviso.motivo) : ''}.</div>` : ''}
       ${r.obs ? `<div class="obs">${esc(r.obs)}</div>` : ''}
+      ${podeApagar ? `<button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="apagarRegistroPresenca('${r.child_id}','${r.data}')">🗑️ Apagar este registro</button>` : ''}
     </div>`;
   }
   // Histórico escolar: rotinas publicadas + dias de presença/falta, do mais novo pro mais antigo.
@@ -3423,14 +3441,19 @@
     (presencas || []).forEach(r => {
       if(posts.some(p => p.data === r.data)) return;
       itens.push({ data: r.data, html: r.presente
-        ? `<div class="adm-post pres-ok-card"><div class="adm-post-date">${dataBr(r.data)}</div><span class="pres-chip ok">✅ Presente</span> <span class="adm-child-meta">Rotina ainda não publicada.</span></div>`
-        : cardFaltaHtml(child.nome, r, fmap[r.data]) });
+        ? `<div class="adm-post pres-ok-card"><div class="adm-post-date">${dataBr(r.data)}</div><span class="pres-chip ok">✅ Presente</span> <span class="adm-child-meta">Rotina ainda não publicada.</span>${!leitura ? ` <button type="button" class="btn btn-ghost btn-sm" style="margin-left:6px;" onclick="apagarRegistroPresenca('${r.child_id}','${r.data}')">🗑️ Apagar</button>` : ''}</div>`
+        : cardFaltaHtml(child.nome, r, fmap[r.data], !leitura) });
     });
     itens.sort((a, b) => a.data < b.data ? 1 : -1);
     const vazio = leitura
       ? `<div class="adm-empty">A professora(o) ainda não publicou nenhuma rotina de ${esc(child.nome)}.</div>`
       : `<div class="adm-empty">Nenhuma postagem ainda para ${esc(child.nome)}.</div>`;
-    return renderResumoPresenca(presencas) + (itens.length ? itens.map(i => i.html).join('') : vazio);
+    const temFaltas = (presencas || []).some(r => !r.presente) || (faltasPais || []).length > 0;
+    const barra = (!leitura && (itens.length || temFaltas)) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;">
+      ${temFaltas ? `<button type="button" class="btn btn-ghost btn-sm" onclick="apagarFaltasCrianca('${child.id}')">🧹 Apagar todas as faltas</button>` : ''}
+      <button type="button" class="btn btn-danger btn-sm" onclick="apagarHistoricoCrianca('${child.id}')">🗑️ Apagar todo o histórico</button>
+    </div>` : '';
+    return renderResumoPresenca(presencas) + barra + (itens.length ? itens.map(i => i.html).join('') : vazio);
   }
   // ----- Presença do dia dentro de "Nova rotina" -----
   async function atualizarPresencaRotina(childId){
@@ -3478,6 +3501,38 @@
     if(!ok) return;
     await atualizarPresencaRotina(childId);
     recarregarHistoricoProf(childId);
+  }
+  async function apagarRegistroPresenca(childId, data){
+    if(!confirm('Apagar o registro de ' + new Date(data + 'T00:00:00').toLocaleDateString('pt-BR') + '?\n\nSai do histórico de presença (e o aviso dos pais desse dia). Não dá para desfazer.')) return;
+    const r1 = await sb.from('presencas').delete().eq('child_id', childId).eq('data', data).select('id');
+    const r2 = await sb.from('faltas').delete().eq('child_id', childId).eq('data', data).select('id');
+    if(r1.error || r2.error){ alert('Não foi possível apagar: ' + ((r1.error || r2.error).message)); return; }
+    if(!(r1.data || []).length && !(r2.data || []).length){ alert('Nada foi apagado. Se for a primeira vez, falta rodar o arquivo novo-cardapio.sql no Supabase.'); return; }
+    await recarregarHistoricoProf(childId); atualizarPresencaRotina(childId);
+  }
+  async function apagarFaltasCrianca(childId){
+    const c = children.find(x => x.id === childId) || { nome:'a criança' };
+    if(!confirm('Apagar TODAS as faltas de ' + c.nome + '?\n\nIsso remove os dias marcados como falta e os avisos de falta dos pais. As presenças e as rotinas continuam. Não dá para desfazer.')) return;
+    const r1 = await sb.from('presencas').delete().eq('child_id', childId).eq('presente', false).select('id');
+    const r2 = await sb.from('faltas').delete().eq('child_id', childId).select('id');
+    if(r1.error || r2.error){ alert('Não foi possível apagar: ' + ((r1.error || r2.error).message)); return; }
+    alert('Faltas apagadas: ' + ((r1.data || []).length + (r2.data || []).length) + ' registro(s).');
+    await recarregarHistoricoProf(childId); atualizarPresencaRotina(childId);
+  }
+  async function apagarHistoricoCrianca(childId){
+    const c = children.find(x => x.id === childId) || { nome:'a criança' };
+    if(!confirm('Apagar TODO o histórico de ' + c.nome + '?\n\nIsso remove todas as rotinas publicadas, a presença e as faltas. Não dá para desfazer.')) return;
+    const resp = prompt('Para confirmar, digite APAGAR (em letras maiúsculas):');
+    if(!resp || resp.trim() !== 'APAGAR'){ alert('Cancelado. Nada foi apagado.'); return; }
+    const caminhos = currentPostsCache.map(p => p.foto_url).filter(u => u && !String(u).startsWith('http'));
+    if(caminhos.length){ try{ await sb.storage.from(FOTOS_BUCKET).remove(caminhos); }catch(e){} }
+    const a = await sb.from('posts').delete().eq('child_id', childId).select('id');
+    const b = await sb.from('presencas').delete().eq('child_id', childId).select('id');
+    const f = await sb.from('faltas').delete().eq('child_id', childId).select('id');
+    const erro = a.error || b.error || f.error;
+    if(erro){ alert('Não foi possível apagar tudo: ' + erro.message + '\nSe for a primeira vez, falta rodar o arquivo novo-cardapio.sql no Supabase.'); }
+    else alert('Histórico apagado: ' + (a.data || []).length + ' rotina(s), ' + (b.data || []).length + ' registro(s) de presença e ' + (f.data || []).length + ' aviso(s) de falta.');
+    selectChildProf(childId);
   }
   async function recarregarHistoricoProf(childId){
     const hs = document.getElementById('profHistSection'); if(!hs) return;
@@ -3715,7 +3770,7 @@
       ${i.data ? `<div class="adm-child-meta" style="margin-top:2px;">📅 ${new Date(i.data + 'T00:00:00').toLocaleDateString('pt-BR')}</div>` : ''}
       ${i.descricao ? `<div class="adm-post-obs" style="margin-top:6px;">${esc(i.descricao)}</div>` : ''}
       ${o.alvo ? `<div class="adm-child-meta" style="margin-top:6px;">Para: <b>${esc(o.alvo)}</b>${i.autor_nome ? ' · por ' + esc(i.autor_nome) : ''}</div>` : ''}
-      ${o.podeApagar ? `<button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="apagarAgendaItem('${i.id}', '${o.ctx}')">🗑️ Excluir</button>` : ''}
+      ${o.podeApagar ? `<button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="apagarAgendaItem('${i.id}', '${o.ctx}', '${o.tipo || 'agenda'}', ${o.boxId ? "'" + o.boxId + "'" : 'null'})">🗑️ Excluir</button>` : ''}
     </div>`;
   }
   function msgErroAgenda(error){
@@ -3723,26 +3778,48 @@
     if(/agenda_itens|schema cache|does not exist/i.test(m)) return 'Falta rodar o arquivo novo-agenda.sql no Supabase.';
     return m;
   }
-  async function carregarAgenda(ctx){
-    const box = ctx === 'prof' ? document.getElementById('profAgendaBox') : document.getElementById('adminMain');
+  async function carregarAgenda(ctx, tipo, boxId){
+    tipo = tipo || 'agenda';
+    const ehCard = tipo === 'cardapio';
+    const px = ehCard ? 'cd' : 'ag';
+    const box = boxId ? document.getElementById(boxId) : (ctx === 'prof' ? document.getElementById('profAgendaBox') : document.getElementById('adminMain'));
     if(!box) return;
     let criancas, turmas;
     if(ctx === 'prof'){ criancas = minhasCriancasProf; turmas = [...new Set(minhasCriancasProf.map(c => c.turma))]; }
     else { await loadChildren(); criancas = children.filter(c => c.status !== 'egressa'); turmas = [...new Set(criancas.map(c => c.turma))].sort(); }
-    const { data, error } = await sb.from('agenda_itens').select('*').order('created_at', { ascending: false }).limit(200);
-    const itens = error ? [] : (data || []);
+    const { data, error } = await sb.from('agenda_itens').select('*').order('created_at', { ascending: false }).limit(300);
+    const itens = (error ? [] : (data || [])).filter(i => ((i.tipo || 'agenda') === 'cardapio') === ehCard);
     const alvoDe = (i) => i.child_id ? ((criancas.find(c => c.id === i.child_id) || {}).nome || 'Criança') : 'Toda a turma ' + i.turma;
     const aviso = error ? `<div class="adm-banner" style="margin-bottom:12px;">⚠️ ${esc(msgErroAgenda(error))}</div>` : '';
-    box.innerHTML = `
+    const opcoes = `
+        <select id="${px}Alvo">
+          ${turmas.length ? `<optgroup label="Turma inteira (cardápio geral)">${turmas.map(t => `<option value="t:${esc(t)}">Toda a turma ${esc(t)}</option>`).join('')}</optgroup>` : ''}
+          ${criancas.length ? `<optgroup label="Uma criança (individual)">${criancas.map(c => `<option value="c:${c.id}">${esc(c.nome)} (${esc(c.turma)})</option>`).join('')}</optgroup>` : ''}
+        </select>`;
+    box.innerHTML = ehCard ? `
+      ${ctx === 'admin' ? `<h3 style="margin-top:26px;">Cardápio por turma ou por criança</h3><p class="adm-lead">Além do cardápio geral da escola (acima), você pode publicar um cardápio só para uma turma ou uma dieta específica de uma criança.</p>` : ''}
+      ${aviso}
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:6px;">Novo cardápio</h4>
+        <p class="adm-child-meta" style="margin-bottom:10px;">Escolha <b>a turma inteira</b> (todas as famílias da turma veem) ou <b>uma criança</b> (só a família dela vê — bom para dieta especial, ex.: sem lactose).</p>
+        <label>Para quem?</label>${opcoes}
+        <label>Título</label>
+        <input type="text" id="cdTitulo" placeholder="Ex: Cardápio da semana 29/12 a 02/01">
+        <label>Data (opcional)</label>
+        <input type="date" id="cdData">
+        <label>Cardápio</label>
+        <textarea id="cdDesc" rows="6" placeholder="Ex:&#10;Segunda: arroz, feijão, frango e salada&#10;Terça: macarrão à bolonhesa..."></textarea>
+        <button class="btn btn-sun" onclick="salvarAgendaItem('${ctx}', 'cardapio', ${boxId ? "'" + boxId + "'" : 'null'})">Publicar cardápio</button>
+      </div>
+      <div class="adm-card">
+        <h4 style="font-size:17px;margin-bottom:10px;">Cardápios já publicados</h4>
+        ${itens.length ? itens.map(i => renderAgendaItem(i, { alvo: alvoDe(i), podeApagar: true, ctx, tipo, boxId })).join('') : `<div class="adm-empty">Nenhum cardápio por turma ou criança ainda.</div>`}
+      </div>` : `
       ${ctx === 'admin' ? `<h2>Agenda das crianças</h2><p class="adm-lead">Avisos para as famílias: apresentações, passeios, o que levar... Aparecem na aba Agenda da Área dos Pais.</p>` : ''}
       ${aviso}
       <div class="adm-card">
         <h4 style="font-size:17px;margin-bottom:10px;">Novo aviso na agenda</h4>
-        <label>Para quem?</label>
-        <select id="agAlvo">
-          ${turmas.length ? `<optgroup label="Turma inteira">${turmas.map(t => `<option value="t:${esc(t)}">Toda a turma ${esc(t)}</option>`).join('')}</optgroup>` : ''}
-          ${criancas.length ? `<optgroup label="Uma criança">${criancas.map(c => `<option value="c:${c.id}">${esc(c.nome)} (${esc(c.turma)})</option>`).join('')}</optgroup>` : ''}
-        </select>
+        <label>Para quem?</label>${opcoes}
         <label>Título</label>
         <input type="text" id="agTitulo" placeholder="Ex: Apresentação do Dia dos Pais">
         <label>Data (opcional)</label>
@@ -3756,25 +3833,29 @@
         ${itens.length ? itens.map(i => renderAgendaItem(i, { alvo: alvoDe(i), podeApagar: true, ctx })).join('') : `<div class="adm-empty">Nenhum aviso ainda.</div>`}
       </div>`;
   }
-  async function salvarAgendaItem(ctx){
-    const alvo = document.getElementById('agAlvo').value;
-    const titulo = document.getElementById('agTitulo').value.trim();
-    const descricao = document.getElementById('agDesc').value.trim();
-    const data = document.getElementById('agData').value;
-    if(!alvo){ alert('Escolha para quem é o aviso.'); return; }
-    if(!titulo){ alert('Escreva o título do aviso.'); return; }
+  async function salvarAgendaItem(ctx, tipo, boxId){
+    tipo = tipo || 'agenda';
+    const px = tipo === 'cardapio' ? 'cd' : 'ag';
+    const alvo = document.getElementById(px + 'Alvo').value;
+    const titulo = document.getElementById(px + 'Titulo').value.trim();
+    const descricao = document.getElementById(px + 'Desc').value.trim();
+    const data = document.getElementById(px + 'Data').value;
+    if(!alvo){ alert('Escolha para quem é.'); return; }
+    if(!titulo){ alert('Escreva o título.'); return; }
+    if(tipo === 'cardapio' && !descricao){ alert('Escreva o cardápio.'); return; }
     const row = { titulo, descricao: descricao || null, data: data || null, autor_nome: ctx === 'prof' ? nomeProfessoraAtual() : 'Administração' };
+    if(tipo === 'cardapio') row.tipo = 'cardapio';
     if(alvo.startsWith('t:')) row.turma = alvo.slice(2); else row.child_id = alvo.slice(2);
     const { error } = await sb.from('agenda_itens').insert(row);
-    if(error){ alert('Erro ao salvar: ' + msgErroAgenda(error)); return; }
-    alert('Aviso salvo na agenda. As famílias já conseguem ver.');
-    carregarAgenda(ctx);
+    if(error){ alert('Erro ao salvar: ' + (tipo === 'cardapio' && /tipo/i.test(error.message || '') ? 'falta rodar o arquivo novo-cardapio.sql no Supabase.' : msgErroAgenda(error))); return; }
+    alert(tipo === 'cardapio' ? 'Cardápio publicado. As famílias já conseguem ver.' : 'Aviso salvo na agenda. As famílias já conseguem ver.');
+    carregarAgenda(ctx, tipo, boxId);
   }
-  async function apagarAgendaItem(id, ctx){
-    if(!confirm('Excluir este aviso da agenda? As famílias deixam de ver.')) return;
+  async function apagarAgendaItem(id, ctx, tipo, boxId){
+    if(!confirm('Excluir este item? As famílias deixam de ver.')) return;
     const { error } = await sb.from('agenda_itens').delete().eq('id', id);
     if(error){ alert('Erro: ' + msgErroAgenda(error)); return; }
-    carregarAgenda(ctx);
+    carregarAgenda(ctx, tipo, boxId);
   }
 
   // ===== Menu RECADOS da professora(o) =====
@@ -4129,13 +4210,13 @@
       });
       const [rec, ag, gal] = await Promise.all([
         sb.from('recados').select('created_at, de').order('created_at', { ascending: false }).limit(500),
-        sb.from('agenda_itens').select('created_at, autor_nome').order('created_at', { ascending: false }).limit(300),
+        sb.from('agenda_itens').select('*').order('created_at', { ascending: false }).limit(300),
         sb.from('galeria_pais').select('created_at').order('created_at', { ascending: false }).limit(500),
       ]);
       const conta = (res, k, filtro) => (res && res.data ? res.data : []).filter(x => (!filtro || filtro(x)) && ehNovoDesde(x.created_at, visto[k])).length;
       const qtds = {
         recados: conta(rec, 'recados', x => x.de !== 'escola'),
-        agenda: conta(ag, 'agenda', x => x.autor_nome !== 'Administração'),
+        agenda: conta(ag, 'agenda', x => x.autor_nome !== 'Administração' && x.tipo !== 'cardapio'),
         'galeria-pais': conta(gal, 'galeria-pais'),
       };
       Object.keys(qtds).forEach(k => {
@@ -5698,7 +5779,9 @@
         <textarea id="cardapioTexto" rows="8" placeholder="Ex:&#10;Segunda: arroz, feijão, frango e salada&#10;Terça: macarrão à bolonhesa...">${esc(conteudo || '')}</textarea>
         <button class="btn btn-sun" onclick="salvarCardapio()">Salvar cardápio</button>
       </div>
+      <div id="admCardapioTurma"></div>
     `;
+    carregarAgenda('admin', 'cardapio', 'admCardapioTurma');
   }
   async function salvarCardapio(){
     const texto = document.getElementById('cardapioTexto').value;
