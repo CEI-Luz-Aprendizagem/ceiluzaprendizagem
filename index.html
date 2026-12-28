@@ -590,6 +590,36 @@
     background:var(--sky); color:var(--sky-ink); font-size:12.5px; font-weight:700;
     padding:7px 14px; border-radius:100px;
   }
+  /* ===== Crianças (administração): telas separadas, letras grandes ===== */
+  .crianca-tela{max-width:820px;margin:0 auto;}
+  .crianca-tela h2{font-size:30px;}
+  .crianca-tela .adm-lead{font-size:18px;line-height:1.5;}
+  .crianca-tela label{font-size:17px;font-weight:700;margin-top:14px;}
+  .crianca-tela input,.crianca-tela select{font-size:18px;padding:14px;}
+  .crianca-tela .adm-card h4{font-size:21px;margin-bottom:12px;}
+  .crianca-tela .adm-child-name{font-size:18px;}
+  .crianca-tela .adm-child-meta{font-size:16px;line-height:1.5;}
+  .crianca-tela .btn{font-size:17px;padding:13px 18px;}
+  .btn-grande{width:100%;font-size:20px !important;padding:18px 20px !important;border-radius:16px;}
+  .tela-sub{font-size:22px;margin:26px 0 12px;}
+  .tela-contagem{font-size:17px;color:#7a6a58;font-weight:600;}
+  .lista-crianca{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2px solid #EADFCF;border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-family:inherit;}
+  .lista-crianca:active,.lista-crianca:hover{border-color:var(--sun);background:#FFF4E4;}
+  .lc-avatar{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--sun);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;}
+  .lc-avatar.grande{width:64px;height:64px;font-size:30px;}
+  .lc-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .lc-txt b{font-size:19px;color:#3a2e22;}
+  .lc-txt small{font-size:15px;color:#7a6a58;}
+  .lc-seta{font-size:30px;color:#b5a48e;}
+  .ficha-topo{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+  .ficha-abas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+  .ficha-abas button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:2px solid #EADFCF;background:#fff;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;color:#3a2e22;}
+  .ficha-abas button span{font-size:24px;}
+  .ficha-abas button.ativa{background:var(--sun);border-color:var(--sun);color:#fff;}
+  .ficha-linha{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #F0E6D8;font-size:17px;flex-wrap:wrap;}
+  .ficha-linha span{color:#7a6a58;}
+  .ficha-linha b{text-align:right;font-weight:700;}
+  @media(max-width:560px){ .ficha-abas{grid-template-columns:repeat(2,1fr);} .crianca-tela h2{font-size:26px;} }
   .adm-two-col{display:grid; grid-template-columns:280px 1fr; gap:28px; align-items:flex-start;}
   .adm-child-list-item{
     padding:12px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px;
@@ -4149,7 +4179,8 @@
     document.getElementById('adminApp').classList.remove('open'); navZerar();
   }
   function setAdminSection(section, rolar){
-    navRegistrar('adm:' + section, () => { recadoAdminAberto = null; setAdminSection(section); });
+    if(section === 'children' && rolar === true){ childrenView = 'lista'; editingChildId = null; selectedChildId = null; }
+    navRegistrar('adm:' + section, () => { recadoAdminAberto = null; if(section === 'children'){ childrenView = 'lista'; editingChildId = null; selectedChildId = null; } setAdminSection(section); });
     const appA = document.getElementById('adminApp');
     if(appA){ appA.classList.remove('tela-inicial'); appA.classList.add('tela-secao'); }
     rolarAoTopo();
@@ -4348,71 +4379,92 @@
 
   let editingChildId = null;
 
+  // Crianças na administração: 3 telas. (1) lista + botão de cadastro, (2) formulário, (3) ficha da criança.
+  let childrenView = 'lista', fichaAba = 'dados';
+  // Tira a tela atual (formulário/ficha) do histórico do botão Voltar, sem redesenhar nada.
+  function navTirarAtual(){ if(navAtual && /^adm:criancas-/.test(navAtual.chave)){ navAtual = navPilha.pop() || null; navAtualizarBotao(); } }
+  function abrirListaCriancas(){
+    childrenView = 'lista'; editingChildId = null; selectedChildId = null;
+    navRegistrar('adm:children', () => abrirListaCriancas());
+    renderChildrenSectionAsync(); rolarAoTopo();
+  }
+  function abrirNovaCrianca(){
+    editingChildId = null; childrenView = 'novo';
+    navRegistrar('adm:criancas-novo', () => abrirNovaCrianca());
+    renderChildrenSectionAsync(); rolarAoTopo();
+  }
+  function abrirFichaCrianca(id, aba){
+    selectedChildId = id; childrenView = 'ficha'; fichaAba = aba || 'dados'; editingChildId = null;
+    navRegistrar('adm:criancas-ficha', () => abrirFichaCrianca(id));
+    renderChildrenSectionAsync(); rolarAoTopo();
+  }
   async function renderChildrenSectionAsync(){
     await loadChildren();
+    if(childrenView === 'ficha' && selectedChildId && children.find(c => c.id === selectedChildId)) return renderFichaCrianca();
+    if(childrenView === 'novo') return renderFormCrianca();
+    childrenView = 'lista'; selectedChildId = null;
+    const turmas = Array.from(new Set(children.filter(c => c.status !== 'egressa').map(c => c.turma))).sort();
+    document.getElementById('adminMain').innerHTML = `
+      <div class="crianca-tela">
+        <h2>Crianças</h2>
+        <p class="adm-lead">Cadastre uma nova criança ou toque em uma da lista para ver a ficha completa.</p>
+        <button class="btn btn-sun btn-grande" onclick="abrirNovaCrianca()">➕ Cadastro de nova criança</button>
+        <h3 class="tela-sub">Crianças cadastradas <span id="childContagem" class="tela-contagem"></span></h3>
+        <div class="adm-grid2" style="margin-bottom:6px;">
+          <div><input type="text" id="childSearchInput" placeholder="🔎 Buscar nome" oninput="renderChildListItems()"></div>
+          <div><select id="childTurmaFiltro" onchange="renderChildListItems()"><option value="">Todas as turmas</option>${turmas.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></div>
+        </div>
+        <div id="childListCol">${renderChildListItems()}</div>
+      </div>`;
+    renderChildListItems();
+  }
+
+  function renderFormCrianca(){
     const turmaOptions = TURMAS.map(t => `<option value="${esc(t)}">`).join('');
     const editing = editingChildId ? children.find(c => c.id === editingChildId) : null;
     document.getElementById('adminMain').innerHTML = `
-      <h2>Crianças</h2>
-      <p class="adm-lead">Cadastre novas crianças e acompanhe o histórico completo de cada uma.</p>
-
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">${editing ? 'Editar criança' : 'Cadastrar criança'}</h4>
-        <div class="adm-grid2">
-          <div><label>Nome da criança</label><input type="text" id="newChildName" value="${esc(editing ? editing.nome : '')}" placeholder="Ex: Miguel Souza"></div>
-          <div><label>Turma</label><input type="text" id="newChildTurma" list="turmaList" value="${esc(editing ? editing.turma : '')}" placeholder="Ex: Jardim II"><datalist id="turmaList">${turmaOptions}</datalist></div>
+      <div class="crianca-tela">
+        <h2>${editing ? 'Editar criança' : 'Cadastro de nova criança'}</h2>
+        <p class="adm-lead">${editing ? 'Altere os dados e toque em Salvar.' : 'Preencha os dados. Na próxima tela você gera o código de convite para a família.'}</p>
+        <div class="adm-card">
+          <label>Nome da criança</label><input type="text" id="newChildName" value="${esc(editing ? editing.nome : '')}" placeholder="Ex: Miguel Souza">
+          <label>Turma</label><input type="text" id="newChildTurma" list="turmaList" value="${esc(editing ? editing.turma : '')}" placeholder="Ex: Jardim II"><datalist id="turmaList">${turmaOptions}</datalist>
+          <label>Tipo de cadastro</label>
+          <select id="newChildModalidade" onchange="aoMudarModalidade('newChildModalidade','newChildPeriodo')">${modalidadeOptions(editing ? (editing.modalidade || 'infantil') : 'infantil')}</select>
+          <label>Período</label>
+          <select id="newChildPeriodo">${periodoOptionsFor(editing ? (editing.modalidade || 'infantil') : 'infantil', editing ? editing.periodo : 'integral')}</select>
+          <div class="adm-error" id="childFormError" style="display:none;"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-sun btn-grande" style="flex:1 1 220px;" onclick="addChild()">${editing ? 'Salvar alterações' : 'Cadastrar criança'}</button>
+            <button class="btn btn-ghost btn-grande" style="flex:1 1 160px;" onclick="navVoltar()">Cancelar</button>
+          </div>
         </div>
-        <label>Tipo de cadastro</label>
-        <select id="newChildModalidade" onchange="aoMudarModalidade('newChildModalidade','newChildPeriodo')">${modalidadeOptions(editing ? (editing.modalidade || 'infantil') : 'infantil')}</select>
-        <label>Período</label>
-        <select id="newChildPeriodo">${periodoOptionsFor(editing ? (editing.modalidade || 'infantil') : 'infantil', editing ? editing.periodo : 'integral')}</select>
-        ${!editing ? `<p class="adm-child-meta" style="margin:10px 0;">Depois de cadastrar, gere o código de convite na tela da criança — um código pra cada pessoa que vai acessar, e cada código vale para uma pessoa só.</p>` : ''}
-        <div class="adm-error" id="childFormError" style="display:none;"></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-sun" onclick="addChild()">${editing ? 'Salvar alterações' : 'Cadastrar criança'}</button>
-          ${editing ? `<button class="btn btn-ghost" onclick="editingChildId=null;renderChildrenSectionAsync();">Cancelar</button>` : ''}
-        </div>
-      </div>
-
-      <div class="adm-two-col">
-        <div>
-          <h4 style="font-size:15px;margin-bottom:10px;">Todas as crianças</h4>
-          <input type="text" id="childSearchInput" placeholder="Buscar por nome..." oninput="renderChildListItems(this.value)" style="margin-bottom:10px;">
-          <div id="childListCol">${renderChildListItems()}</div>
-        </div>
-        <div id="childDetailCol">
-          <div class="adm-empty" style="padding:60px 0;">Selecione uma criança à esquerda para ver o histórico completo ou postar a rotina do dia.</div>
-        </div>
-      </div>
-    `;
-    if(selectedChildId) selectChild(selectedChildId);
+      </div>`;
   }
 
-  async function editChild(id){
-    editingChildId = id;
-    await renderChildrenSectionAsync();
-    const campo = document.getElementById('newChildName');
-    if(campo){ campo.scrollIntoView({ behavior: 'smooth', block: 'center' }); campo.focus(); }
+  function editChild(id){
+    editingChildId = id; childrenView = 'novo';
+    navRegistrar('adm:criancas-editar', () => editChild(id));
+    renderChildrenSectionAsync(); rolarAoTopo();
   }
 
-  function renderChildListItems(filtro){
-    const termo = (filtro || '').trim().toLowerCase();
-    const ativasLista = children.filter(c => c.status !== 'egressa');
-    const lista = termo ? ativasLista.filter(c => c.nome.toLowerCase().includes(termo)) : ativasLista;
+  function renderChildListItems(){
+    const termo = ((document.getElementById('childSearchInput') || {}).value || '').trim().toLowerCase();
+    const turma = (document.getElementById('childTurmaFiltro') || {}).value || '';
+    let lista = children.filter(c => c.status !== 'egressa');
+    if(termo) lista = lista.filter(c => c.nome.toLowerCase().includes(termo));
+    if(turma) lista = lista.filter(c => c.turma === turma);
+    lista.sort((a, b) => (a.turma + a.nome).localeCompare(b.turma + b.nome));
     const html = !lista.length
-      ? `<div class="adm-empty">${termo ? 'Nenhuma criança encontrada.' : 'Nenhuma criança cadastrada ainda.'}</div>`
+      ? `<div class="adm-empty" style="font-size:17px;">${(termo || turma) ? 'Nenhuma criança encontrada.' : 'Nenhuma criança cadastrada ainda.'}</div>`
       : lista.map(c => `
-      <div class="adm-child-list-item ${c.id===selectedChildId?'selected':''}" id="childItem_${c.id}">
-        <div onclick="selectChild('${c.id}', true)" style="cursor:pointer;">
-          <div class="adm-child-name">${esc(c.nome)}</div>
-          <div class="adm-child-meta">${esc(c.turma)}${c.modalidade === 'reforco' ? ' · Reforço' : ''}</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <button class="btn btn-ghost btn-sm" onclick="editChild('${c.id}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="arquivarCrianca('${c.id}')">🗑️ Excluir</button>
-        </div>
-      </div>`).join('');
+      <button type="button" class="lista-crianca" onclick="abrirFichaCrianca('${c.id}')">
+        <span class="lc-avatar">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span>
+        <span class="lc-txt"><b>${esc(c.nome)}</b><small>${esc(c.turma)} · ${esc(rotuloModalidade(c))}</small></span>
+        <span class="lc-seta">›</span>
+      </button>`).join('');
     const col = document.getElementById('childListCol');
+    const cont = document.getElementById('childContagem'); if(cont) cont.textContent = '(' + lista.length + ')';
     if(col) col.innerHTML = html; else return html;
   }
 
@@ -4661,12 +4713,18 @@
     if(editingChildId){
       const { error } = await sb.from('children').update({ nome, turma, periodo, modalidade }).eq('id', editingChildId);
       if(error){ errorBox.textContent = 'Erro ao salvar: ' + error.message; errorBox.style.display = 'block'; return; }
-      editingChildId = null;
-      renderChildrenSectionAsync();
+      const idEditado = editingChildId; editingChildId = null;
+      navTirarAtual();   // o formulário sai do histórico; o Voltar da ficha continua levando à lista
+      await loadChildren(); abrirFichaCrianca(idEditado);
       return;
     }
     const ok = await insertChild({ nome, turma, periodo, modalidade });
-    if(ok) renderChildrenSectionAsync();
+    if(ok){
+      navTirarAtual();
+      await loadChildren();
+      const novo = children.filter(c => c.nome === nome && c.turma === turma).pop();
+      if(novo) abrirFichaCrianca(novo.id); else abrirListaCriancas();
+    }
   }
 
   // "Excluir" = arquivar: some das listas e dos acessos, mas os dados ficam guardados (prazo de retenção da escola)
@@ -4677,9 +4735,9 @@
     const hoje = new Date().toISOString().slice(0,10);
     const { error } = await sb.from('children').update({ status: 'egressa', data_saida: hoje }).eq('id', id);
     if(error){ alert('Erro: ' + error.message); return; }
-    if(selectedChildId === id) selectedChildId = null;
     alert(c.nome + ' foi arquivada. Para ver ou reativar, abra o menu "Arquivadas".');
-    renderChildrenSectionAsync();
+    navTirarAtual();
+    abrirListaCriancas();
   }
   function dataBR(d){ return d ? new Date(d + 'T00:00:00').toLocaleDateString('pt-BR') : '—'; }
   function fimRetencao(d){ const x = new Date(d + 'T00:00:00'); x.setFullYear(x.getFullYear() + 5); return x; }
@@ -4832,43 +4890,71 @@
     else selectChild(selectedChildId);
   }
 
-  async function selectChild(id, rolar){
-    await selectChildInterno(id);
-    // no celular o detalhe abre ABAIXO da lista; no computador fica ao lado e não precisa rolar
-    if(rolar && window.matchMedia && window.matchMedia('(max-width:860px)').matches){
-      const col = document.getElementById('childDetailCol');
-      if(col && col.scrollIntoView) col.scrollIntoView({ behavior:'smooth', block:'start' });
-    }
+  // Atualiza a ficha da criança (mantém a aba aberta). Quem chamava "selectChild" continua funcionando.
+  async function selectChild(id){
+    if(adminSection !== 'children' || childrenView !== 'ficha' || selectedChildId !== id){ abrirCrianca(id); return; }
+    return renderFichaCrianca();
   }
-  async function selectChildInterno(id){
-    selectedChildId = id;
-    document.querySelectorAll('.adm-child-list-item').forEach(el => el.classList.remove('selected'));
-    const item = document.getElementById('childItem_' + id);
-    if(item) item.classList.add('selected');
-    const posts = await loadPosts(id);
-    for(const p of posts){ p._url = await fotoUrl(p.foto_url); }
-    currentPostsCache = posts;
-    const presencasC = await loadPresencasCrianca(id);
-    const faltasC = await loadFaltasTodas(id);
-    const recados = await loadRecados(id);
-    const vinculos = await loadVinculosPais(id);
-    const convites = await loadConvitesCrianca(id);
-    const child = children.find(c => c.id === id);
-    window.__vinculosAtuais = vinculos;
-    const vinculosList = renderResponsaveisLista(vinculos);
+  async function selectChildInterno(id){ return selectChild(id); }
+  function trocarAbaFicha(aba){ fichaAba = aba; renderFichaCrianca(); }
 
-    document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC }) + renderConvitesCrianca(child, convites) + `
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:4px;">Pessoas com acesso</h4>
-        <p class="adm-child-meta" style="margin-bottom:14px;">Quem já usou um código aparece aqui. Se alguém escolheu o código errado, corrija no seletor "Quem é".</p>
-        ${vinculosList}
-      </div>
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Recados entre a família e a escola</h4>
-        ${renderConversa(recados, { perspectiva: 'admin' })}
-      </div>
-      <div class="adm-card">${(await htmlFotosCrianca(child.id, { podeApagar: true, ctx: 'admin-child' })).html}</div>
-    `;
+  async function renderFichaCrianca(){
+    const id = selectedChildId;
+    const child = children.find(c => c.id === id);
+    if(!child){ abrirListaCriancas(); return; }
+    const abas = [['dados','📋','Dados e acessos'],['rotina','📒','Rotina e faltas'],['recados','💬','Recados'],['fotos','📷','Fotos']];
+    const arquivada = child.status === 'egressa';
+    document.getElementById('adminMain').innerHTML = `
+      <div class="crianca-tela">
+        <div class="ficha-topo">
+          <span class="lc-avatar grande">${esc((child.nome || '?').trim().charAt(0).toUpperCase())}</span>
+          <div><h2 style="margin:0;">${esc(child.nome)}</h2><div class="adm-child-meta">${esc(child.turma)} · ${esc(rotuloModalidade(child))}${arquivada ? ' · <b>Arquivada</b>' : ''}</div></div>
+        </div>
+        <div class="ficha-abas">${abas.map(a => `<button type="button" class="${fichaAba === a[0] ? 'ativa' : ''}" onclick="trocarAbaFicha('${a[0]}')"><span>${a[1]}</span>${a[2]}</button>`).join('')}</div>
+        <div id="fichaConteudo"><div class="adm-empty">Carregando...</div></div>
+      </div>`;
+    const alvo = () => document.getElementById('fichaConteudo');
+    let html = '';
+    if(fichaAba === 'dados'){
+      const [vinculos, convites] = await Promise.all([loadVinculosPais(id), loadConvitesCrianca(id)]);
+      window.__vinculosAtuais = vinculos;
+      const linha = (r, v) => `<div class="ficha-linha"><span>${r}</span><b>${v}</b></div>`;
+      html = `
+        <div class="adm-card">
+          <h4>📋 Dados da criança</h4>
+          ${linha('Nome', esc(child.nome))}
+          ${linha('Turma', esc(child.turma))}
+          ${linha('Tipo e período', esc(rotuloModalidade(child)))}
+          ${linha('Situação', arquivada ? 'Arquivada' : 'Matrícula ativa')}
+          <div class="ficha-linha"><span>Termos (LGPD)</span><b>${child.consentimento_dados ? '✅ aceitos' + (child.consentimento_dados_por ? ' por ' + esc(child.consentimento_dados_por) : '') : '⏳ ainda não aceitos'}</b></div>
+          <div class="ficha-linha"><span>Fotos nas redes</span><b>${rotuloDivulgacao(child)}</b></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            ${arquivada
+              ? `<button class="btn btn-sun" onclick="desfazerSaidaCrianca('${child.id}')">↩️ Reativar criança</button>`
+              : `<button class="btn btn-ghost" onclick="editChild('${child.id}')">✏️ Editar dados</button>
+                 <button class="btn btn-danger" onclick="arquivarCrianca('${child.id}')">🗑️ Excluir criança</button>`}
+          </div>
+        </div>
+        <div class="adm-card">
+          <h4>👨‍👩‍👧 Pais, responsáveis e quem tem acesso</h4>
+          <p class="adm-child-meta" style="margin-bottom:14px;">Quem já usou um código aparece aqui, com o e-mail de login. Se alguém escolheu "Quem é" errado, corrija no seletor.</p>
+          ${renderResponsaveisLista(vinculos)}
+        </div>
+        ${renderConvitesCrianca(child, convites)}`;
+    } else if(fichaAba === 'rotina'){
+      const posts = await loadPosts(id);
+      for(const p of posts){ p._url = await fotoUrl(p.foto_url); }
+      currentPostsCache = posts;
+      const [presencasC, faltasC] = await Promise.all([loadPresencasCrianca(id), loadFaltasTodas(id)]);
+      html = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC });
+    } else if(fichaAba === 'recados'){
+      const recados = await loadRecados(id);
+      html = `<div class="adm-card"><h4>💬 Recados entre a família e a escola</h4>${renderConversa(recados, { perspectiva: 'admin' })}</div>`;
+    } else {
+      html = `<div class="adm-card">${(await htmlFotosCrianca(child.id, { podeApagar: true, ctx: 'admin-child' })).html}</div>`;
+    }
+    if(selectedChildId !== id || fichaAba === undefined || !alvo()) return;
+    alvo().innerHTML = html;
   }
 
   // Quem tem acesso a essa criança, com o e-mail de login de cada um (só a administração vê isso).
@@ -5164,7 +5250,7 @@
   }
 
   function abrirCrianca(id){
-    selectedChildId = id;
+    selectedChildId = id; childrenView = 'ficha'; fichaAba = 'dados';
     setAdminSection('children');
   }
 
