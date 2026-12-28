@@ -440,7 +440,7 @@
   #modalBody.pt-home .pt-painel{display:none !important;}
   #modalBody.pt-sec .pt-abas{display:none;}
   #modalBody.pt-home .pt-subir{display:none;}
-  @media (max-width:860px){
+  @media all{
     .prof-app.tela-inicial .prof-main{display:none;}
     .prof-app.tela-secao .prof-menu-item, .prof-app.tela-secao .prof-menu-foot{display:none;}
     .prof-app.tela-secao .prof-menu{padding-bottom:4px;}
@@ -481,7 +481,7 @@
   .prof-view{display:none;}
   .prof-view.ativa{display:block;}
   .prof-overlay{display:none;}
-  @media (max-width:860px){
+  @media all{
     .modal-overlay.prof-aberto{padding:0;}
     .modal.modal-prof{max-width:none; width:100%; height:100%; max-height:100%; border-radius:0;}
     .prof-app{display:flex; flex-direction:column;}
@@ -596,7 +596,7 @@
   }
   .adm-child-list-item.selected{border-color:var(--sun); background:#FFF4E4;}
   .adm-child-list-item .adm-child-name{font-size:14px;}
-  @media(max-width:860px){
+  @media all{
     .admin-app.open{flex-direction:column;}
     .admin-sidebar{width:100%; height:auto; flex-direction:column; overflow-x:visible; padding:16px;}
     .admin-side-brand{margin-bottom:14px;}
@@ -615,8 +615,22 @@
     .admin-main{overflow:visible;}
     .admin-subir{display:block; position:fixed; right:14px; bottom:14px; z-index:10; background:var(--ink); color:#fff; border:none; border-radius:999px; padding:12px 18px; font-family:'Fredoka'; font-weight:600; font-size:15px; box-shadow:0 8px 22px rgba(0,0,0,.25); cursor:pointer;}
     .admin-main{padding:24px 20px;}
-    .adm-two-col{grid-template-columns:1fr;}
   }
+  @media(max-width:860px){ .adm-two-col{grid-template-columns:1fr;} }
+
+  /* telas grandes: mesmos quadrados, só que maiores e centralizados, com letras grandes */
+  @media (min-width:861px){
+    .prof-menu, .admin-nav{grid-template-columns:repeat(4,1fr) !important; gap:16px !important;}
+    .prof-menu, .admin-sidebar{max-width:1040px; width:100%; margin:0 auto; align-self:center; box-sizing:border-box;}
+    .prof-menu-item, .admin-nav button{font-size:20px !important; line-height:1.2 !important; border-radius:22px !important;}
+    .prof-menu-item .ic, .admin-nav button .ic{font-size:48px !important;}
+    .prof-menu-item, .admin-nav button{aspect-ratio:auto !important; min-height:150px;}
+    .prof-main{max-width:1040px; width:100%; margin:0 auto; box-sizing:border-box;}
+    .admin-main-inner{margin:0 auto;}
+    .admin-main{padding:24px 28px;}
+  }
+  .prof-menu-item, .admin-nav button{overflow-wrap:anywhere;}
+  .prof-menu-foot .adm-logout, .admin-side-bottom button{font-size:17px;}
 
   #themeBanner{
     text-align:center; padding:20px 20px; background:var(--sun-deep); color:#fff;
@@ -1178,11 +1192,13 @@
       <button id="navGalSite" onclick="setAdminSection('galeria-site', true)"><span class="ic">🖼️</span><span class="tx">Fotos do site</span></button>
       <button id="navProfEx" onclick="setAdminSection('prof-excluidas', true)"><span class="ic">🚪</span><span class="tx">Prof. excluídas</span></button>
       <button id="navExclusoes" onclick="setAdminSection('exclusoes', true)"><span class="ic">🧾</span><span class="tx">Exclusões</span></button>
+      <button id="navMedicamentos" onclick="setAdminSection('medicamentos', true)"><span class="ic">💊</span><span class="tx">Medicamentos</span></button>
       <button id="navArquivo" onclick="setAdminSection('arquivo', true)"><span class="ic">🗂️</span><span class="tx">Arquivadas</span></button>
       <button id="navTema" onclick="setAdminSection('tema', true)"><span class="ic">🎨</span><span class="tx">Tema do site</span></button>
+      <button id="navInstagram" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
+      <button id="navSite" onclick="abrirSiteEscola()"><span class="ic">🌐</span><span class="tx">Site da escola</span></button>
     </nav>
     <div class="admin-side-bottom">
-      <button onclick="voltarAoSite()">← Voltar ao site</button>
       <button onclick="adminLogout();">Sair da administração</button>
     </div>
   </aside>
@@ -1705,7 +1721,7 @@
     document.getElementById('modal').classList.toggle('open', open);
     if(!open) navZerar(); else navAtualizarBotao();
   }
-  function ehCelular(){ return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
+  function ehCelular(){ return true; } // menus em quadrados em qualquer tela (celular e computador)
   function rolarAoTopo(){ ['modal','adminApp'].forEach(i => { const e = document.getElementById(i); if(e && e.scrollTo) e.scrollTo({ top: 0 }); }); window.scrollTo({ top: 0 }); }
   // ===== Botão flutuante "Voltar" (professora(o), pais e administração) =====
   // Guarda as telas por onde a pessoa passou; o botão volta pra anterior. Só aparece quando há pra onde voltar.
@@ -1844,7 +1860,7 @@
   }
 
   // ===== Painel da professora(o): menu lateral e seções =====
-  const SECOES_PROF = { inicio: 'Início', faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda' };
+  const SECOES_PROF = { inicio: 'Início', faltas: 'Faltas', cardapio: 'Cardápio', cadastro: 'Novo cadastro', alunos: 'Aluno(a)s', rotina: 'Nova rotina', historico: 'Histórico de rotina', recados: 'Recados', fotos: 'Fotos', agenda: 'Agenda', medicamentos: 'Medicamentos', dados: 'Meus dados' };
   const CHAVE_SECAO_PROF = 'ceila_prof_secao';
   function ajustarModalProf(ativo){
     const box = document.getElementById('modalBox'); const ov = document.getElementById('modal');
@@ -1875,6 +1891,8 @@
     if(nome === 'agenda') carregarAgenda('prof');
     if(nome === 'cardapio') carregarAgenda('prof', 'cardapio', 'profCardapioBox');
     if(nome === 'faltas') carregarFaltasProf('prof');
+    if(nome === 'medicamentos') carregarMedicamentosPainel('prof');
+    if(nome === 'dados') carregarDadosProf();
   }
   // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
   function mostrarTilesProf(){
@@ -2523,7 +2541,7 @@
       ['rotina','📒','Rotina', rotinasNovas],
       ['recados','💬','Recados', recadosNovos],
       ['fotos','📷','Fotos', fotosNovas],
-      ['faltas','📅','Faltas', false],
+      ['faltas','📅','Aviso de falta', false],
       ['medicamentos','💊','Remédios', false],
       ['cardapio','🍽️','Cardápio', cardapioNovo],
       ['agenda','🗓️','Agenda', agendaNova],
@@ -3337,10 +3355,11 @@
           <button class="prof-menu-item" data-secao="recados" onclick="abrirSecaoProf('recados')"><span class="ic">💬</span><span class="tx">Recados</span><span class="prof-badge" id="profBadgeRecados">${totalPendentes || ''}</span></button>
           <button class="prof-menu-item" data-secao="fotos" onclick="abrirSecaoProf('fotos')"><span class="ic">📷</span><span class="tx">Fotos</span></button>
           <button class="prof-menu-item" data-secao="agenda" onclick="abrirSecaoProf('agenda')"><span class="ic">🗓️</span><span class="tx">Agenda</span></button>
+          <button class="prof-menu-item" data-secao="medicamentos" onclick="abrirSecaoProf('medicamentos')"><span class="ic">💊</span><span class="tx">Medicamentos</span></button>
+          <button class="prof-menu-item" data-secao="dados" onclick="abrirSecaoProf('dados')"><span class="ic">👤</span><span class="tx">MEUS DADOS</span></button>
+          <button class="prof-menu-item" onclick="abrirInstagram()"><span class="ic">📸</span><span class="tx">Instagram da escola</span></button>
+          <button class="prof-menu-item" onclick="abrirSiteEscola()"><span class="ic">🌐</span><span class="tx">Site da escola</span></button>
           <div class="prof-menu-foot">
-            <a class="adm-logout" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" style="text-decoration:none;">📸 Instagram</a>
-            <button class="adm-logout" onclick="abrirContato(() => renderProfDashboardAsync())">Meu contato</button>
-            <button class="adm-logout" onclick="abrirRedefinirSenha()">Alterar senha</button>
             <button class="adm-logout" onclick="sairProfessora();">Sair</button>
           </div>
         </aside>
@@ -3359,6 +3378,8 @@
           <div class="prof-view" data-secao="recados"><div id="profRecadosBox"></div></div>
           <div class="prof-view" data-secao="fotos"><div id="profFotosBox"></div></div>
           <div class="prof-view" data-secao="agenda"><div id="profAgendaBox"></div></div>
+          <div class="prof-view" data-secao="medicamentos"><div id="profMedBox"></div></div>
+          <div class="prof-view" data-secao="dados"><div id="profDadosBox"></div></div>
         </div>
       </div>
     `;
@@ -3461,6 +3482,115 @@
     return renderResumoPresenca(presencas) + barra + (itens.length ? itens.map(i => i.html).join('') : vazio);
   }
   // ----- Medicamento dado no dia -----
+
+  // ===== Atalhos: Instagram e site da escola (abrem em outra aba, sem sair do painel) =====
+  function abrirInstagram(){ window.open(INSTAGRAM_URL, '_blank', 'noopener'); }
+  function abrirSiteEscola(){ window.open(new URL('index.html', window.location.href).href, '_blank', 'noopener'); }
+
+  // ===== Professora(o): Meus dados (contato + senha) =====
+  async function carregarDadosProf(){
+    const box = document.getElementById('profDadosBox'); if(!box) return;
+    box.innerHTML = '<div class="adm-card"><div class="adm-empty">Carregando...</div></div>';
+    const { contato } = await carregarMeuContato();
+    let email = '';
+    try{ const { data } = await sb.auth.getUser(); email = (data && data.user && data.user.email) || ''; }catch(e){}
+    box.innerHTML = `
+      <div class="adm-card">
+        <h4 style="font-size:19px;margin-bottom:10px;">👤 Meus dados</h4>
+        <div class="adm-child-meta" style="font-size:16px;margin-bottom:6px;"><b>Nome:</b> ${contato ? esc(contato.nome_completo) : '—'}</div>
+        <div class="adm-child-meta" style="font-size:16px;margin-bottom:6px;"><b>Celular:</b> ${contato && contato.celular ? esc(formatarCelular(contato.celular)) : '—'}</div>
+        <div class="adm-child-meta" style="font-size:16px;margin-bottom:14px;"><b>E-mail de acesso:</b> ${esc(email || '—')}</div>
+        <p class="adm-child-meta" style="margin-bottom:14px;">A escola usa seu contato só para falar com você: avisos e urgências.</p>
+        <button class="btn btn-sun" style="width:100%;min-height:52px;font-size:17px;margin-bottom:10px;" onclick="abrirContato(() => renderProfDashboardAsync())">✏️ Atualizar meu contato</button>
+        <button class="btn btn-ghost" style="width:100%;min-height:52px;font-size:17px;" onclick="abrirRedefinirSenha()">🔒 Alterar senha</button>
+      </div>`;
+  }
+
+  // ===== Medicamentos: remédios autorizados + histórico do que foi dado (professoras(es) e administração) =====
+  // Dado de saúde de criança é dado pessoal SENSÍVEL (LGPD, arts. 11 e 14): só quem cuida da criança vê
+  // (o banco já limita a professora às crianças da própria turma), sem exportar, e tudo fica registrado com data e autor.
+  async function carregarMedicamentosPainel(ctx){
+    const box = document.getElementById('profMedBox'); if(!box) return;
+    box.innerHTML = '<div class="adm-card"><div class="adm-empty">Carregando...</div></div>';
+    let criancas;
+    if(ctx === 'admin'){ await loadChildren(); criancas = children.filter(c => c.status !== 'egressa'); }
+    else criancas = minhasCriancasProf;
+    criancas = (criancas || []).slice().sort((a, b) => (a.turma + a.nome).localeCompare(b.turma + b.nome));
+    const aviso = `<div class="adm-card" style="border-left:5px solid #C4453A;">
+        <h4 style="font-size:16px;margin-bottom:6px;">🔒 Informação de saúde — uso restrito</h4>
+        <p class="adm-child-meta" style="margin:0;">Estes dados são <b>sensíveis</b> (Lei Geral de Proteção de Dados). Use só para cuidar da criança, <b>não tire print nem compartilhe</b> por WhatsApp ou redes. Só ${ctx === 'admin' ? 'a administração e as professoras(es) da turma' : 'você, que atende a turma, e a administração'} veem. Cada remédio dado fica registrado com data, hora, quem deu e com quem da família a escola falou.</p>
+      </div>`;
+    if(!criancas.length){ box.innerHTML = aviso + '<div class="adm-card"><div class="adm-empty">Nenhuma criança cadastrada.</div></div>'; return; }
+    const ids = criancas.map(c => c.id);
+    const [rM, rD] = await Promise.all([
+      sb.from('medicamentos').select('*').in('child_id', ids).order('created_at', { ascending:false }),
+      sb.from('medicamento_dados').select('*').in('child_id', ids).order('data', { ascending:false }).limit(1000)
+    ]);
+    const meds = rM.data || [], dados = rD.data || [];
+    const semTabela = !!rD.error;
+    let regs = [];
+    if(meds.length){ const r = await sb.from('medicamento_registros').select('*').in('medicamento_id', meds.map(m => m.id)).order('data_hora', { ascending:false }); regs = r.data || []; }
+    const porCrianca = {};
+    criancas.forEach(c => { porCrianca[c.id] = { c, meds: [], dados: [] }; });
+    meds.forEach(m => { if(porCrianca[m.child_id]) porCrianca[m.child_id].meds.push(m); });
+    dados.forEach(d => { if(porCrianca[d.child_id]) porCrianca[d.child_id].dados.push(d); });
+    const medPorId = {}; meds.forEach(m => { medPorId[m.id] = m; });
+    // histórico antigo (botão "registrar que dei agora"), que não está em medicamento_dados
+    const jaNosDados = new Set(dados.filter(d => d.medicamento_id).map(d => d.medicamento_id + '|' + new Date(d.created_at).toISOString().slice(0,16)));
+    regs.forEach(r => {
+      const m = medPorId[r.medicamento_id]; if(!m || !porCrianca[m.child_id]) return;
+      if(jaNosDados.has(m.id + '|' + new Date(r.data_hora).toISOString().slice(0,16))) return;
+      const dt = new Date(r.data_hora);
+      porCrianca[m.child_id].dados.push({ id: 'r' + r.id, child_id: m.child_id, data: dt.toLocaleDateString('en-CA'), hora: dt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }), nome: m.nome, dosagem: m.dosagem, contato_familia: r.contato_familia, observacao: r.observacao, _antigo: true });
+    });
+    const lista = criancas.filter(c => porCrianca[c.id].meds.length || porCrianca[c.id].dados.length);
+    const opts = `<option value="">Todas as crianças com medicamento</option>` + lista.map(c => `<option value="${c.id}">${esc(c.nome)} · ${esc(c.turma)}</option>`).join('');
+    window.__medPainel = { porCrianca, lista, ctx };
+    box.innerHTML = aviso
+      + (semTabela ? `<div class="adm-card"><div class="adm-empty">O histórico dos remédios dados ainda não foi ativado. Peça à administração para rodar o arquivo <b>novo-medicamento-dia.sql</b>.</div></div>` : '')
+      + `<div class="adm-card"><label>Ver criança</label><select id="medFiltro" onchange="desenharMedicamentosPainel()">${opts}</select></div><div id="medPainelLista"></div>`;
+    desenharMedicamentosPainel();
+  }
+  async function desenharMedicamentosPainel(){
+    const st = window.__medPainel; const alvo = document.getElementById('medPainelLista'); if(!st || !alvo) return;
+    const f = (document.getElementById('medFiltro') || {}).value || '';
+    const mostrar = f ? st.lista.filter(c => c.id === f) : st.lista;
+    if(!mostrar.length){ alvo.innerHTML = '<div class="adm-card"><div class="adm-empty">Nenhuma criança tem remédio autorizado ou registrado ainda.</div></div>'; return; }
+    const fam = {};
+    await Promise.all(mostrar.map(async c => {
+      try{ const { data, error } = await sb.rpc('responsaveis_da_crianca', { p_child: c.id }); if(!error && data) fam[c.id] = data; }catch(e){}
+    }));
+    const dt = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
+    alvo.innerHTML = mostrar.map(c => {
+      const g = st.porCrianca[c.id];
+      const contatos = (fam[c.id] || []);
+      const contatoDe = (nomeAut) => {
+        const n = String(nomeAut || '').toLowerCase();
+        const achou = contatos.find(r => r.nome && n.includes(String(r.nome).toLowerCase()));
+        return achou ? celularHtml(achou.celular) : '';
+      };
+      const dados = g.dados.slice().sort((a, b) => (b.data + (b.hora || '')) < (a.data + (a.hora || '')) ? -1 : 1);
+      return `<div class="adm-card">
+        <h4 style="font-size:18px;margin-bottom:2px;">${esc(c.nome)}</h4>
+        <div class="adm-child-meta" style="margin-bottom:12px;">${esc(c.turma)}</div>
+        <div class="adm-child-meta" style="font-size:15px;margin-bottom:6px;"><b>✅ Remédios liberados pela família</b></div>
+        ${g.meds.length ? g.meds.map(m => `
+          <div class="med-dia-item">
+            <div><b>${esc(m.nome)}</b>${m.dosagem ? ' · ' + esc(m.dosagem) : ''} ${m.ativo ? '<span class="pres-chip ok">Liberado</span>' : '<span class="pres-chip neutro">Autorização cancelada</span>'}</div>
+            ${m.instrucao ? `<div class="adm-child-meta">Quando dar: ${esc(m.instrucao)}</div>` : ''}
+            <div class="adm-child-meta">Liberado por <b>${esc(m.autorizado_por || 'responsável')}</b>${m.created_at ? ' em ' + new Date(m.created_at).toLocaleDateString('pt-BR') : ''}${contatoDe(m.autorizado_por) ? ' · 📞 ' + contatoDe(m.autorizado_por) : ''}</div>
+          </div>`).join('') : '<div class="adm-empty">A família ainda não liberou nenhum remédio.</div>'}
+        ${contatos.length ? `<div class="adm-child-meta" style="margin-top:10px;"><b>Contato da família:</b> ${contatos.map(r => esc(r.nome) + ' (' + esc(rotuloParentesco(r.parentesco)) + ') ' + celularHtml(r.celular)).join(' · ')}</div>` : ''}
+        <div class="adm-child-meta" style="font-size:15px;margin:16px 0 6px;"><b>📜 Histórico de remédios dados</b></div>
+        ${dados.length ? dados.map(d => `
+          <div class="med-dia-item">
+            <div><b>${dt(d.data)}${d.hora ? ' às ' + esc(d.hora) : ''}</b> — ${esc(d.nome)}${d.dosagem ? ' · ' + esc(d.dosagem) : ''}${d.motivo ? ' · ' + esc(d.motivo) : ''}</div>
+            <div class="adm-child-meta">Família avisada: ${esc(d.contato_familia || '—')}${d.autor_nome ? ' · dado por ' + esc(d.autor_nome) : ''}${d.observacao ? ' · ' + esc(d.observacao) : ''}</div>
+          </div>`).join('') : '<div class="adm-empty">Nenhum remédio dado até agora.</div>'}
+      </div>`;
+    }).join('');
+  }
+
   async function loadMedicamentosDados(childId, data){
     let q = sb.from('medicamento_dados').select('*').eq('child_id', childId);
     if(data) q = q.eq('data', data);
@@ -4294,7 +4424,7 @@
     navRegistrar('adm:home', () => mostrarTilesAdmin());
     const appA = document.getElementById('adminApp');
     if(appA){ appA.classList.remove('tela-secao'); appA.classList.add('tela-inicial'); }
-    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => { const b = document.getElementById('nav'+s); if(b) b.classList.remove('active'); });
+    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema','Medicamentos'].forEach(s => { const b = document.getElementById('nav'+s); if(b) b.classList.remove('active'); });
     recadoAdminAberto = null;
     atualizarSelosAdmin();
     rolarAoTopo();
@@ -4381,10 +4511,10 @@
     rolarAoTopo();
     adminSection = section;
     marcarSecaoVistaAdmin(section);
-    ['Overview','Children','Teachers','Faltas','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Exclusoes','ProfEx','Tema'].forEach(s => {
+    ['Overview','Children','Teachers','Faltas','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','Exclusoes','ProfEx','Tema','Medicamentos'].forEach(s => {
       const bt = document.getElementById('nav'+s); if(bt) bt.classList.remove('active');
     });
-    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', faltas:'navFaltas', exclusoes:'navExclusoes', agenda:'navAgenda', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
+    const map = { overview:'navOverview', children:'navChildren', teachers:'navTeachers', faltas:'navFaltas', exclusoes:'navExclusoes', medicamentos:'navMedicamentos', agenda:'navAgenda', recados:'navRecados', comunicados:'navComunicados', eventos:'navEventos', cardapio:'navCardapio', 'galeria-pais':'navGalPais', 'galeria-site':'navGalSite', arquivo:'navArquivo', 'prof-excluidas':'navProfEx', tema:'navTema' };
     document.getElementById(map[section]).classList.add('active');
     // no celular o menu fica em cima e o conteúdo embaixo: ao tocar num quadrado, leva até o conteúdo
     if(rolar && window.matchMedia('(max-width:860px)').matches){ const m = document.getElementById('adminMain'); if(m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -4395,6 +4525,10 @@
     else if(section === 'faltas'){
       document.getElementById('adminMain').innerHTML = `<h2>Faltas e presença</h2><p class="adm-lead">Chamada, avisos dos pais e frequência de todas as turmas. As professoras(es) também fazem a chamada da turma delas; aqui você acompanha tudo.</p><div id="faltasProfBox"></div>`;
       carregarFaltasProf('admin');
+    }
+    else if(section === 'medicamentos'){
+      document.getElementById('adminMain').innerHTML = `<h2>Medicamentos</h2><p class="adm-lead">Remédios autorizados pelas famílias e o histórico do que foi dado, de todas as turmas.</p><div id="profMedBox"></div>`;
+      carregarMedicamentosPainel('admin');
     }
     else if(section === 'exclusoes') renderExclusoesAsync();
     else if(section === 'agenda') carregarAgenda('admin');
