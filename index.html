@@ -387,7 +387,7 @@
   .pt-painel{scroll-margin-top:10px;}
   .pt-subir{display:block; width:100%; margin-top:6px; text-align:center;}
   .admin-subir{display:none;}
-  @media(min-width:861px){ .pt-aba{aspect-ratio:1/0.55; flex-direction:row; gap:10px; font-size:15.5px;} .pt-aba .pt-ic{font-size:26px;} }
+  @media(min-width:861px){ .pt-abas{grid-template-columns:repeat(4,1fr); gap:16px;} .pt-aba{aspect-ratio:auto; min-height:140px; flex-direction:column; gap:8px; font-size:20px; line-height:1.2; border-radius:22px;} .pt-aba .pt-ic{font-size:46px;} }
   .pt-aba.ativa{background:var(--sun); border-color:var(--sun); color:#fff; box-shadow:0 6px 16px rgba(242,169,62,.35);}
   .pt-aba .pt-num{position:absolute; top:5px; right:7px; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#C4453A; color:#fff; font-size:13px; font-weight:800; line-height:22px; text-align:center; border:2px solid #fff; box-sizing:content-box;}
   .pt-aba .pt-ponto{position:absolute; top:6px; right:8px; width:10px; height:10px; border-radius:50%; background:#C4453A; border:2px solid #fff;}
@@ -2555,7 +2555,9 @@
     const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
       <button type="button" class="pt-aba ${abaAtiva === a[0] ? 'ativa' : ''}" data-aba="${a[0]}" role="tab" onclick="trocarAbaPais('${a[0]}')">
         <span class="pt-ic">${a[1]}</span><span class="pt-tx">${a[2]}</span>${(a[3] && abaAtiva !== a[0]) ? (typeof a[3] === 'number' ? '<span class="pt-num">' + (a[3] > 99 ? '99+' : a[3]) + '</span>' : '<span class="pt-ponto"></span>') : ''}
-      </button>`).join('')}</div>`;
+      </button>`).join('')}
+      <button type="button" class="pt-aba" onclick="abrirInstagram()"><span class="pt-ic">📸</span><span class="pt-tx">Instagram da escola</span></button>
+      <button type="button" class="pt-aba" onclick="abrirSiteEscola()"><span class="pt-ic">🌐</span><span class="pt-tx">Site da escola</span></button></div>`;
     const inicioVazioHtml = (!avisoRespostaHtml && !comunicadosHtml && !galeriaHtml && !(child.divulgacao_imagem == null && ehLegal))
       ? `<div class="adm-empty">Sem novidades por enquanto. 😊<br>Use as abas acima para ver a rotina, mandar recados e mais.</div>` : '';
     const instagramHtml = `<a class="btn btn-sun btn-sm" style="width:100%;justify-content:center;margin-top:14px;" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Ver o Instagram da escola</a>`;
