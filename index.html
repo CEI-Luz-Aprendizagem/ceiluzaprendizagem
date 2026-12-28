@@ -436,6 +436,18 @@
   .nav-voltar{display:none; position:fixed; left:14px; bottom:16px; z-index:400; min-height:50px; padding:0 22px; border:none; border-radius:999px; background:var(--ink); color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:17px; box-shadow:0 6px 18px rgba(0,0,0,.28); cursor:pointer;}
   .nav-voltar.visivel{display:inline-flex; align-items:center; gap:6px;}
   html.tem-voltar #modalBody, html.tem-voltar #adminMain{padding-bottom:84px;}
+  /* Tela inicial só com os atalhos; ao tocar num, abre só aquela tela (o botão Voltar traz os atalhos de volta) */
+  #modalBody.pt-home .pt-painel{display:none !important;}
+  #modalBody.pt-sec .pt-abas{display:none;}
+  #modalBody.pt-home .pt-subir{display:none;}
+  @media (max-width:860px){
+    .prof-app.tela-inicial .prof-main{display:none;}
+    .prof-app.tela-secao .prof-menu-item, .prof-app.tela-secao .prof-menu-foot{display:none;}
+    .prof-app.tela-secao .prof-menu{padding-bottom:4px;}
+    .admin-app.tela-inicial .admin-main{display:none;}
+    .admin-app.tela-secao .admin-nav, .admin-app.tela-secao .admin-side-bottom{display:none;}
+    .admin-app.open .admin-subir{display:none;}
+  }
   .nav-voltar:active{transform:scale(.96);}
   .prof-menu-item:hover{background:rgba(0,0,0,.05);}
   .prof-menu-item.ativa{background:var(--sun-deep); color:#fff;}
@@ -1672,6 +1684,8 @@
     document.getElementById('modal').classList.toggle('open', open);
     if(!open) navZerar(); else navAtualizarBotao();
   }
+  function ehCelular(){ return !!(window.matchMedia && window.matchMedia('(max-width:860px)').matches); }
+  function rolarAoTopo(){ ['modal','adminApp'].forEach(i => { const e = document.getElementById(i); if(e && e.scrollTo) e.scrollTo({ top: 0 }); }); window.scrollTo({ top: 0 }); }
   // ===== Botão flutuante "Voltar" (professora(o), pais e administração) =====
   // Guarda as telas por onde a pessoa passou; o botão volta pra anterior. Só aparece quando há pra onde voltar.
   let navPilha = [], navAtual = null, navRestaurando = false;
@@ -1807,6 +1821,9 @@
   function abrirSecaoProf(nome){
     if(!SECOES_PROF[nome]) nome = 'inicio';
     navRegistrar('prof:' + nome, () => { conversaProfAberta = null; fotosProfCrianca = null; abrirSecaoProf(nome); });
+    const appP = document.getElementById('profApp');
+    if(appP){ appP.classList.remove('tela-inicial'); appP.classList.add('tela-secao'); }
+    rolarAoTopo();
     document.querySelectorAll('.prof-view').forEach(v => v.classList.toggle('ativa', v.dataset.secao === nome));
     document.querySelectorAll('.prof-menu-item').forEach(b => b.classList.toggle('ativa', b.dataset.secao === nome));
     const titulo = document.getElementById('profTitulo');
@@ -1818,6 +1835,17 @@
     if(nome === 'recados') carregarRecadosProf();
     if(nome === 'fotos') renderFotosProf();
     if(nome === 'agenda') carregarAgenda('prof');
+  }
+  // Tela dos atalhos (no celular). No computador o menu fica sempre ao lado, então abre o Início.
+  function mostrarTilesProf(){
+    if(!ehCelular()){ abrirSecaoProf('inicio'); return; }
+    navRegistrar('prof:home', () => mostrarTilesProf());
+    const appP = document.getElementById('profApp');
+    if(appP){ appP.classList.remove('tela-secao'); appP.classList.add('tela-inicial'); }
+    document.querySelectorAll('.prof-menu-item').forEach(b => b.classList.remove('ativa'));
+    try{ sessionStorage.removeItem(CHAVE_SECAO_PROF); }catch(e){}
+    conversaProfAberta = null; fotosProfCrianca = null;
+    rolarAoTopo();
   }
   function alternarMenuProf(){
     const a = document.getElementById('profApp');
@@ -2112,15 +2140,24 @@
     if(faixa){ const tit = faixa.previousElementSibling; faixa.remove(); if(tit && tit.classList.contains('adm-child-meta')) tit.remove(); }
     trocarAbaPais('fotos');
   }
+  function irParaInicioPais(){
+    navRegistrar('pais:home', () => irParaInicioPais());
+    try{ sessionStorage.removeItem('ceila_aba_pais'); }catch(e){}
+    const mb = document.getElementById('modalBody');
+    if(mb){ mb.classList.add('pt-home'); mb.classList.remove('pt-sec'); }
+    document.querySelectorAll('.pt-aba').forEach(b => b.classList.remove('ativa'));
+    rolarAoTopo();
+  }
   function trocarAbaPais(nome){
     navRegistrar('pais:' + nome, () => trocarAbaPais(nome));
+    const mb = document.getElementById('modalBody');
+    if(mb){ mb.classList.remove('pt-home'); mb.classList.add('pt-sec'); }
     try{ sessionStorage.setItem('ceila_aba_pais', nome); }catch(e){}
     document.querySelectorAll('.pt-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === nome));
     document.querySelectorAll('.pt-painel').forEach(d => d.classList.toggle('ativo', d.dataset.aba === nome));
     if(chavesVistoPais[nome]){ try{ localStorage.setItem(chavesVistoPais[nome], new Date().toISOString()); }catch(e){} }
     document.querySelectorAll('.pt-aba[data-aba="' + nome + '"] .pt-ponto, .pt-aba[data-aba="' + nome + '"] .pt-num').forEach(x => x.remove());
-    const painel = document.querySelector('.pt-painel.ativo');
-    if(painel && painel.scrollIntoView) painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    rolarAoTopo();
   }
   function subirAoMenuPais(){
     const barra = document.querySelector('.pt-abas');
@@ -2438,10 +2475,10 @@
       ['agenda','🗓️','Agenda', agendaNova],
       ['dados','👤','Meus dados', false],
     ];
-    let abaAtiva = 'inicio';
-    try{ abaAtiva = sessionStorage.getItem('ceila_aba_pais') || 'inicio'; }catch(e){}
-    if(chavesVistoPais[abaAtiva]){ try{ localStorage.setItem(chavesVistoPais[abaAtiva], new Date().toISOString()); }catch(e){} }
-    if(!ABAS_PAIS.some(a => a[0] === abaAtiva)) abaAtiva = 'inicio';
+    let abaAtiva = null;
+    try{ abaAtiva = sessionStorage.getItem('ceila_aba_pais') || null; }catch(e){}
+    if(abaAtiva && !ABAS_PAIS.some(a => a[0] === abaAtiva)) abaAtiva = null;
+    if(abaAtiva && chavesVistoPais[abaAtiva]){ try{ localStorage.setItem(chavesVistoPais[abaAtiva], new Date().toISOString()); }catch(e){} }
     const pn = (nome) => `<div class="pt-painel ${abaAtiva === nome ? 'ativo' : ''}" data-aba="${nome}">`;
     const abasHtml = `<div class="pt-abas" role="tablist">${ABAS_PAIS.map(a => `
       <button type="button" class="pt-aba ${abaAtiva === a[0] ? 'ativa' : ''}" data-aba="${a[0]}" role="tab" onclick="trocarAbaPais('${a[0]}')">
@@ -2565,7 +2602,12 @@
       </div>
     `;
     renderParentDayView(dataInicial);
-    document.querySelectorAll('.pt-painel').forEach(d => d.insertAdjacentHTML('beforeend', '<button type="button" class="adm-logout pt-subir" onclick="subirAoMenuPais()">⬆ Voltar ao menu</button>'));
+    navZerar();
+    navRegistrar('pais:home', () => irParaInicioPais());
+    const mb = document.getElementById('modalBody');
+    mb.classList.toggle('pt-home', !abaAtiva); mb.classList.toggle('pt-sec', !!abaAtiva);
+    if(abaAtiva) navRegistrar('pais:' + abaAtiva, () => trocarAbaPais(abaAtiva));
+    document.querySelectorAll('.pt-painel').forEach(d => d.insertAdjacentHTML('beforeend', '<button type="button" class="adm-logout pt-subir" onclick="irParaInicioPais()">← Voltar aos atalhos</button>'));
   }
 
   // Bloco do reforço escolar para os documentos em PDF. 'h' é a tag de título (h4 ou h2).
@@ -3251,7 +3293,9 @@
     `;
     ajustarModalProf(true);
     navZerar();
-    abrirSecaoProf(secaoInicialProf());
+    let salva = null; try{ salva = sessionStorage.getItem(CHAVE_SECAO_PROF); }catch(e){}
+    if(ehCelular()){ mostrarTilesProf(); if(salva && SECOES_PROF[salva]) abrirSecaoProf(salva); }
+    else abrirSecaoProf(secaoInicialProf());
   }
 
   // ===== Chamada / presença =====
@@ -3787,10 +3831,22 @@
   // ===== Administração: tela cheia =====
   let adminSection = 'overview';
 
+  function mostrarTilesAdmin(){
+    if(!ehCelular()){ setAdminSection('overview'); return; }
+    navRegistrar('adm:home', () => mostrarTilesAdmin());
+    const appA = document.getElementById('adminApp');
+    if(appA){ appA.classList.remove('tela-secao'); appA.classList.add('tela-inicial'); }
+    ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => { const b = document.getElementById('nav'+s); if(b) b.classList.remove('active'); });
+    recadoAdminAberto = null;
+    atualizarSelosAdmin();
+    rolarAoTopo();
+  }
   function openAdminDashboard(){
     lembrarArea('admin');
     document.getElementById('adminApp').classList.add('open');
+    navZerar();
     setAdminSection('overview');
+    mostrarTilesAdmin();
     atualizarSelosAdmin();
     if(!window.__admTimer) window.__admTimer = setInterval(() => { if(document.getElementById('adminApp').classList.contains('open')) atualizarSelosAdmin(); }, 60000);
   }
@@ -3833,6 +3889,9 @@
   }
   function setAdminSection(section, rolar){
     navRegistrar('adm:' + section, () => { recadoAdminAberto = null; setAdminSection(section); });
+    const appA = document.getElementById('adminApp');
+    if(appA){ appA.classList.remove('tela-inicial'); appA.classList.add('tela-secao'); }
+    rolarAoTopo();
     adminSection = section;
     marcarSecaoVistaAdmin(section);
     ['Overview','Children','Teachers','Agenda','Recados','Comunicados','Eventos','Cardapio','GalPais','GalSite','Arquivo','ProfEx','Tema'].forEach(s => {
