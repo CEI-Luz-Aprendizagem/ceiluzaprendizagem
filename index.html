@@ -3912,13 +3912,13 @@
   }
 
   // ===== Fotos (lista de fotos de uma criança) — usada por professora(o), pais e administração =====
-  // Apagar uma foto (da galeria dos pais ou da rotina). Primeiro o arquivo, depois a linha — assim, se a
-  // permissão ainda não foi liberada no Supabase, nada fica pela metade.
+  // Apagar uma foto (da galeria dos pais ou da rotina): some para a família, mas o arquivo fica guardado
+  // e entra no registro de exclusões; só some de vez quando a administração apaga o registro.
   async function apagarFotoCrianca(btn){
     const d = btn.dataset;
-    if(!confirm('Apagar esta foto?\n\nA família deixa de ver e não tem como desfazer.')) return;
+    if(!confirm('Apagar esta foto?\n\nA família deixa de ver. A administração fica com uma cópia guardada e pode recuperar a foto, se precisar.')) return;
     btn.disabled = true;
-    if(d.path && !d.path.startsWith('http')){ try{ await sb.storage.from(FOTOS_BUCKET).remove([d.path]); }catch(e){} }
+    // o arquivo da foto NÃO é apagado agora: fica guardado até a administração apagar de vez, no menu Exclusões
     let r;
     if(d.tipo === 'g') r = await sb.from('galeria_pais').delete().eq('id', d.id).select('id');
     else r = await sb.from('posts').update({ foto_url: null }).eq('id', d.id).select('id');
@@ -4178,7 +4178,7 @@
     exclusoesCache = error ? [] : (data || []);
     main.innerHTML = `
       <h2>Registro de exclusões</h2>
-      <p class="adm-lead">Tudo que as professoras(es) ou a administração apagaram: presença e faltas, avisos de falta dos pais, rotina do dia, fotos enviadas aos pais e itens da agenda/cardápio. Mostra o que foi, quem apagou e quando. Só a administração enxerga, e ninguém consegue editar ou apagar este registro.</p>
+      <p class="adm-lead">Nada que as professoras(es) apagam some de verdade: fica guardado aqui até você apagar de vez, e você pode recuperar. Tudo que foi apagado: presença e faltas, avisos de falta dos pais, rotina do dia, fotos enviadas aos pais e itens da agenda/cardápio. Mostra o que foi, quem apagou e quando. Só a administração enxerga, recupera ou apaga os itens deste registro.</p>
       ${error ? `<div class="adm-banner">⚠️ Não consegui abrir o registro. Se for a primeira vez, falta rodar o arquivo <b>novo-registro-exclusoes.sql</b> no Supabase.</div>` : `
       <div class="adm-card">
         <input type="text" id="exclBusca" placeholder="Buscar por criança, tipo ou quem apagou..." oninput="desenharExclusoes(this.value)">
@@ -4194,15 +4194,64 @@
       <div class="adm-post" style="margin-bottom:10px;border-left:5px solid #C4453A;">
         <div class="adm-child-name" style="font-size:16px;">🗑️ ${esc(e.tipo)}${e.descricao ? ' — ' + esc(e.descricao) : ''}</div>
         <div class="adm-child-meta" style="margin-top:4px;">${e.child_nome ? '👶 ' + esc(e.child_nome) + (e.turma ? ' (' + esc(e.turma) + ')' : '') + ' · ' : (e.turma ? 'Turma ' + esc(e.turma) + ' · ' : '')}por <b>${esc(e.autor_nome || '—')}</b> em ${new Date(e.created_at).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' })}</div>
+        ${e.recuperado_em ? `<div class="adm-child-meta" style="margin-top:10px;font-size:16px;color:#2E7D53;"><b>✅ Recuperado em ${new Date(e.recuperado_em).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' })}</b> — o item voltou para o sistema.</div>`
+          : (e.dados && e.tabela) ? `<div style="margin-top:12px;"><button type="button" class="btn btn-sun" style="font-size:16px;padding:12px 18px;" onclick="recuperarExclusao('${e.id}')">↩️ Recuperar</button></div>`
+          : `<div class="adm-child-meta" style="margin-top:10px;font-size:15px;">Sem cópia para recuperar (apagado antes desta atualização).</div>`}
+        <div style="margin-top:10px;">
+  <button type="button" class="btn btn-danger" style="font-size:16px;padding:12px 18px;" onclick="apagarExclusao('${e.id}')">🗑️ Excluir este registro</button>
+        </div>
       </div>`).join('') : `<div class="adm-empty">${exclusoesCache.length ? 'Nada encontrado nessa busca.' : 'Nenhuma exclusão registrada até agora.'}</div>`;
+  }
+  // Devolve ao sistema o item apagado (presença, falta, rotina, agenda/cardápio), usando a cópia guardada no registro.
+  async function recuperarExclusao(id){
+    const e = exclusoesCache.find(x => x.id === id);
+    if(!e) return;
+    if(!confirm('Recuperar este item?\n\n' + e.tipo + (e.descricao ? ' — ' + e.descricao : '') + (e.child_nome ? '\nCriança: ' + e.child_nome : '') + '\n\nEle volta para o sistema como estava antes de ser apagado.')) return;
+    const { data, error } = await sb.rpc('admin_recuperar_exclusao', { p_id: id });
+    if(error){
+      alert(/Could not find the function|schema cache/i.test(error.message)
+        ? 'Falta rodar os arquivos novo-registro-exclusoes.sql e novo-recuperar-exclusoes.sql no Supabase (uma vez só).'
+        : 'Não foi possível recuperar: ' + error.message);
+      return;
+    }
+    const msg = {
+      ok: 'Pronto! O item foi recuperado e já aparece de novo no sistema.',
+      ja_recuperado: 'Este item já tinha sido recuperado.',
+      sem_copia: 'Não há cópia deste item para recuperar.',
+      ja_existe: 'Não foi possível recuperar: já existe outro item no mesmo dia (foi preenchido de novo depois). Apague o novo, se for o caso, e tente outra vez.',
+      sem_crianca: 'Não foi possível recuperar: a criança deste item não existe mais.',
+      nao_existe: 'Este registro não existe mais.'
+    };
+    alert(msg[data] || 'Resultado: ' + data);
+    renderExclusoesAsync();
+  }
+  // Só a administração apaga itens do registro (a política do banco também só deixa a administração).
+  async function apagarExclusao(id){
+    const e = exclusoesCache.find(x => x.id === id);
+    if(!e) return;
+    if(!confirm('Excluir este registro?\n\n' + e.tipo + (e.descricao ? ' — ' + e.descricao : '') + '\n\nEle some do Registro de exclusões e não dá pra desfazer. Ele (e a foto, se houver) some para sempre.')) return;
+    // se o item tinha foto e não foi recuperado, o arquivo da foto some de vez junto com o registro
+    const caminhoFoto = (!e.recuperado_em && e.dados && e.dados.foto_url && !String(e.dados.foto_url).startsWith('http')) ? e.dados.foto_url : null;
+    const { data, error } = await sb.from('registro_exclusoes').delete().eq('id', id).select('id');
+    if(error){
+      alert(/permission denied|policy|row-level/i.test(error.message)
+        ? 'Falta rodar o arquivo novo-apagar-exclusoes.sql no Supabase (uma vez só).'
+        : 'Não foi possível excluir: ' + error.message);
+      return;
+    }
+    if(!data || !data.length){ alert('Não foi possível excluir. Falta rodar o arquivo novo-apagar-exclusoes.sql no Supabase (uma vez só).'); return; }
+    if(caminhoFoto){ try{ await sb.storage.from(FOTOS_BUCKET).remove([caminhoFoto]); }catch(err){} }
+    exclusoesCache = exclusoesCache.filter(x => x.id !== id);
+    desenharExclusoes((document.getElementById('exclBusca') || {}).value || '');
   }
   function exitAdmin(){
     esquecerArea();
     document.getElementById('adminApp').classList.remove('open'); navZerar();
   }
   function setAdminSection(section, rolar){
+    if(section === 'teachers' && rolar === true){ teachersView = 'lista'; editingTeacherId = null; selectedTeacherId = null; }
     if(section === 'children' && rolar === true){ childrenView = 'lista'; editingChildId = null; selectedChildId = null; }
-    navRegistrar('adm:' + section, () => { recadoAdminAberto = null; if(section === 'children'){ childrenView = 'lista'; editingChildId = null; selectedChildId = null; } setAdminSection(section); });
+    navRegistrar('adm:' + section, () => { recadoAdminAberto = null; if(section === 'children'){ childrenView = 'lista'; editingChildId = null; selectedChildId = null; } if(section === 'teachers'){ teachersView = 'lista'; editingTeacherId = null; selectedTeacherId = null; } setAdminSection(section); });
     const appA = document.getElementById('adminApp');
     if(appA){ appA.classList.remove('tela-inicial'); appA.classList.add('tela-secao'); }
     rolarAoTopo();
@@ -4492,57 +4541,118 @@
   }
 
   // ===== Professoras(es) (visão da administração) =====
-  let editingTeacherId = null;
+  let editingTeacherId = null, selectedTeacherId = null, teachersView = 'lista', fichaProfAba = 'dados';
+  function abrirListaProfessoras(){
+    teachersView = 'lista'; editingTeacherId = null; selectedTeacherId = null;
+    navRegistrar('adm:teachers', () => abrirListaProfessoras());
+    renderTeachersSectionAsync(); rolarAoTopo();
+  }
+  function abrirNovaProfessora(){
+    editingTeacherId = null; teachersView = 'novo';
+    navRegistrar('adm:professoras-novo', () => abrirNovaProfessora());
+    renderTeachersSectionAsync(); rolarAoTopo();
+  }
+  function abrirFichaProfessora(id, aba){
+    selectedTeacherId = id; teachersView = 'ficha'; fichaProfAba = aba || 'dados'; editingTeacherId = null;
+    navRegistrar('adm:professoras-ficha', () => abrirFichaProfessora(id));
+    renderTeachersSectionAsync(); rolarAoTopo();
+  }
+  function trocarAbaFichaProf(a){ fichaProfAba = a; renderTeachersSectionAsync(); }
+  function navTirarAtualProfessora(){ if(navAtual && /^adm:professoras-/.test(navAtual.chave)){ navAtual = navPilha.pop() || null; navAtualizarBotao(); } }
 
   async function renderTeachersSectionAsync(){
     await loadTeachers();
-    const convitesProf = await loadConvitesProfessoras();
-    const mapaContatos = await loadContatosMapa();
-    const editing = editingTeacherId ? teachers.find(t => t.id === editingTeacherId) : null;
-    const list = teachers.length ? teachers.map(t => `
-      <div class="adm-child-row">
-        <div>
-          <div class="adm-child-name">${esc(t.nome)}</div>
-          <div class="adm-child-meta">${esc(t.turmas.join(', '))}</div>
-          ${renderContasProfessora(convitesProf.filter(cv => cv.teacher_id === t.id), mapaContatos)}
-          <div style="margin-top:10px;">${renderListaConvites(convitesProf.filter(cv => cv.teacher_id === t.id))}</div>
-          <button class="btn btn-ghost btn-sm" style="margin-top:4px;" onclick="gerarConviteProfessora('${t.id}')">Gerar código</button>
-        </div>
-        <div class="adm-row-actions">
-          <button class="btn btn-ghost btn-sm" onclick="editTeacher('${t.id}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="removeTeacher('${t.id}')">🗑️ Excluir</button>
-        </div>
-      </div>`).join('') : `<div class="adm-empty">Nenhuma professora(o) cadastrada ainda.</div>`;
-
+    if(teachersView === 'ficha' && selectedTeacherId && teachers.find(t => t.id === selectedTeacherId)) return renderFichaProfessora();
+    if(teachersView === 'novo') return renderFormProfessora();
+    teachersView = 'lista'; selectedTeacherId = null;
+    const lista = teachers.slice().sort((a, b) => a.nome.localeCompare(b.nome));
     document.getElementById('adminMain').innerHTML = `
-      <h2>Professoras(es)</h2>
-      <p class="adm-lead">Cadastre a turma de cada professora(o) — ela cria a própria conta com o código de convite gerado.</p>
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">${editing ? 'Editar professora(o)' : 'Cadastrar professora(o)'}</h4>
-        <div class="adm-grid2">
-          <div><label>Nome</label><input type="text" id="newTName" value="${esc(editing ? editing.nome : '')}" placeholder="Ex: Priscila"></div>
-          <div><label>Turmas (separadas por vírgula)</label><input type="text" id="newTTurmas" value="${esc(editing ? editing.turmas.join(', ') : '')}" placeholder="Ex: Jardim I, Jardim II"></div>
-        </div>
-        ${!editing ? `<p class="adm-child-meta" style="margin:10px 0;">Depois de cadastrar, gere o código de convite dela (botão "Gerar código") e passe pra ela criar a própria conta.</p>` : ''}
-        <div class="adm-error" id="tError" style="display:none;"></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn btn-sun" onclick="addTeacher()">${editing ? 'Salvar alterações' : 'Cadastrar professora(o)'}</button>
-          ${editing ? `<button class="btn btn-ghost" onclick="editingTeacherId=null;renderTeachersSectionAsync();">Cancelar</button>` : ''}
-        </div>
-      </div>
-      <div class="adm-card">
-        <h4 style="font-size:15px;margin-bottom:10px;">Professoras(es) cadastradas</h4>
-        ${list}
-      </div>
-    `;
+      <div class="crianca-tela">
+        <h2>Professoras(es)</h2>
+        <p class="adm-lead">Cadastre uma nova professora(o) ou toque em uma da lista para ver a ficha completa.</p>
+        <button class="btn btn-sun btn-grande" onclick="abrirNovaProfessora()">➕ Cadastro de nova professora(o)</button>
+        <h3 class="tela-sub">Professoras(es) cadastradas <span class="tela-contagem">(${lista.length})</span></h3>
+        ${lista.length ? lista.map(t => `
+          <button type="button" class="lista-crianca" onclick="abrirFichaProfessora('${t.id}')">
+            <span class="lc-avatar">${esc((t.nome || '?').trim().charAt(0).toUpperCase())}</span>
+            <span class="lc-txt"><b>${esc(t.nome)}</b><small>${esc((t.turmas || []).join(', ') || 'Sem turma')}</small></span>
+            <span class="lc-seta">›</span>
+          </button>`).join('') : '<div class="adm-empty" style="font-size:17px;">Nenhuma professora(o) cadastrada ainda.</div>'}
+      </div>`;
   }
 
-  async function editTeacher(id){
-    editingTeacherId = id;
-    await renderTeachersSectionAsync();
-    // o formulário fica no topo e a lista embaixo: leva a tela até ele
-    const campo = document.getElementById('newTName');
-    if(campo){ campo.scrollIntoView({ behavior: 'smooth', block: 'center' }); campo.focus(); }
+  function renderFormProfessora(){
+    const editing = editingTeacherId ? teachers.find(t => t.id === editingTeacherId) : null;
+    document.getElementById('adminMain').innerHTML = `
+      <div class="crianca-tela">
+        <h2>${editing ? 'Editar professora(o)' : 'Cadastro de nova professora(o)'}</h2>
+        <p class="adm-lead">${editing ? 'Altere os dados e toque em Salvar.' : 'Preencha os dados. Na próxima tela você gera o código de convite para ela criar a própria conta.'}</p>
+        <div class="adm-card">
+          <label>Nome</label><input type="text" id="newTName" value="${esc(editing ? editing.nome : '')}" placeholder="Ex: Priscila">
+          <label>Turmas (separadas por vírgula)</label><input type="text" id="newTTurmas" value="${esc(editing ? editing.turmas.join(', ') : '')}" placeholder="Ex: Jardim I, Jardim II">
+          <div class="adm-error" id="tError" style="display:none;"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn btn-sun btn-grande" style="flex:1 1 220px;" onclick="addTeacher()">${editing ? 'Salvar alterações' : 'Cadastrar professora(o)'}</button>
+            <button class="btn btn-ghost btn-grande" style="flex:1 1 160px;" onclick="navVoltar()">Cancelar</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  async function renderFichaProfessora(){
+    const t = teachers.find(x => x.id === selectedTeacherId);
+    if(!t){ abrirListaProfessoras(); return; }
+    const abas = [['dados','👩‍🏫','Dados e acesso'],['alunos','👶','Alunos']];
+    document.getElementById('adminMain').innerHTML = `
+      <div class="crianca-tela">
+        <div class="ficha-topo">
+          <span class="lc-avatar grande">${esc((t.nome || '?').trim().charAt(0).toUpperCase())}</span>
+          <div><h2 style="margin:0;">${esc(t.nome)}</h2><div class="adm-child-meta">Turma${(t.turmas || []).length > 1 ? 's' : ''}: ${esc((t.turmas || []).join(', ') || '—')}</div></div>
+        </div>
+        <div class="ficha-abas" style="grid-template-columns:repeat(2,1fr);">${abas.map(a => `<button type="button" class="${fichaProfAba === a[0] ? 'ativa' : ''}" onclick="trocarAbaFichaProf('${a[0]}')"><span>${a[1]}</span>${a[2]}</button>`).join('')}</div>
+        <div id="fichaProfConteudo"><div class="adm-empty">Carregando...</div></div>
+      </div>`;
+    let html = '';
+    if(fichaProfAba === 'alunos'){
+      await loadChildren();
+      const turmas = t.turmas || [];
+      html = turmas.length ? turmas.map(tu => {
+        const lista = children.filter(c => c.status !== 'egressa' && c.turma === tu).sort((a, b) => a.nome.localeCompare(b.nome));
+        return `<h3 class="tela-sub">Turma ${esc(tu)} <span class="tela-contagem">(${lista.length})</span></h3>` + (lista.length
+          ? lista.map(c => `<button type="button" class="lista-crianca" onclick="abrirCrianca('${c.id}')"><span class="lc-avatar">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span><span class="lc-txt"><b>${esc(c.nome)}</b><small>${esc(rotuloModalidade(c))}</small></span><span class="lc-seta">›</span></button>`).join('')
+          : '<div class="adm-empty" style="font-size:17px;">Nenhuma criança nesta turma ainda.</div>');
+      }).join('') : '<div class="adm-empty" style="font-size:17px;">Esta professora(o) ainda não tem turma.</div>';
+    } else {
+      const [convitesProf, mapaContatos] = await Promise.all([loadConvitesProfessoras(), loadContatosMapa()]);
+      const meus = convitesProf.filter(cv => cv.teacher_id === t.id);
+      const linha = (r, v) => `<div class="ficha-linha"><span>${r}</span><b>${v}</b></div>`;
+      html = `
+        <div class="adm-card">
+          <h4>📋 Dados da professora(o)</h4>
+          ${linha('Nome', esc(t.nome))}${linha('Turmas', esc((t.turmas || []).join(', ') || '—'))}
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            <button class="btn btn-ghost" onclick="editTeacher('${t.id}')">✏️ Editar dados</button>
+            <button class="btn btn-danger" onclick="removeTeacher('${t.id}')">🗑️ Excluir professora(o)</button>
+          </div>
+        </div>
+        <div class="adm-card">
+          <h4>🔑 Acesso e contato</h4>
+          ${renderContasProfessora(meus, mapaContatos)}
+        </div>
+        <div class="adm-card">
+          <h4>🎟️ Códigos de convite</h4>
+          <div style="margin-bottom:12px;">${renderListaConvites(meus)}</div>
+          <button class="btn btn-sun" onclick="gerarConviteProfessora('${t.id}')">Gerar código</button>
+        </div>`;
+    }
+    const alvo = document.getElementById('fichaProfConteudo');
+    if(alvo && selectedTeacherId === t.id) alvo.innerHTML = html;
+  }
+
+  function editTeacher(id){
+    editingTeacherId = id; teachersView = 'novo';
+    navRegistrar('adm:professoras-editar', () => editTeacher(id));
+    renderTeachersSectionAsync(); rolarAoTopo();
   }
 
   async function addTeacher(){
@@ -4555,12 +4665,18 @@
     if(editingTeacherId){
       const { error } = await sb.from('teachers').update({ nome, turmas }).eq('id', editingTeacherId);
       if(error){ err.textContent = 'Erro ao salvar: ' + error.message; err.style.display = 'block'; return; }
-      editingTeacherId = null;
-      renderTeachersSectionAsync();
+      const idEditado = editingTeacherId; editingTeacherId = null;
+      navTirarAtualProfessora();
+      abrirFichaProfessora(idEditado);
       return;
     }
     const ok = await insertTeacher({ nome, turmas });
-    if(ok) renderTeachersSectionAsync();
+    if(ok){
+      navTirarAtualProfessora();
+      await loadTeachers();
+      const nova = teachers.filter(x => x.nome === nome).pop();
+      if(nova) abrirFichaProfessora(nova.id); else abrirListaProfessoras();
+    }
   }
 
 
@@ -4577,7 +4693,8 @@
     const { error } = await sb.from('teachers').update({ desativada_em: new Date().toISOString() }).eq('id', id);
     if(error){ alert('Erro: ' + msgErroProfEx(error)); return; }
     alert(t.nome + ' foi excluída temporariamente. Para reativar, abra o menu "Prof. excluídas".');
-    renderTeachersSectionAsync();
+    navTirarAtualProfessora();
+    abrirListaProfessoras();
   }
   async function renderProfExcluidasAsync(){
     await loadTeachers();
