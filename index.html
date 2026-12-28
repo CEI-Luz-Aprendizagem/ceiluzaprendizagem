@@ -2122,7 +2122,7 @@
       || /failed to fetch|network|fetch|timeout|load failed|paused|unavailable|bad gateway|gateway/.test(msg);
     if(semConexao) return 'Não consegui conectar ao sistema agora. Verifique a internet e tente de novo em alguns minutos. Se continuar, avise a escola.';
     if(msg.includes('rate limit') || msg.includes('too many')) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
-    return 'E-mail ou senha incorretos.';
+    return 'E-mail ou senha incorretos. Se você ainda não tem cadastro (ou o seu acesso foi removido), toque em "Criar conta" e use o código da escola.';
   }
 
   // O código de convite digitado no cadastro fica guardado na própria conta (user_metadata).
@@ -3303,7 +3303,9 @@
       window.location.href = 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=' + u.protocol.replace(':', '') + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
       return;
     }
-    window.open(url, '_blank', 'noopener');
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
   }
   function abrirInstagram(){ abrirNoNavegador(INSTAGRAM_URL); }
   function abrirSiteEscola(){ abrirNoNavegador(new URL('./', window.location.href).href); }
@@ -4852,6 +4854,7 @@
     const vinculos = await loadVinculosPais(id);
     const convites = await loadConvitesCrianca(id);
     const child = children.find(c => c.id === id);
+    window.__vinculosAtuais = vinculos;
     const vinculosList = renderResponsaveisLista(vinculos);
 
     document.getElementById('childDetailCol').innerHTML = renderPostForm(child, posts, { somenteLeitura: true, presencas: presencasC, faltas: faltasC }) + renderConvitesCrianca(child, convites) + `
@@ -4883,11 +4886,29 @@
         <div>
           <label style="margin:0 0 4px;font-size:12px;">Quem é</label>
           <select onchange="alterarParentesco('${v.id}', this.value)">${parentescoOptions(v.parentesco || 'outro', false)}</select>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:10px;color:#C4453A;border-color:#C4453A;" onclick="removerAcessoResponsavel('${v.id}')">🚫 Remover acesso</button>
         </div>
       </div>`).join('');
   }
 
   // A administração conhece quem assinou a matrícula e corrige se alguém se declarou errado.
+  // Tira o acesso de um responsável. Se ele não tem mais nenhuma criança, o login dele (e-mail, senha, nome e celular) é apagado.
+  async function removerAcessoResponsavel(vinculoId){
+    const v = (window.__vinculosAtuais || []).find(x => x.id === vinculoId);
+    const quem = v ? ((v._contato && v._contato.nome_completo) || v.nome || v.email || 'esta pessoa') : 'esta pessoa';
+    if(!confirm('Remover o acesso de ' + quem + ' a esta criança?\n\nSe ela não tiver mais nenhuma criança no sistema, o login dela (e-mail, senha, nome e celular) é apagado, e ela precisa se cadastrar de novo com um código novo.\n\nNão tem volta.')) return;
+    const { data, error } = await sb.rpc('admin_remover_acesso', { p_vinculo: vinculoId });
+    if(error){
+      alert(/Could not find the function|schema cache/i.test(error.message)
+        ? 'Falta rodar o arquivo novo-remover-acesso.sql no Supabase (uma vez só).'
+        : 'Não foi possível remover: ' + error.message);
+      return;
+    }
+    alert(data === 'conta_apagada' ? 'Pronto! O acesso e o login dessa pessoa foram apagados.'
+      : data === 'vinculo_removido' ? 'Pronto! O acesso a esta criança foi removido. Ela continua com acesso às outras crianças dela.'
+      : 'Esse acesso já não existe mais.');
+    if(selectedChildId) selectChild(selectedChildId);
+  }
   async function alterarParentesco(vinculoId, valor){
     const { error } = await sb.from('vinculos_pais').update({ parentesco: valor }).eq('id', vinculoId);
     if(error){ alert('Erro ao salvar: ' + error.message); return; }

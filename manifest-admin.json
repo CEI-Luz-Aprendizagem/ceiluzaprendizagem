@@ -3,7 +3,7 @@
   "short_name": "Administração",
   "description": "Acesso da administração ao painel da CEI Luz Aprendizagem",
   "start_url": "./index.html?app=admin",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFF9F0",

@@ -3,7 +3,7 @@
   "short_name": "Professoras",
   "description": "Acesso das professoras à rotina e recados das crianças",
   "start_url": "./index.html?app=professora",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFF9F0",
