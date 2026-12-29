@@ -1762,21 +1762,9 @@
     else if(APP_MODO === 'pais') openParentModal();
     else if(APP_MODO === 'admin') openAdminModal();
   }
-  // "Ir para o site": a pessoa SAI da conta (precisa digitar e-mail e senha pra voltar) e a área lembrada é esquecida,
-  // senão o site reabre o painel por cima ao carregar.
-  async function irParaOSite(ev){
-    if(ev && ev.preventDefault) ev.preventDefault();
-    try{
-      esquecerArea();
-      teacherSession = null; parentSession = null; adminLogged = false;
-      await sb.auth.signOut();
-    }catch(e){}
-    window.location.href = 'index.html';
-  }
-  
   // Voltar com o botão do navegador/celular não pode mostrar a tela antiga (logada) guardada na memória do navegador
   window.addEventListener('pageshow', (e) => { if(e.persisted) window.location.reload(); });
-  // Monta o cabeçalho (logo + nome da área) e o rodapé (instalar o app, ir pro site) em volta da tela de login.
+  // Monta o cabeçalho (logo + nome da área) e o rodapé (instalar o app) em volta da tela de login.
   let eventoInstalar = null;
   function montarCascaAplicativo(){
     if(!APP_MODO) return;
@@ -1789,7 +1777,7 @@
     ov.insertBefore(cab, box);
     const rod = document.createElement('div');
     rod.className = 'app-rodape'; rod.id = 'appRodape';
-    rod.innerHTML = `<div id="appInstalar"></div><p><a href="${INSTAGRAM_URL}" target="_blank" rel="noopener">📸 Instagram da escola</a></p><a href="index.html" onclick="irParaOSite(event)">← Ir para o site da escola</a>`;
+    rod.innerHTML = `<div id="appInstalar"></div>`;
     ov.appendChild(rod);
     prepararInstalacao();
   }
