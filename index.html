@@ -1776,7 +1776,7 @@
     const ult = (q, campo) => q.order(campo, { ascending: false }).limit(1).then(r => (r.data && r.data[0] && r.data[0][campo]) || '');
     const c = children.find(x => x.id === id);
     const [rec, pos, gal, ag, com] = await Promise.all([
-      ult(sb.from('recados').select('created_at').eq('child_id', id), 'created_at'),
+      ult(sb.from('recados').select('created_at').eq('child_id', id).eq('de', 'escola'), 'created_at'),   // só recados DA ESCOLA: o recado que a própria família envia não é novidade
       ult(sb.from('posts').select('created_at, atualizado_em').eq('child_id', id), 'created_at'),
       ult(sb.from('galeria_pais').select('created_at').eq('child_id', id), 'created_at'),
       ult(sb.from('agenda_itens').select('created_at').or('child_id.eq.' + id + (c ? ',turma.eq."' + c.turma + '"' : '')), 'created_at'),
