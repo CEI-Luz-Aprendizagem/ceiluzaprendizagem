@@ -1764,6 +1764,65 @@
   }
   // Voltar com o botão do navegador/celular não pode mostrar a tela antiga (logada) guardada na memória do navegador
   window.addEventListener('pageshow', (e) => { if(e.persisted) window.location.reload(); });
+
+  // ===== Atualização automática (pais e professoras(es)) =====
+  // A cada 15 segundos, com o app aberto e visível (e ao voltar para o app), o sistema confere se chegou algo novo.
+  // Professoras(es): as bolinhas de Recados e Faltas se atualizam sozinhas.
+  // Pais: se estão na tela dos menus, a tela se atualiza; se estão dentro de um menu, aparece o aviso "Chegou novidade" (não atrapalha o que estão fazendo).
+  let assinaturaPais = null, autoAtualizando = false;
+  async function assinaturaNovidadesPais(){
+    if(!parentSession || !parentSession.childId) return null;
+    const id = parentSession.childId;
+    const ult = (q, campo) => q.order(campo, { ascending: false }).limit(1).then(r => (r.data && r.data[0] && r.data[0][campo]) || '');
+    const c = children.find(x => x.id === id);
+    const [rec, pos, gal, ag, com] = await Promise.all([
+      ult(sb.from('recados').select('created_at').eq('child_id', id), 'created_at'),
+      ult(sb.from('posts').select('created_at, atualizado_em').eq('child_id', id), 'created_at'),
+      ult(sb.from('galeria_pais').select('created_at').eq('child_id', id), 'created_at'),
+      ult(sb.from('agenda_itens').select('created_at').or('child_id.eq.' + id + (c ? ',turma.eq."' + c.turma + '"' : '')), 'created_at'),
+      ult(sb.from('comunicados').select('created_at'), 'created_at'),
+    ]);
+    const posAtual = await sb.from('posts').select('atualizado_em').eq('child_id', id).order('atualizado_em', { ascending: false }).limit(1);
+    return [rec, pos, gal, ag, com, (posAtual.data && posAtual.data[0] && posAtual.data[0].atualizado_em) || ''].join('|');
+  }
+  function mostrarAvisoNovidade(){
+    if(document.getElementById('avisoNovidade')) return;
+    const d = document.createElement('div');
+    d.id = 'avisoNovidade';
+    d.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;width:92vw;max-width:420px;';
+    d.innerHTML = '<button type="button" class="btn btn-sun" style="width:100%;font-size:18px;padding:14px 22px;border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,.25);" onclick="aplicarNovidadePais()">🔔 Chegou novidade — toque para atualizar</button>';
+    (document.getElementById('modal') || document.body).appendChild(d);   // dentro do #modal, senão o modo app esconde
+  }
+  function aplicarNovidadePais(){
+    const d = document.getElementById('avisoNovidade'); if(d) d.remove();
+    assinaturaPais = null;
+    renderParentFeedAsync();
+  }
+  async function conferirNovidadesAuto(){
+    if(autoAtualizando || document.visibilityState === 'hidden') return;
+    autoAtualizando = true;
+    try{
+      if(teacherSession && document.getElementById('profApp')){
+        await atualizarRecadosPendentesProf();
+        faltasAvisadasProf = await loadFaltasPorTurma(minhasCriancasProf.map(c => c.id));
+        atualizarSeloFaltasProf();
+      } else if(parentSession && modalView === 'parent-feed'){
+        const corpo = document.getElementById('modalBody');
+        if(!corpo || !/\bpt-(home|sec)\b/.test(corpo.className)) return;   // ainda carregando ou em outra tela
+        const nova = await assinaturaNovidadesPais();
+        if(nova === null) return;
+        if(assinaturaPais === null){ assinaturaPais = nova; return; }       // primeira conferência: só guarda
+        if(nova !== assinaturaPais){
+          assinaturaPais = nova;
+          if(corpo.classList.contains('pt-home')) renderParentFeedAsync(); else mostrarAvisoNovidade();
+        }
+      } else { assinaturaPais = null; }
+    }catch(e){ /* sem internet na hora: tenta de novo no próximo ciclo */ }
+    finally{ autoAtualizando = false; }
+  }
+  setInterval(conferirNovidadesAuto, 15000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') conferirNovidadesAuto(); });
+  window.addEventListener('focus', conferirNovidadesAuto);
   // Monta o cabeçalho (logo + nome da área) e o rodapé (instalar o app) em volta da tela de login.
   let eventoInstalar = null;
   function montarCascaAplicativo(){
