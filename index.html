@@ -1785,13 +1785,22 @@
     const posAtual = await sb.from('posts').select('atualizado_em').eq('child_id', id).order('atualizado_em', { ascending: false }).limit(1);
     return [rec, pos, gal, ag, com, (posAtual.data && posAtual.data[0] && posAtual.data[0].atualizado_em) || ''].join('|');
   }
-  function mostrarAvisoNovidade(){
+  function mostrarAvisoNovidade(quem){
     if(document.getElementById('avisoNovidade')) return;
     const d = document.createElement('div');
     d.id = 'avisoNovidade';
     d.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;width:92vw;max-width:420px;';
-    d.innerHTML = '<button type="button" class="btn btn-sun" style="width:100%;font-size:18px;padding:14px 22px;border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,.25);" onclick="aplicarNovidadePais()">🔔 Chegou novidade — toque para atualizar</button>';
+    d.innerHTML = `<button type="button" class="btn btn-sun" style="width:100%;font-size:18px;padding:14px 22px;border-radius:30px;box-shadow:0 6px 20px rgba(0,0,0,.25);" onclick="${quem === 'prof' ? 'aplicarNovidadeProf()' : 'aplicarNovidadePais()'}">🔔 Chegou novidade — toque para atualizar</button>`;
     (document.getElementById('modal') || document.body).appendChild(d);   // dentro do #modal, senão o modo app esconde
+  }
+  // Professor(a): atualiza só o que está aberto (a conversa ou a lista de recados), sem voltar para o início.
+  async function aplicarNovidadeProf(){
+    const d = document.getElementById('avisoNovidade'); if(d) d.remove();
+    try{
+      if(conversaProfAberta) await abrirConversaProf(conversaProfAberta);
+      else if(document.getElementById('profRecadosBox') && document.querySelector('.prof-view.ativa[data-secao="recados"]')) await carregarRecadosProf();
+      else if(document.querySelector('.prof-view.ativa[data-secao="faltas"]')) abrirSecaoProf('faltas');
+    }catch(e){}
   }
   function aplicarNovidadePais(){
     const d = document.getElementById('avisoNovidade'); if(d) d.remove();
@@ -1803,9 +1812,11 @@
     autoAtualizando = true;
     try{
       if(teacherSession && document.getElementById('profApp')){
+        const antes = totalRecadosNovosProf() + novasFaltasProf().length;
         await atualizarRecadosPendentesProf();
         faltasAvisadasProf = await loadFaltasPorTurma(minhasCriancasProf.map(c => c.id));
         atualizarSeloFaltasProf();
+        if(totalRecadosNovosProf() + novasFaltasProf().length > antes) mostrarAvisoNovidade('prof');
       } else if(parentSession && modalView === 'parent-feed'){
         const corpo = document.getElementById('modalBody');
         if(!corpo || !/\bpt-(home|sec)\b/.test(corpo.className)) return;   // ainda carregando ou em outra tela
