@@ -11,6 +11,7 @@
 <meta property="og:site_name" content="CEI Luz Aprendizagem">
 <meta property="og:title" content="CEI Luz Aprendizagem — Educação Infantil em Guarapuava, PR">
 <meta property="og:description" content="Iluminando o saber e equilibrando emoções. Educação infantil, apoio pedagógico e reforço escolar no contraturno, em Guarapuava, PR.">
+<meta property="og:image" content="icons/icon-512.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,7 +48,7 @@
   var q = new URLSearchParams(location.search);
   var app = (q.get('app') || q.get('painel') || '').toLowerCase();   // "painel" = atalhos antigos
   var cfg = {
-    professora: { manifesto:'manifest-professora.json', icone:'icons/apple-touch-icon-prof.png', favicon:'icons/icon-192-prof.png', titulo:'Professoras — CEI Luz Aprendizagem', nome:'Professoras', cor:'#0E5C73' },
+    professora: { manifesto:'manifest-professora.json', icone:'icons/apple-touch-icon-prof.png', favicon:'icons/icon-192-prof.png', titulo:'Professores(as) — CEI Luz Aprendizagem', nome:'Professores(as)', cor:'#0E5C73' },
     pais:       { manifesto:'manifest-pais.json', icone:'icons/apple-touch-icon.png', favicon:'icons/icon-192.png', titulo:'Famílias — CEI Luz Aprendizagem', nome:'Luz Famílias', cor:'#F2A93E' },
     admin:      { manifesto:'manifest-admin.json', icone:'icons/apple-touch-icon-admin.png', favicon:'icons/icon-192-admin.png', titulo:'Administração — CEI Luz Aprendizagem', nome:'Administração', cor:'#22394A' }
   }[app];
