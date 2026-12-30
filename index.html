@@ -11,12 +11,15 @@
 <meta property="og:site_name" content="CEI Luz Aprendizagem">
 <meta property="og:title" content="CEI Luz Aprendizagem — Educação Infantil em Guarapuava, PR">
 <meta property="og:description" content="Iluminando o saber e equilibrando emoções. Educação infantil, apoio pedagógico e reforço escolar no contraturno, em Guarapuava, PR.">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:image" content="https://www.ceiluzaprendizagem.com.br/icons/icon-512.png">
+<meta property="og:url" content="https://www.ceiluzaprendizagem.com.br/">
+<link rel="canonical" href="https://www.ceiluzaprendizagem.com.br/">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Preschool",
   "name": "CEI Luz Aprendizagem",
+  "url": "https://www.ceiluzaprendizagem.com.br/",
   "slogan": "Iluminando o saber e equilibrando emoções",
   "description": "Centro de educação infantil em Guarapuava, PR, do berçário ao pré. Oferece apoio pedagógico no contraturno, com reforço escolar e realização de tarefas.",
   "telephone": "+5542988636845",
@@ -2015,7 +2018,7 @@
   function renderRedefinirSenha(){
     return `
       <h3>Criar uma senha nova</h3>
-      <p class="sub">Digite a senha nova duas vezes. Use pelo menos 6 caracteres.</p>
+      <p class="sub">Digite a senha nova duas vezes. Use pelo menos 8 caracteres.</p>
       <label>Senha nova</label>
       <div class="pwd-row" style="margin-bottom:14px;">
         <input type="password" id="novaSenha1" autocomplete="new-password">
@@ -2034,7 +2037,7 @@
     const s2 = document.getElementById('novaSenha2').value;
     const err = document.getElementById('novaSenhaErro');
     err.style.display = 'none';
-    if(s1.length < 6){ err.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; err.style.display = 'block'; return; }
+    if(s1.length < 8){ err.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; err.style.display = 'block'; return; }
     if(s1 !== s2){ err.textContent = 'As duas senhas não são iguais.'; err.style.display = 'block'; return; }
     const { error } = await sb.auth.updateUser({ password: s1 });
     if(error){ err.textContent = 'Não foi possível salvar: ' + error.message; err.style.display = 'block'; return; }
@@ -2169,7 +2172,7 @@
   function mensagemErroCadastro(error){
     const msg = ((error && error.message) || '').toLowerCase();
     if(msg.includes('already registered') || msg.includes('already been registered')) return 'Esse e-mail já tem conta. Use a aba "Já tenho conta" pra entrar.';
-    if(msg.includes('password') && (msg.includes('least') || msg.includes('short') || msg.includes('weak'))) return 'A senha precisa ter pelo menos 6 caracteres.';
+    if(msg.includes('password') && (msg.includes('least') || msg.includes('short') || msg.includes('weak'))) return 'A senha precisa ter pelo menos 8 caracteres.';
     if(msg.includes('invalid') && msg.includes('email')) return 'Esse e-mail não parece válido. Confira se digitou certo.';
     if(msg.includes('rate limit') || msg.includes('too many')) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
     return 'Não foi possível criar a conta: ' + (error && error.message ? error.message : 'erro desconhecido');
@@ -2337,7 +2340,7 @@
         <input type="tel" id="parentCelular" inputmode="tel" placeholder="(42) 99999-9999" autocomplete="tel">
         <label>Seu e-mail</label>
         <input type="email" id="parentNovoEmail" placeholder="seuemail@exemplo.com" autocomplete="username">
-        <label>Crie uma senha</label>
+        <label>Crie uma senha (mínimo 8 caracteres)</label>
         <div class="pwd-row" style="margin-bottom:14px;">
           <input type="password" id="parentNovaSenha" autocomplete="new-password">
           <button type="button" class="btn btn-ghost btn-sm" onclick="togglePwd('parentNovaSenha', this)">Mostrar</button>
@@ -2369,6 +2372,7 @@
     if(!codigo || !nome || !email || !senha){ err.textContent = 'Preencha todos os campos.'; err.style.display = 'block'; return; }
     if(!nomeCompletoValido(nome)){ err.textContent = 'Digite o nome completo (nome e sobrenome).'; err.style.display = 'block'; return; }
     if(!celularValido(celular)){ err.textContent = 'Digite o celular com DDD. Exemplo: (42) 99999-9999.'; err.style.display = 'block'; return; }
+    if(senha.length < 8){ err.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; err.style.display = 'block'; return; }
 
     const { data: criancaRows, error: buscaErr } = await sb.rpc('buscar_crianca_por_convite', { p_codigo: codigo });
     const crianca = criancaRows && criancaRows[0];
@@ -2973,7 +2977,7 @@
         <input type="tel" id="profCelular" inputmode="tel" placeholder="(42) 99999-9999" autocomplete="tel">
         <label>Seu e-mail</label>
         <input type="email" id="profNovoEmail" placeholder="seuemail@exemplo.com" autocomplete="username">
-        <label>Crie uma senha</label>
+        <label>Crie uma senha (mínimo 8 caracteres)</label>
         <div class="pwd-row" style="margin-bottom:14px;">
           <input type="password" id="profNovaSenha" autocomplete="new-password">
           <button type="button" class="btn btn-ghost btn-sm" onclick="togglePwd('profNovaSenha', this)">Mostrar</button>
@@ -3005,6 +3009,7 @@
     if(!codigo || !email || !senha || !nomeCompleto){ err.textContent = 'Preencha todos os campos.'; err.style.display = 'block'; return; }
     if(!nomeCompletoValido(nomeCompleto)){ err.textContent = 'Digite o nome completo (nome e sobrenome).'; err.style.display = 'block'; return; }
     if(!celularValido(celular)){ err.textContent = 'Digite o celular com DDD. Exemplo: (42) 99999-9999.'; err.style.display = 'block'; return; }
+    if(senha.length < 8){ err.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; err.style.display = 'block'; return; }
 
     const { data: profRows, error: buscaErr } = await sb.rpc('buscar_professora_por_convite', { p_codigo: codigo });
     const prof = profRows && profRows[0];
