@@ -1,3 +1,4 @@
+# CEI Luz Aprendizagem - atualizado em 31/12/2026
 User-agent: *
 Allow: /
 
