@@ -1418,7 +1418,7 @@
       for(const child of porTurma[turma]){
         const posts = await loadPosts(child.id);
         const faltasExport = await loadFaltas(child.id);
-        const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
+        const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${esc(rotuloAviso(f))}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
 
         blocosHtml += `
           <div class="crianca-bloco">
@@ -2587,10 +2587,11 @@
         <p class="adm-child-meta" style="margin-bottom:12px;">Avise a escola com antecedência sobre a ausência de ${esc(child.nome)}.</p>
         <div>
           <div><label>Data</label><input type="date" id="faltaData" value="${hoje}"></div>
+          ${(child.periodo || 'integral') === 'integral' ? `<div><label>Quando?</label><select id="faltaPeriodo"><option value="dia">O dia todo</option><option value="manha">Só de manhã</option><option value="tarde">Só à tarde</option></select></div>` : ''}
           <div><label>Motivo (opcional)</label><input type="text" id="faltaMotivo" placeholder="Ex: consulta médica"></div>
         </div>
         <button class="btn btn-sun" onclick="avisarFalta('${child.id}')">Avisar falta</button>
-        ${faltas.length ? `<div style="margin-top:14px;">${faltas.map(f => `<div class="adm-child-meta" style="margin-bottom:4px;">${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</div>`).join('')}</div>` : ''}
+        ${faltas.length ? `<div style="margin-top:14px;">${faltas.map(f => `<div class="adm-child-meta" style="margin-bottom:4px;">${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${esc(rotuloAviso(f))}${f.motivo ? ' — ' + esc(f.motivo) : ''}</div>`).join('')}</div>` : ''}
       </div>
 
       </div>
@@ -2724,7 +2725,7 @@
     for(const child of minhasCriancasProf){
       const posts = await loadPosts(child.id);
       const faltasExport = await loadFaltas(child.id);
-      const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
+      const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${esc(rotuloAviso(f))}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
 
       blocosHtml += `
         <div class="crianca-bloco">
@@ -2772,7 +2773,7 @@
         ${r.de === 'escola' ? '' : (r.resposta ? `<div class="obs"><b>Resposta:</b> ${esc(r.resposta)}</div>` : '<p class="vazio" style="margin:0;">Aguardando resposta</p>')}
       </div>`).join('') : `<p class="vazio">Nenhum recado enviado.</p>`;
 
-    const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
+    const faltasHtml = faltasExport.length ? `<ul>${faltasExport.map(f => `<li>${new Date(f.data+'T00:00:00').toLocaleDateString('pt-BR')}${esc(rotuloAviso(f))}${f.motivo ? ' — ' + esc(f.motivo) : ''}</li>`).join('')}</ul>` : `<p class="vazio">Nenhuma falta avisada.</p>`;
 
 
     for(const g of galeriaExport){ g._url = await fotoUrl(g.foto); }
@@ -2830,7 +2831,7 @@
     const pres = parentPresencasCache.find(r => r.data === data);
     const filho = children.find(c => c.id === (parentSession && parentSession.childId));
     const nomeF = filho ? filho.nome : 'A criança';
-    const chip = pres ? `<div style="margin:0 0 8px;"><span class="pres-chip ${pres.presente ? 'ok' : 'falta'}">${pres.presente ? '✅ Presente' : '❌ Faltou'}</span></div>` : '';
+    const chip = pres ? `<div style="margin:0 0 8px;"><span class="pres-chip ${pres.presente && !temFaltaParcial(pres) ? 'ok' : 'falta'}">${pres.presente && !temFaltaParcial(pres) ? '✅' : '❌'} ${esc(textoPresenca(pres))}</span></div>` : '';
     document.getElementById('parentDayView').innerHTML = post
       ? chip + renderPostCard(post) + `<button class="btn btn-ghost btn-sm" style="margin-top:-8px;margin-bottom:14px;" onclick="imprimirRotina('${data}')">🖨️ Salvar / imprimir em PDF</button>`
       : (pres && !pres.presente
@@ -2928,7 +2929,10 @@
     const data = document.getElementById('faltaData').value;
     const motivo = document.getElementById('faltaMotivo').value.trim();
     if(!data){ alert('Escolha a data.'); return; }
-    const { error } = await sb.from('faltas').insert({ child_id: childId, data, motivo: motivo || null });
+    const perEl = document.getElementById('faltaPeriodo');
+    const periodo = perEl && perEl.value !== 'dia' ? perEl.value : null;
+    let { error } = await sb.from('faltas').insert(periodo ? { child_id: childId, data, motivo: motivo || null, periodo } : { child_id: childId, data, motivo: motivo || null });
+    if(error && periodo && /periodo/i.test(error.message || '')) ({ error } = await sb.from('faltas').insert({ child_id: childId, data, motivo: ((periodo === 'manha' ? 'Só de manhã' : 'Só à tarde') + (motivo ? ' — ' + motivo : '')) }));
     if(error){ alert('Erro ao avisar falta: ' + error.message); return; }
     alert('Falta avisada! A escola foi notificada.');
     renderParentFeedAsync();
@@ -3284,17 +3288,76 @@
     const { data: r } = await sb.from('faltas').select('*').eq('child_id', childId).eq('data', data).limit(1);
     return (r && r[0]) || null;
   }
-  // Grava (ou corrige) a presença de uma criança num dia. "obs" só é enviada se existir a coluna no banco.
-  async function salvarPresenca(childId, data, presente, obs){
+  // ----- Presença por período (manhã / tarde) -----
+  // Cada dia tem UM registro por criança. As colunas "manha" e "tarde" dizem como foi cada período
+  // (true = veio, false = faltou, vazio = sem marcação). "presente" continua sendo o resumo do dia:
+  // veio em pelo menos um período. Registros antigos (sem manha/tarde) valem como "dia todo".
+  function periodosDaCrianca(c){
+    const p = c && c.periodo;
+    return p === 'manha' ? ['manha'] : p === 'tarde' ? ['tarde'] : ['manha', 'tarde'];
+  }
+  function temPeriodos(r){ return !!r && (r.manha === true || r.manha === false || r.tarde === true || r.tarde === false); }
+  // Como estava a criança num período: true / false / null (sem marcação)
+  function estadoPeriodo(r, per){
+    if(!r) return null;
+    if(temPeriodos(r)) return (r[per] === true || r[per] === false) ? r[per] : null;
+    return r.presente === true ? true : r.presente === false ? false : null;
+  }
+  const NOME_PERIODO = { manha:'manhã', tarde:'tarde' };
+  // Conta presenças e faltas por período (registro antigo conta como 1)
+  function contarPresenca(r){
+    if(!temPeriodos(r)) return { p: r.presente ? 1 : 0, f: r.presente ? 0 : 1 };
+    let p = 0, f = 0;
+    ['manha', 'tarde'].forEach(k => { if(r[k] === true) p++; else if(r[k] === false) f++; });
+    return { p, f };
+  }
+  // Texto curto do que aconteceu no dia: "Presente", "Faltou", "Presente de manhã · faltou à tarde"...
+  function textoPresenca(r){
+    if(!temPeriodos(r)) return r.presente ? 'Presente' : 'Faltou';
+    const m = r.manha, t = r.tarde;
+    if(m === true && t === true) return 'Presente (manhã e tarde)';
+    if(m === false && t === false) return 'Faltou (manhã e tarde)';
+    if(m === true && t === false) return 'Presente de manhã · faltou à tarde';
+    if(m === false && t === true) return 'Faltou de manhã · presente à tarde';
+    if(m === true) return 'Presente de manhã';
+    if(m === false) return 'Faltou de manhã';
+    if(t === true) return 'Presente à tarde';
+    return 'Faltou à tarde';
+  }
+  // Houve falta em algum período, mesmo que a criança tenha vindo em outro?
+  function temFaltaParcial(r){ return temPeriodos(r) && (r.manha === false || r.tarde === false); }
+  function rotuloAviso(f){
+    return f && f.periodo === 'manha' ? ' (só manhã)' : f && f.periodo === 'tarde' ? ' (só tarde)' : '';
+  }
+  function criancaPorId(id){
+    return (typeof minhasCriancasProf !== 'undefined' && minhasCriancasProf.find(c => c.id === id)) || (typeof children !== 'undefined' && children.find(c => c.id === id)) || null;
+  }
+  // Grava (ou corrige) a presença de uma criança num dia.
+  // "periodo" = 'manha' ou 'tarde' marca só aquele período; vazio marca todos os períodos da criança.
+  // "obs" e as colunas de período só são enviadas se existirem no banco (novo-presenca-periodo.sql).
+  async function salvarPresenca(childId, data, presente, obs, periodo){
     const existente = await presencaDoDia(childId, data);
-    const base = { presente };
-    const comObs = obs ? { ...base, obs } : (existente && existente.obs && presente === false ? base : { ...base, obs: null });
+    const child = criancaPorId(childId);
+    const marc = { manha: existente && (existente.manha === true || existente.manha === false) ? existente.manha : null,
+                   tarde: existente && (existente.tarde === true || existente.tarde === false) ? existente.tarde : null };
+    // registro antigo (dia todo) sendo mexido num período só: o outro período herda o valor antigo
+    if(periodo && existente && !temPeriodos(existente) && existente.presente != null){
+      periodosDaCrianca(child).forEach(k => { marc[k] = existente.presente; });
+    }
+    (periodo ? [periodo] : periodosDaCrianca(child)).forEach(k => { marc[k] = presente; });
+    const marcados = ['manha', 'tarde'].map(k => marc[k]).filter(v => v === true || v === false);
+    const presenteDia = marcados.length ? marcados.some(v => v === true) : presente;
+    const base = { presente: presenteDia };
+    const comPer = { ...base, manha: marc.manha, tarde: marc.tarde };
+    const obsAnterior = existente && existente.obs;
+    function comObs(b){ return obs ? { ...b, obs } : (obsAnterior && presenteDia === false ? b : { ...b, obs: null }); }
     async function gravar(payload){
       return existente
         ? await sb.from('presencas').update(payload).eq('id', existente.id)
         : await sb.from('presencas').insert({ child_id: childId, data, ...payload });
     }
-    let { error } = await gravar(comObs);
+    let { error } = await gravar(comObs(comPer));
+    if(error && /manha|tarde/i.test(error.message || '')) ({ error } = await gravar(comObs({ presente: periodo ? presente : presenteDia })));
     if(error && /obs/i.test(error.message || '')) ({ error } = await gravar(base));
     if(error){ alert('Não consegui salvar a presença: ' + error.message); return false; }
     return true;
@@ -3310,20 +3373,23 @@
   }
   function renderResumoPresenca(presencas){
     const lista = presencas || [];
-    const p = lista.filter(r => r.presente).length, f = lista.filter(r => !r.presente).length;
+    let p = 0, f = 0;
+    lista.forEach(r => { const c = contarPresenca(r); p += c.p; f += c.f; });
     if(!p && !f) return '';
+    const porPeriodo = lista.some(temPeriodos);
+    const un = porPeriodo ? 'período' : 'dia';
     const pct = Math.round(100 * p / (p + f));
     return `<div class="pres-resumo">
       <div class="pres-resumo-top"><b>Frequência escolar</b><span class="${pct < 75 ? 'baixa' : ''}">${pct}%</span></div>
       <div class="pres-bar"><i style="width:${pct}%"></i></div>
-      <div class="adm-child-meta" style="margin-top:6px;">✅ ${p} presença${p === 1 ? '' : 's'} · ❌ ${f} falta${f === 1 ? '' : 's'} · ${p + f} dia${p + f === 1 ? '' : 's'} registrado${p + f === 1 ? '' : 's'}</div>
+      <div class="adm-child-meta" style="margin-top:6px;">✅ ${p} presença${p === 1 ? '' : 's'} · ❌ ${f} falta${f === 1 ? '' : 's'} · ${p + f} ${un}${p + f === 1 ? '' : 's'} registrado${p + f === 1 ? '' : 's'}${porPeriodo ? ' (manhã e tarde contam separado)' : ''}</div>
     </div>`;
   }
   function cardFaltaHtml(nome, r, aviso, podeApagar){
     return `<div class="adm-post pres-falta-card">
       <div class="adm-post-date">${dataBr(r.data)} <span class="adm-child-meta" style="margin-left:6px;">${esc(new Date(r.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday:'long' }))}</span></div>
-      <div class="pres-falta-msg">❌ ${esc(nome)} faltou neste dia.</div>
-      ${aviso ? `<div class="adm-child-meta">📩 Falta avisada pela família${aviso.motivo ? ': ' + esc(aviso.motivo) : ''}.</div>` : ''}
+      <div class="pres-falta-msg">❌ ${esc(nome)} ${temPeriodos(r) ? esc(textoPresenca(r).charAt(0).toLowerCase() + textoPresenca(r).slice(1)) + ' neste dia' : 'faltou neste dia'}.</div>
+      ${aviso ? `<div class="adm-child-meta">📩 Falta avisada pela família${rotuloAviso(aviso)}${aviso.motivo ? ': ' + esc(aviso.motivo) : ''}.</div>` : ''}
       ${r.obs ? `<div class="obs">${esc(r.obs)}</div>` : ''}
       ${podeApagar ? `<button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="apagarRegistroPresenca('${r.child_id}','${r.data}')">🗑️ Apagar este registro</button>` : ''}
     </div>`;
@@ -3335,20 +3401,20 @@
     const itens = [];
     posts.forEach(p => {
       const r = pmap[p.data];
-      const chip = r ? (r.presente ? '<span class="pres-chip ok">✅ Presente</span>' : '<span class="pres-chip falta">❌ Dia marcado como falta</span>') : '';
+      const chip = r ? (temPeriodos(r) ? `<span class="pres-chip ${temFaltaParcial(r) ? 'falta' : 'ok'}">${temFaltaParcial(r) ? '❌' : '✅'} ${esc(textoPresenca(r))}</span>` : (r.presente ? '<span class="pres-chip ok">✅ Presente</span>' : '<span class="pres-chip falta">❌ Dia marcado como falta</span>')) : '';
       itens.push({ data: p.data, html: (chip ? `<div style="margin:0 0 6px;">${chip}</div>` : '') + renderPostCard(p, { allowEdit: !leitura }) });
     });
     (presencas || []).forEach(r => {
       if(posts.some(p => p.data === r.data)) return;
       itens.push({ data: r.data, html: r.presente
-        ? `<div class="adm-post pres-ok-card"><div class="adm-post-date">${dataBr(r.data)}</div><span class="pres-chip ok">✅ Presente</span> <span class="adm-child-meta">Rotina ainda não publicada.</span>${!leitura ? ` <button type="button" class="btn btn-ghost btn-sm" style="margin-left:6px;" onclick="apagarRegistroPresenca('${r.child_id}','${r.data}')">🗑️ Apagar</button>` : ''}</div>`
+        ? `<div class="adm-post pres-ok-card"><div class="adm-post-date">${dataBr(r.data)}</div><span class="pres-chip ${temFaltaParcial(r) ? 'falta' : 'ok'}">${temFaltaParcial(r) ? '❌' : '✅'} ${esc(textoPresenca(r))}</span> <span class="adm-child-meta">Rotina ainda não publicada.</span>${!leitura ? ` <button type="button" class="btn btn-ghost btn-sm" style="margin-left:6px;" onclick="apagarRegistroPresenca('${r.child_id}','${r.data}')">🗑️ Apagar</button>` : ''}</div>`
         : cardFaltaHtml(child.nome, r, fmap[r.data], !leitura) });
     });
     itens.sort((a, b) => a.data < b.data ? 1 : -1);
     const vazio = leitura
       ? `<div class="adm-empty">O professor(a) ainda não publicou nenhuma rotina de ${esc(child.nome)}.</div>`
       : `<div class="adm-empty">Nenhuma postagem ainda para ${esc(child.nome)}.</div>`;
-    const temFaltas = (presencas || []).some(r => !r.presente) || (faltasPais || []).length > 0;
+    const temFaltas = (presencas || []).some(r => !r.presente || temFaltaParcial(r)) || (faltasPais || []).length > 0;
     const barra = (!leitura && (itens.length || temFaltas)) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;">
       ${temFaltas ? `<button type="button" class="btn btn-ghost btn-sm" onclick="apagarFaltasCrianca('${child.id}')">🧹 Apagar todas as faltas</button>` : ''}
       <button type="button" class="btn btn-danger btn-sm" onclick="apagarHistoricoCrianca('${child.id}')">🗑️ Apagar todo o histórico</button>
@@ -3444,10 +3510,10 @@
     let abrir = false, html = '', msg = '';
     if(row && row.presente){
       abrir = true;
-      html = `<span class="pres-chip ok">✅ ${esc(child.nome)} esteve presente em ${quando}</span>
+      html = `<span class="pres-chip ${temFaltaParcial(row) ? 'falta' : 'ok'}">${temFaltaParcial(row) ? '❌' : '✅'} ${esc(child.nome)} esteve presente em ${quando}</span>${temPeriodos(row) ? `<p class="adm-child-meta" style="margin:8px 0 0;">${esc(textoPresenca(row))}. Para mudar só um período, use o menu Faltas.</p>` : ''}
         <div style="margin-top:10px;"><button type="button" class="btn btn-ghost btn-sm" onclick="definirPresencaRotina('${childId}', false)">Mudar para "Faltou"</button></div>`;
     } else if(row && !row.presente){
-      html = `<span class="pres-chip falta">❌ ${esc(child.nome)} faltou em ${quando}</span>${row.obs ? `<p class="adm-child-meta" style="margin:8px 0 0;">${esc(row.obs)}</p>` : ''}
+      html = `<span class="pres-chip falta">❌ ${esc(child.nome)} faltou em ${quando}</span>${temPeriodos(row) ? `<p class="adm-child-meta" style="margin:8px 0 0;">${esc(textoPresenca(row))}.</p>` : ''}${row.obs ? `<p class="adm-child-meta" style="margin:8px 0 0;">${esc(row.obs)}</p>` : ''}
         <div style="margin-top:10px;"><button type="button" class="btn btn-ghost btn-sm" onclick="definirPresencaRotina('${childId}', true)">Mudar para "Presente"</button></div>`;
       msg = `<div class="adm-card pres-falta-card"><b>Sem rotina para este dia.</b><p class="adm-child-meta" style="margin:6px 0 0;">Como ${esc(child.nome)} faltou, não há o que preencher. A falta já aparece no histórico escolar e para a família.</p></div>`;
     } else if(temPost){
@@ -3490,7 +3556,13 @@
     const r1 = await sb.from('presencas').delete().eq('child_id', childId).eq('presente', false).select('id');
     const r2 = await sb.from('faltas').delete().eq('child_id', childId).select('id');
     if(r1.error || r2.error){ alert('Não foi possível apagar: ' + ((r1.error || r2.error).message)); return; }
-    alert('Faltas apagadas: ' + ((r1.data || []).length + (r2.data || []).length) + ' registro(s).');
+    // faltas de um período só (o dia teve presença em outro período): só limpa a falta, mantém a presença
+    let parciais = 0;
+    for(const k of ['manha', 'tarde']){
+      const r3 = await sb.from('presencas').update({ [k]: null }).eq('child_id', childId).eq(k, false).select('id');
+      if(!r3.error) parciais += (r3.data || []).length;
+    }
+    alert('Faltas apagadas: ' + ((r1.data || []).length + (r2.data || []).length + parciais) + ' registro(s).');
     await recarregarHistoricoProf(childId); atualizarPresencaRotina(childId);
   }
   async function apagarHistoricoCrianca(childId){
@@ -3542,6 +3614,9 @@
     const ids = criancas.map(c => c.id);
     const hoje = hojeISO();
     const dia = (document.getElementById('chamadaData') || {}).value || hoje;
+    const agoraH = new Date().getHours() + new Date().getMinutes() / 60;
+    const perSel = (document.getElementById('chamadaPeriodo') || {}).value || (agoraH < 12.5 ? 'manha' : 'tarde');
+    const verTodas = !!(document.getElementById('chamadaTodas') || {}).checked;
     const mesSel = (document.getElementById('freqMes') || {}).value || hoje.slice(0,7);
     if(!ids.length){ box.innerHTML = `<div class="adm-card"><div class="adm-empty">Nenhuma criança ${admin ? 'cadastrada' : 'na sua turma'} ainda.</div></div>`; return; }
     const sete = new Date(Date.now() - 7 * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
@@ -3552,7 +3627,7 @@
       sb.from('presencas').select('*').eq('data', dia).in('child_id', ids),
       sb.from('faltas').select('*, children(nome)').in('child_id', ids).gte('data', sete).order('data'),
       sb.from('presencas').select('*').in('child_id', ids).gte('data', sete),
-      sb.from('presencas').select('child_id, data, presente').in('child_id', ids).gte('data', ini).lte('data', fim)
+      sb.from('presencas').select('*').in('child_id', ids).gte('data', ini).lte('data', fim)
     ]);
     const presDia = {}; (rDia.data || []).forEach(r => { presDia[r.child_id] = r; });
     const avisos = rAv.data || [];
@@ -3560,29 +3635,42 @@
     const novasIds = new Set(avisos.filter(a => !vistoAnt || (a.created_at || '') > vistoAnt).map(a => a.id));
     const presMap = {}; (rAvPres.data || []).forEach(r => { presMap[r.child_id + '|' + r.data] = r; });
     const avisoDia = {}; avisos.filter(a => a.data === dia).forEach(a => { avisoDia[a.child_id] = a; });
-    const marcadas = Object.keys(presDia).length;
-    const nPres = Object.values(presDia).filter(r => r.presente).length;
-    const nFalta = marcadas - nPres;
-    const linhas = criancas.map(c => {
-      const r = presDia[c.id]; const av = avisoDia[c.id];
+    // Só entram na chamada as crianças que vêm neste período (integral entra nos dois), a menos que marque "ver todas"
+    const naLista = verTodas ? criancas : criancas.filter(c => periodosDaCrianca(c).includes(perSel));
+    window.__chamadaIds = naLista.map(c => c.id);
+    const estados = naLista.map(c => estadoPeriodo(presDia[c.id], perSel));
+    const nPres = estados.filter(e => e === true).length;
+    const nFalta = estados.filter(e => e === false).length;
+    const linhas = naLista.map(c => {
+      const r = presDia[c.id]; const av = avisoDia[c.id]; const e = estadoPeriodo(r, perSel);
+      const etiqueta = c.periodo === 'manha' ? 'Manhã' : c.periodo === 'tarde' ? 'Tarde' : 'Integral';
+      const outro = perSel === 'manha' ? 'tarde' : 'manha'; const eo = estadoPeriodo(r, outro);
+      const outroTxt = (temPeriodos(r) && periodosDaCrianca(c).length > 1 && eo !== null) ? `${NOME_PERIODO[outro]}: ${eo ? '✅ veio' : '❌ faltou'}` : '';
+      const meta = [admin ? esc(c.turma) : '', outroTxt].filter(Boolean).join(' · ');
       return `<div class="adm-child-row" style="flex-wrap:wrap;gap:8px;">
-        <div><div class="adm-child-name">${esc(c.nome)}</div>${admin ? `<div class="adm-child-meta">${esc(c.turma)}</div>` : ''}${av ? `<div class="adm-child-meta">📩 Pais avisaram${av.motivo ? ': ' + esc(av.motivo) : ''}</div>` : ''}</div>
+        <div><div class="adm-child-name">${esc(c.nome)} <span class="pres-chip neutro" style="font-size:11px;">${etiqueta}</span></div>${meta ? `<div class="adm-child-meta">${meta}</div>` : ''}${av && (!av.periodo || av.periodo === perSel) ? `<div class="adm-child-meta">📩 Pais avisaram${rotuloAviso(av)}${av.motivo ? ': ' + esc(av.motivo) : ''}</div>` : ''}</div>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-sm ${r && r.presente ? 'btn-sun' : 'btn-ghost'}" onclick="marcarPresencaProf('${c.id}', true)">✅ Presente</button>
-          <button class="btn btn-sm ${r && !r.presente ? 'btn-danger' : 'btn-ghost'}" onclick="marcarPresencaProf('${c.id}', false)">❌ Faltou</button>
+          <button class="btn btn-sm ${e === true ? 'btn-sun' : 'btn-ghost'}" onclick="marcarPresencaProf('${c.id}', true)">✅ Presente</button>
+          <button class="btn btn-sm ${e === false ? 'btn-danger' : 'btn-ghost'}" onclick="marcarPresencaProf('${c.id}', false)">❌ Faltou</button>
         </div>
       </div>`;
     }).join('');
-    const pendentes = criancas.filter(c => !presDia[c.id]).length;
+    const pendentes = estados.filter(e => e === null).length;
     const chamadaHtml = `
       <div class="adm-card">
         <h4 style="font-size:15px;margin-bottom:4px;">📋 Chamada</h4>
         <p class="adm-child-meta" style="margin-bottom:10px;">Toque pra marcar — salva na hora e vai pro histórico escolar de cada criança.</p>
         <label>Dia</label>
         <input type="date" id="chamadaData" value="${dia}" max="${hoje}" onchange="carregarFaltasProf()">
+        <label>Período</label>
+        <select id="chamadaPeriodo" onchange="carregarFaltasProf()">
+          <option value="manha" ${perSel === 'manha' ? 'selected' : ''}>☀️ Manhã</option>
+          <option value="tarde" ${perSel === 'tarde' ? 'selected' : ''}>🌤️ Tarde</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:6px 0 10px;"><input type="checkbox" id="chamadaTodas" ${verTodas ? 'checked' : ''} onchange="carregarFaltasProf()" style="width:auto;margin:0;"> Mostrar também as crianças de outro período</label>
         <div class="pres-contagem"><span class="pres-chip ok">✅ ${nPres} presente${nPres === 1 ? '' : 's'}</span><span class="pres-chip falta">❌ ${nFalta} falta${nFalta === 1 ? '' : 's'}</span><span class="pres-chip neutro">⏳ ${pendentes} sem marcação</span></div>
-        ${pendentes ? `<button class="btn btn-ghost btn-sm" style="margin:0 0 10px;" onclick="marcarTodosPresentes()">✅ Marcar todos sem marcação como presentes</button>` : ''}
-        ${linhas}
+        ${pendentes ? `<button class="btn btn-ghost btn-sm" style="margin:0 0 10px;" onclick="marcarTodosPresentes()">✅ Marcar todos sem marcação como presentes (${NOME_PERIODO[perSel]})</button>` : ''}
+        ${linhas || `<div class="adm-empty">Nenhuma criança deste período${verTodas ? '' : '. Marque "Mostrar também as crianças de outro período" para ver todas'}.</div>`}
       </div>`;
     const avisosHtml = `
       <div class="adm-card">
@@ -3592,15 +3680,17 @@
           const reg = presMap[a.child_id + '|' + a.data];
           const passou = a.data <= hoje;
           return `<div class="pres-aviso ${novasIds.has(a.id) ? 'novo' : ''}">
-            <div><b>${esc(a.children ? a.children.nome : '')}</b> ${novasIds.has(a.id) ? '<span class="pres-chip falta">novo</span>' : ''}<div class="adm-child-meta">${rotuloDia(a.data)}${a.motivo ? ' — ' + esc(a.motivo) : ''}</div></div>
-            ${reg ? `<span class="pres-chip ${reg.presente ? 'ok' : 'falta'}">${reg.presente ? '✅ Veio' : '❌ Falta registrada'}</span>`
-              : (passou ? `<button class="btn btn-ghost btn-sm" onclick="registrarFaltaAvisada('${a.child_id}','${a.data}','${esc((a.motivo || '').replace(/'/g, ''))}')">Registrar falta</button>` : `<span class="pres-chip neutro">aguardando</span>`)}
+            <div><b>${esc(a.children ? a.children.nome : '')}</b> ${novasIds.has(a.id) ? '<span class="pres-chip falta">novo</span>' : ''}<div class="adm-child-meta">${rotuloDia(a.data)}${esc(rotuloAviso(a))}${a.motivo ? ' — ' + esc(a.motivo) : ''}</div></div>
+            ${(() => { const per = a.periodo === 'manha' || a.periodo === 'tarde' ? a.periodo : null;
+              const est = reg ? (per ? estadoPeriodo(reg, per) : (reg.presente ? (temFaltaParcial(reg) ? false : true) : false)) : null;
+              return est !== null ? `<span class="pres-chip ${est ? 'ok' : 'falta'}">${est ? '✅ Veio' : '❌ Falta registrada'}</span>`
+              : (passou ? `<button class="btn btn-ghost btn-sm" onclick="registrarFaltaAvisada('${a.child_id}','${a.data}','${esc((a.motivo || '').replace(/'/g, ''))}','${per || ''}')">Registrar falta</button>` : `<span class="pres-chip neutro">aguardando</span>`); })()}
           </div>`;
         }).join('') : `<div class="adm-empty">Nenhum aviso dos pais por enquanto.</div>`}
       </div>`;
     const resumo = {};
     criancas.forEach(c => { resumo[c.id] = { p:0, f:0 }; });
-    (rMes.data || []).forEach(r => { if(resumo[r.child_id]){ if(r.presente) resumo[r.child_id].p++; else resumo[r.child_id].f++; } });
+    (rMes.data || []).forEach(r => { if(resumo[r.child_id]){ const c = contarPresenca(r); resumo[r.child_id].p += c.p; resumo[r.child_id].f += c.f; } });
     const mesNome = new Date(mesSel + '-01T00:00:00').toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
     const freqHtml = `
       <div class="adm-card">
@@ -3612,28 +3702,29 @@
           ${criancas.map(c => { const x = resumo[c.id]; const t = x.p + x.f; const pct = t ? Math.round(100 * x.p / t) : null;
             return `<div class="pres-tr"><span>${esc(c.nome)}${admin ? ' <small style="opacity:.6">(' + esc(c.turma) + ')</small>' : ''}</span><span>${x.p}</span><span>${x.f}</span><span class="${pct !== null && pct < 75 ? 'baixa' : ''}">${pct === null ? '—' : pct + '%'}</span></div>`; }).join('')}
         </div>
-        <p class="adm-child-meta" style="margin-top:8px;">Referente a ${esc(mesNome)}. Só conta os dias em que a presença foi marcada.</p>
+        <p class="adm-child-meta" style="margin-top:8px;">Referente a ${esc(mesNome)}. Só conta o que foi marcado. Manhã e tarde contam separado; registros antigos contam como 1.</p>
       </div>`;
     box.innerHTML = chamadaHtml + avisosHtml + freqHtml;
     if(!admin){ try{ localStorage.setItem(CHAVE_FALTAS_VISTO, new Date().toISOString()); }catch(e){} atualizarSeloFaltasProf(); }
   }
   async function marcarPresencaProf(childId, presente){
     const dia = (document.getElementById('chamadaData') || {}).value || hojeISO();
-    const ok = await salvarPresenca(childId, dia, presente, '');
+    const per = (document.getElementById('chamadaPeriodo') || {}).value || null;
+    const ok = await salvarPresenca(childId, dia, presente, '', per);
     if(ok) carregarFaltasProf();
   }
   async function marcarTodosPresentes(){
     const dia = (document.getElementById('chamadaData') || {}).value || hojeISO();
-    if(!confirm('Marcar como PRESENTES todas as crianças que ainda estão sem marcação em ' + new Date(dia + 'T00:00:00').toLocaleDateString('pt-BR') + '?')) return;
-    const lista = window.__ctxFaltas === 'admin' ? children.filter(c => c.status !== 'egressa') : minhasCriancasProf;
-    const ids = lista.map(c => c.id);
-    const { data } = await sb.from('presencas').select('child_id').eq('data', dia).in('child_id', ids);
-    const feitas = new Set((data || []).map(r => r.child_id));
-    for(const id of ids){ if(!feitas.has(id)) await salvarPresenca(id, dia, true, ''); }
+    const per = (document.getElementById('chamadaPeriodo') || {}).value || null;
+    if(!confirm('Marcar como PRESENTES (' + (per ? NOME_PERIODO[per] : 'dia todo') + ') todas as crianças da lista que ainda estão sem marcação em ' + new Date(dia + 'T00:00:00').toLocaleDateString('pt-BR') + '?')) return;
+    const ids = (window.__chamadaIds || []).slice();
+    const { data } = await sb.from('presencas').select('*').eq('data', dia).in('child_id', ids);
+    const porCrianca = {}; (data || []).forEach(r => { porCrianca[r.child_id] = r; });
+    for(const id of ids){ if(estadoPeriodo(porCrianca[id], per) === null) await salvarPresenca(id, dia, true, '', per); }
     carregarFaltasProf();
   }
-  async function registrarFaltaAvisada(childId, data, motivo){
-    const ok = await salvarPresenca(childId, data, false, 'Falta avisada pela família' + (motivo ? ': ' + motivo : ''));
+  async function registrarFaltaAvisada(childId, data, motivo, periodo){
+    const ok = await salvarPresenca(childId, data, false, 'Falta avisada pela família' + (periodo ? ' (' + NOME_PERIODO[periodo] + ')' : '') + (motivo ? ': ' + motivo : ''), periodo || null);
     if(ok) carregarFaltasProf();
   }
 
